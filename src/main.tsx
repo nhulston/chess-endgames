@@ -1,3 +1,5 @@
+import { DEFAULT_POSITION } from 'chess.js'
+import { PositionDialog } from './PositionDialog'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -44,6 +46,8 @@ function Clock({ remaining, since }: Snapshot) {
 }
 
 function App() {
+  const [fen, setFen] = useState<string>(DEFAULT_POSITION)
+  const [, firstSide, , , , fullMove] = fen.split(' ')
   const node = useRef<HTMLDivElement>(null)
   const game = useRef<ReturnType<typeof createGame> | null>(null)
   const log = useRef<HTMLDivElement>(null)
@@ -60,26 +64,33 @@ function App() {
     if (audio.current.state === 'suspended') void audio.current.resume()
   }
   useLayoutEffect(() => {
-    const session = createGame(node.current!, seconds, setState, (capture) => {
-      const ctx = audio.current
-      if (!ctx || silent.current) return
-      const osc = ctx.createOscillator(),
-        gain = ctx.createGain(),
-        t = ctx.currentTime
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(capture ? 420 : 660, t)
-      osc.frequency.exponentialRampToValueAtTime(95, t + 0.055)
-      gain.gain.setValueAtTime(0.19, t)
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09)
-      osc.connect(gain).connect(ctx.destination)
-      osc.start()
-      osc.stop(t + 0.1)
-    })
+    const session = createGame(
+      node.current!,
+      seconds,
+      fen,
+      setState,
+      (capture) => {
+        const ctx = audio.current
+        if (!ctx || silent.current) return
+        const osc = ctx.createOscillator(),
+          gain = ctx.createGain(),
+          t = ctx.currentTime
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(capture ? 420 : 660, t)
+        osc.frequency.exponentialRampToValueAtTime(95, t + 0.055)
+        gain.gain.setValueAtTime(0.19, t)
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09)
+        osc.connect(gain).connect(ctx.destination)
+        osc.start()
+        osc.stop(t + 0.1)
+      },
+    )
     game.current = session
     flip(false)
     return session.destroy
-  }, [seconds, id])
+  }, [seconds, id, fen])
   const moves = state?.history ?? []
+  const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   }, [moves.length])
@@ -88,7 +99,7 @@ function App() {
       <i>
         <UserRound />
       </i>
-      You <span className="tag">White</span>
+      You <span className="tag">{firstSide === 'w' ? 'White' : 'Black'}</span>
       <span className="status" role="status">
         {state?.status}
       </span>
@@ -112,6 +123,13 @@ function App() {
             Endrush
           </strong>
           <span className="subtitle">Blitz trainer</span>
+          <PositionDialog
+            startingFen={fen}
+            load={(value) => {
+              setFen(value)
+              restart(id + 1)
+            }}
+          />
           <button
             title="Flip board"
             onClick={() => {
@@ -171,13 +189,13 @@ function App() {
                   No moves yet
                 </div>
               )}
-              {moves.map(
+              {cells.map(
                 (move, i) =>
                   i % 2 === 0 && (
                     <div className="row" key={i}>
-                      <span>{i / 2 + 1}.</span>
+                      <span>{i / 2 + Number(fullMove)}.</span>
                       <b>{move}</b>
-                      <b>{moves[i + 1]}</b>
+                      <b>{cells[i + 1]}</b>
                     </div>
                   ),
               )}

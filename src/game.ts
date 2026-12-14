@@ -19,10 +19,14 @@ export type Snapshot = {
 export function createGame(
   element: HTMLElement,
   seconds: number,
+  fen: string,
   update: (state: Snapshot) => void,
   sound: (capture: boolean) => void,
 ) {
-  const chess = new Chess()
+  const chess = new Chess(fen)
+  const player = chess.turn()
+  const color = player === 'w' ? 'white' : 'black'
+  const home = player === 'w' ? '1' : '8'
   const worker = new Worker(
     engine + '#' + encodeURIComponent(new URL(wasm, location.href).href),
   )
@@ -36,6 +40,8 @@ export function createGame(
   let replyAt = 0
   const uci: string[] = []
   const board = Chessground(element, {
+    orientation: color,
+    fen,
     movable: {
       free: false,
       color: undefined,
@@ -52,7 +58,7 @@ export function createGame(
 
   function render() {
     if (disposed) return
-    const thinking = chess.turn() === 'b'
+    const thinking = chess.turn() !== player
     const active = ready && !result
     const dests: Dests = new Map()
     if (active && !thinking)
@@ -68,20 +74,20 @@ export function createGame(
       pieces.delete(from)
       pieces.set(
         to,
-        piece.role === 'pawn' && to[1] === '8'
-          ? { color: 'white', role: 'queen' }
+        piece.role === 'pawn' && to[1] === (player === 'w' ? '8' : '1')
+          ? { color, role: 'queen' }
           : piece,
       )
       if (
         piece.role === 'king' &&
-        from === 'e1' &&
-        (to === 'g1' || to === 'c1')
+        from === `e${home}` &&
+        (to === `g${home}` || to === `c${home}`)
       ) {
-        const short = to === 'g1'
-        const rook = pieces.get(short ? 'h1' : 'a1')
-        if (rook?.role === 'rook' && rook.color === 'white') {
-          pieces.delete(short ? 'h1' : 'a1')
-          pieces.set(short ? 'f1' : 'd1', rook)
+        const short = to === `g${home}`
+        const rook = pieces.get(short ? `h${home}` : `a${home}`)
+        if (rook?.role === 'rook' && rook.color === color) {
+          pieces.delete(short ? `h${home}` : `a${home}`)
+          pieces.set(short ? `f${home}` : `d${home}`, rook)
         }
       }
       custom.set(from, 'queued')
@@ -90,13 +96,13 @@ export function createGame(
     const last = uci.at(-1)
     board.set({
       fen: write(pieces),
-      turnColor: thinking ? 'black' : 'white',
+      turnColor: chess.turn() === 'b' ? 'black' : 'white',
       lastMove: last
         ? [last.slice(0, 2) as Key, last.slice(2, 4) as Key]
         : undefined,
       check: !queue.length && chess.isCheck(),
       highlight: { custom },
-      movable: { color: active ? 'white' : undefined, dests },
+      movable: { color: active ? color : undefined, dests },
     })
     update({
       remaining,
@@ -133,9 +139,13 @@ export function createGame(
   function record(move: ReturnType<Chess['move']>) {
     uci.push(move.lan)
     sound(!!move.captured)
+    checkResult()
+  }
+
+  function checkResult() {
     if (chess.isCheckmate())
       finish(
-        chess.turn() === 'b'
+        chess.turn() !== player
           ? 'You won by checkmate'
           : 'Stockfish won by checkmate',
       )
@@ -152,7 +162,7 @@ export function createGame(
   }
 
   function play(from: Key, to: Key, premove: boolean) {
-    if (disposed || result || !ready || chess.turn() !== 'w') return
+    if (disposed || result || !ready || chess.turn() !== player) return
     clearTimeout(flagTimer)
     remaining -= premove ? 100 : since === null ? 0 : performance.now() - since
     since = null
@@ -162,14 +172,14 @@ export function createGame(
     )
     if (result) return
     replyAt = performance.now() + 350 + Math.random() * 350
-    worker.postMessage('position startpos moves ' + uci.join(' '))
+    worker.postMessage('position fen ' + fen + ' moves ' + uci.join(' '))
     worker.postMessage('go movetime 250')
     render()
   }
 
   function collect() {
     const pending = board.state.premovable.current
-    if (disposed || result || !pending || chess.turn() !== 'b') return
+    if (disposed || result || !pending || chess.turn() === player) return
     board.cancelPremove()
     queue.push(pending)
     render()
@@ -203,7 +213,8 @@ export function createGame(
     render()
   }
   function escape(event: KeyboardEvent) {
-    if (event.key === 'Escape') cancel()
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]'))
+      cancel()
   }
   element.addEventListener('contextmenu', cancel)
   window.addEventListener('keydown', escape)
@@ -223,8 +234,11 @@ export function createGame(
     }
   }
   worker.onerror = () => finish('Engine failed to load')
-  worker.postMessage('uci')
-  render()
+  checkResult()
+  if (!result) {
+    worker.postMessage('uci')
+    render()
+  }
   return {
     cancel,
     flip: () => board.toggleOrientation(),

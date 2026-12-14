@@ -84,3 +84,49 @@ test('cancel a premove and flag on the next turn', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Time’s up')
   await expect(page.locator('time')).toHaveText('00:00.0')
 })
+
+async function loadFen(page: Page, fen: string) {
+  await page.getByText('Load FEN').click()
+  await page.getByLabel('FEN', { exact: true }).fill(fen)
+  await page.getByRole('button', { name: 'Load position' }).click()
+}
+
+test('black plays first, promotes, gets a real engine reply and restarts from the FEN', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, '7k/8/8/8/8/8/p7/7K b - - 0 37')
+  await expect(page.locator('.orientation-black')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByText('Black', { exact: true })).toBeVisible()
+  await move('h7h8')
+  await expect(page.locator('.row').first()).toHaveText('37.a1=Q+')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expect(page.locator('.row')).toHaveCount(2)
+  await page.getByText('Restart game').click()
+  await expect(page.locator('piece.black.pawn')).toHaveCount(1)
+  await expect(page.locator('time')).toHaveText('00:40.0')
+  await page.getByText('Load FEN').click()
+  await page.getByText('Standard position').click()
+  await page.getByRole('button', { name: 'Load position' }).click()
+  await expect(page.locator('.orientation-white')).toBeVisible()
+  await expect(page.locator('cg-board piece')).toHaveCount(32)
+})
+
+test('invalid FEN preserves the game, valid FEN honors the halfmove clock', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, 'invalid')
+  await expect(page.getByRole('alert')).toContainText('Invalid FEN')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('cg-board piece')).toHaveCount(32)
+  await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 99 15')
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('a2a3')
+  await expect(page.getByRole('status')).toHaveText('Draw by 50-move rule')
+  await loadFen(page, '7k/6Q1/5K2/8/8/8/8/8 b - - 0 15')
+  await expect(page.getByRole('status')).toHaveText(
+    'Stockfish won by checkmate',
+  )
+})

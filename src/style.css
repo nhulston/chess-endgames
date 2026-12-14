@@ -345,9 +345,77 @@ h2 span {
   text-align: right;
   text-transform: lowercase;
 }
-.cg-wrap coords coord.coord-light {
-  color: #507463;
+.board .ranks coord.coord-dark,
+.board .files coord.coord-light {
+  color: #355849;
 }
-.cg-wrap coords coord.coord-dark {
-  color: #e2ebd8;
+.board .ranks coord.coord-light,
+.board .files coord.coord-dark {
+  color: #fff;
+  text-shadow: 0 1px 2px #17382c;
+}
+nav .fen-open {
+  width: auto;
+  padding: 0 12px;
+}
+dialog {
+  width: min(440px, 94vw);
+  background: #1b1f22;
+  border: 1px solid var(--edge);
+  color: inherit;
+  border-radius: 16px;
+  padding: 22px;
+  font-size: 14px;
+}
+dialog::backdrop {
+  background: #080a0cc9;
+}
+.dialog-title,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dialog-title {
+  margin-bottom: 18px;
+}
+.dialog-title h2 {
+  font-size: 19px;
+}
+dialog textarea {
+  width: 100%;
+  resize: vertical;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #464d53;
+  color: inherit;
+  background: #111416;
+  padding: 12px;
+  font: 15px/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+dialog textarea:focus {
+  outline: 1px solid var(--mint);
+}
+dialog textarea[aria-invalid='true'] {
+  outline-color: #ff8c82;
+}
+dialog p {
+  color: var(--faint);
+  margin: 8px 0 22px;
+}
+.dialog-actions button {
+  flex: 1;
+  height: 44px;
+  font-size: 14px;
+  padding: 0 6px;
+}
+@media (max-width: 540px) {
+  .subtitle {
+    display: none;
+  }
+  nav .fen-open {
+    margin-left: auto;
+  }
 }
