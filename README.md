@@ -2,11 +2,15 @@
 
 Run `npm ci` and `npm run dev`. The production build (`npm run build`) is a static site in `dist/`. Both `npm test` and `npm run benchmark` use locally installed Google Chrome.
 
+## Stockfish replies
+
+Stockfish searches up to five lines for 250 ms. From depth 8 onward, the trainer samples moves within 20 centipawns of the top score. Equal scores get equal weight. A move 10 centipawns behind gets about 37% of the top move’s weight. Only exact scores at the same depth in the latest update qualify. Forced mates, incomplete top scores and shallow searches use Stockfish’s best move. These are short search estimates, so a close score cannot guarantee the same game result.
+
 ## Maia developer panel
 
 Press Cmd+D or Ctrl+D while the page has focus, or click the code icon. The first activation loads the bundled model and ONNX Runtime in a worker. Closing the panel releases it. WebGPU is preferred and WASM is the fallback.
 
-The panel shows up to five predicted legal moves. The badge measures model inference. Total time also includes session initialization on first use, board encoding and legal move decoding. The selected rating is stored locally and used for both model inputs. This is a testing assumption. The model sees the current position repeated across its history slots and has no time input. The probabilities are estimates of human play, not engine evaluations. Stockfish still chooses its own moves.
+The panel shows up to five predicted legal moves. The badge measures model inference. Total time also includes session initialization on first use, board encoding and legal move decoding. The selected rating is stored locally and used for both model inputs. This is a testing assumption. The model sees the current position repeated across its history slots and has no time input. The probabilities are estimates of human play, not engine evaluations. Maia does not affect the selection of Stockfish replies.
 
 ## Benchmark
 

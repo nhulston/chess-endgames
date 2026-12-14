@@ -1,4 +1,5 @@
 import { Chess, type Square } from 'chess.js'
+import { MoveSearch, multiPv } from './stockfish'
 import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
 import type { Dests, Key } from '@lichess-org/chessground/types'
@@ -38,6 +39,7 @@ export function createGame(
   let disposed = false
   let queue: Intent[] = []
   let replyTimer: number, flagTimer: number
+  let search: MoveSearch | undefined
   let replyAt = 0
   const uci: string[] = []
   const board = Chessground(element, {
@@ -174,6 +176,7 @@ export function createGame(
     )
     if (result) return
     replyAt = performance.now() + 350 + Math.random() * 350
+    search = new MoveSearch()
     worker.postMessage('position fen ' + fen + ' moves ' + uci.join(' '))
     worker.postMessage('go movetime 250')
     render()
@@ -222,13 +225,25 @@ export function createGame(
   window.addEventListener('keydown', escape)
   worker.onmessage = ({ data }) => {
     if (disposed || result) return
-    if (data === 'uciok') worker.postMessage('isready')
+    if (data === 'uciok') {
+      worker.postMessage(`setoption name MultiPV value ${multiPv}`)
+      worker.postMessage('isready')
+    }
     if (data === 'readyok') {
       ready = true
       render()
     }
+    if (!search) return
+    if (data.startsWith('info ')) search.observe(data)
     if (data.startsWith('bestmove ')) {
-      const move = data.split(' ')[1]
+      const best = data.split(' ')[1]
+      const candidate = search.choose(best)
+      search = undefined
+      const move =
+        candidate === best ||
+        chess.moves({ verbose: true }).some((m) => m.lan === candidate)
+          ? candidate
+          : best
       replyTimer = window.setTimeout(
         () => reply(move),
         Math.max(0, replyAt - performance.now()),
