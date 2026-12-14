@@ -7,6 +7,7 @@ import wasm from 'stockfish/bin/stockfish-19-lite-single.wasm?url'
 
 type Intent = [Key, Key]
 export type Snapshot = {
+  fen: string
   status: string
   history: string[]
   queue: Intent[]
@@ -105,6 +106,7 @@ export function createGame(
       movable: { color: active ? color : undefined, dests },
     })
     update({
+      fen: chess.fen(),
       remaining,
       since,
       history: chess.history(),

@@ -1,9 +1,11 @@
+import { MaiaPanel } from './MaiaPanel'
 import { DEFAULT_POSITION } from 'chess.js'
 import { PositionDialog } from './PositionDialog'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Bot,
+  CodeXml,
   UserRound,
   Volume2,
   VolumeX,
@@ -55,6 +57,22 @@ function App() {
   const [id, restart] = useState(0)
   const [state, setState] = useState<Snapshot>()
   const [flipped, flip] = useState(false)
+  const [developer, setDeveloper] = useState(false)
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        event.key.toLowerCase() !== 'd'
+      )
+        return
+      event.preventDefault()
+      if (!event.repeat) setDeveloper((open) => !open)
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
   const [muted, mute] = useState(false)
   const silent = useRef(false)
   const audio = useRef<AudioContext | null>(null)
@@ -93,7 +111,7 @@ function App() {
   const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [moves.length])
+  }, [moves.length, developer])
   const player = (
     <div className="player">
       <i>
@@ -130,6 +148,14 @@ function App() {
               restart(id + 1)
             }}
           />
+          <button
+            aria-pressed={developer}
+            aria-keyshortcuts="Meta+D Control+D"
+            title="Developer panel (⌘D / Ctrl+D)"
+            onClick={() => setDeveloper((open) => !open)}
+          >
+            <CodeXml />
+          </button>
           <button
             title="Flip board"
             onClick={() => {
@@ -177,35 +203,42 @@ function App() {
               ))}
             </div>
           </section>
-          <section className="moves">
-            <h2>
-              <ListOrdered />
-              Move history <span>{moves.length}</span>
-            </h2>
-            <div className="log" ref={log}>
-              {!moves.length && (
-                <div className="empty">
-                  <NotebookPen />
-                  No moves yet
-                </div>
+          {developer && state ? (
+            <MaiaPanel state={state} />
+          ) : (
+            <section className="moves">
+              <h2>
+                <ListOrdered />
+                Move history <span>{moves.length}</span>
+              </h2>
+              <div className="log" ref={log}>
+                {!moves.length && (
+                  <div className="empty">
+                    <NotebookPen />
+                    No moves yet
+                  </div>
+                )}
+                {cells.map(
+                  (move, i) =>
+                    i % 2 === 0 && (
+                      <div className="row" key={i}>
+                        <span>{i / 2 + Number(fullMove)}.</span>
+                        <b>{move}</b>
+                        <b>{cells[i + 1]}</b>
+                      </div>
+                    ),
+                )}
+              </div>
+              {!!state?.queue.length && (
+                <button
+                  className="queue"
+                  onClick={() => game.current?.cancel()}
+                >
+                  Premoves ({state.queue.length})<X />
+                </button>
               )}
-              {cells.map(
-                (move, i) =>
-                  i % 2 === 0 && (
-                    <div className="row" key={i}>
-                      <span>{i / 2 + Number(fullMove)}.</span>
-                      <b>{move}</b>
-                      <b>{cells[i + 1]}</b>
-                    </div>
-                  ),
-              )}
-            </div>
-            {!!state?.queue.length && (
-              <button className="queue" onClick={() => game.current?.cancel()}>
-                Premoves ({state.queue.length})<X />
-              </button>
-            )}
-          </section>
+            </section>
+          )}
           <button className="restart" onClick={() => restart(id + 1)}>
             <RotateCcw />
             Restart game
