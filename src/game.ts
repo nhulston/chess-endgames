@@ -1,0 +1,241 @@
+import { Chess, type Square } from 'chess.js'
+import { Chessground } from '@lichess-org/chessground'
+import { read, write } from '@lichess-org/chessground/fen'
+import type { Dests, Key } from '@lichess-org/chessground/types'
+import engine from 'stockfish/bin/stockfish-19-lite-single.js?url'
+import wasm from 'stockfish/bin/stockfish-19-lite-single.wasm?url'
+
+type Intent = [Key, Key]
+export type Snapshot = {
+  status: string
+  history: string[]
+  queue: Intent[]
+  remaining: number
+  since: number | null
+  over: boolean
+  thinking: boolean
+}
+
+export function createGame(
+  element: HTMLElement,
+  seconds: number,
+  update: (state: Snapshot) => void,
+  sound: (capture: boolean) => void,
+) {
+  const chess = new Chess()
+  const worker = new Worker(
+    engine + '#' + encodeURIComponent(new URL(wasm, location.href).href),
+  )
+  let remaining = seconds * 1000
+  let since: number | null = null
+  let ready = false
+  let result = ''
+  let disposed = false
+  let queue: Intent[] = []
+  let replyTimer: number, flagTimer: number
+  let replyAt = 0
+  const uci: string[] = []
+  const board = Chessground(element, {
+    movable: {
+      free: false,
+      color: undefined,
+      rookCastle: false,
+      events: { after: (from, to) => play(from, to, false) },
+    },
+    premovable: { enabled: true, events: { set: collect } },
+    animation: { enabled: false },
+    drawable: { enabled: false },
+    disableContextMenu: true,
+    draggable: { showGhost: true },
+    blockTouchScroll: true,
+  })
+
+  function render() {
+    if (disposed) return
+    const thinking = chess.turn() === 'b'
+    const active = ready && !result
+    const dests: Dests = new Map()
+    if (active && !thinking)
+      for (const { from, to } of chess.moves({ verbose: true })) {
+        if (!dests.has(from)) dests.set(from, [])
+        dests.get(from)!.push(to)
+      }
+    const pieces = read(chess.fen())
+    const custom = new Map<Key, string>()
+    for (const [from, to] of queue) {
+      const piece = pieces.get(from)
+      if (!piece) break
+      pieces.delete(from)
+      pieces.set(
+        to,
+        piece.role === 'pawn' && to[1] === '8'
+          ? { color: 'white', role: 'queen' }
+          : piece,
+      )
+      if (
+        piece.role === 'king' &&
+        from === 'e1' &&
+        (to === 'g1' || to === 'c1')
+      ) {
+        const short = to === 'g1'
+        const rook = pieces.get(short ? 'h1' : 'a1')
+        if (rook?.role === 'rook' && rook.color === 'white') {
+          pieces.delete(short ? 'h1' : 'a1')
+          pieces.set(short ? 'f1' : 'd1', rook)
+        }
+      }
+      custom.set(from, 'queued')
+      custom.set(to, 'queued')
+    }
+    const last = uci.at(-1)
+    board.set({
+      fen: write(pieces),
+      turnColor: thinking ? 'black' : 'white',
+      lastMove: last
+        ? [last.slice(0, 2) as Key, last.slice(2, 4) as Key]
+        : undefined,
+      check: !queue.length && chess.isCheck(),
+      highlight: { custom },
+      movable: { color: active ? 'white' : undefined, dests },
+    })
+    update({
+      remaining,
+      since,
+      history: chess.history(),
+      queue: [...queue],
+      thinking: thinking && active,
+      over: !!result,
+      status:
+        result ||
+        (!ready
+          ? 'Loading Stockfish…'
+          : thinking
+            ? 'Stockfish is thinking…'
+            : !last
+              ? 'Make a move to start'
+              : chess.isCheck()
+                ? 'You’re in check'
+                : 'Your move'),
+    })
+  }
+
+  function finish(reason: string) {
+    result = reason
+    since = null
+    queue = []
+    clearTimeout(flagTimer)
+    clearTimeout(replyTimer)
+    worker.terminate()
+    board.cancelMove()
+    render()
+  }
+
+  function record(move: ReturnType<Chess['move']>) {
+    uci.push(move.lan)
+    sound(!!move.captured)
+    if (chess.isCheckmate())
+      finish(
+        chess.turn() === 'b'
+          ? 'You won by checkmate'
+          : 'Stockfish won by checkmate',
+      )
+    else if (chess.isStalemate()) finish('Draw by stalemate')
+    else if (chess.isThreefoldRepetition()) finish('Draw by repetition')
+    else if (chess.isDrawByFiftyMoves()) finish('Draw by 50-move rule')
+    else if (chess.isInsufficientMaterial())
+      finish('Draw by insufficient material')
+  }
+
+  function flag() {
+    remaining = 0
+    finish('Time’s up')
+  }
+
+  function play(from: Key, to: Key, premove: boolean) {
+    if (disposed || result || !ready || chess.turn() !== 'w') return
+    clearTimeout(flagTimer)
+    remaining -= premove ? 100 : since === null ? 0 : performance.now() - since
+    since = null
+    if (remaining <= 0) return flag()
+    record(
+      chess.move({ from: from as Square, to: to as Square, promotion: 'q' }),
+    )
+    if (result) return
+    replyAt = performance.now() + 350 + Math.random() * 350
+    worker.postMessage('position startpos moves ' + uci.join(' '))
+    worker.postMessage('go movetime 250')
+    render()
+  }
+
+  function collect() {
+    const pending = board.state.premovable.current
+    if (disposed || result || !pending || chess.turn() !== 'b') return
+    board.cancelPremove()
+    queue.push(pending)
+    render()
+  }
+
+  function reply(lan: string) {
+    if (disposed || result) return
+    collect()
+    board.cancelMove()
+    record(chess.move(lan))
+    if (result) return
+    const next = queue.shift()
+    if (
+      next &&
+      chess
+        .moves({ verbose: true })
+        .some((m) => m.from === next[0] && m.to === next[1])
+    ) {
+      if (remaining >= 200) return play(...next, true)
+      remaining = 100
+    }
+    queue = []
+    since = performance.now()
+    flagTimer = window.setTimeout(flag, Math.ceil(remaining))
+    render()
+  }
+
+  function cancel() {
+    board.cancelMove()
+    queue = []
+    render()
+  }
+  function escape(event: KeyboardEvent) {
+    if (event.key === 'Escape') cancel()
+  }
+  element.addEventListener('contextmenu', cancel)
+  window.addEventListener('keydown', escape)
+  worker.onmessage = ({ data }) => {
+    if (disposed || result) return
+    if (data === 'uciok') worker.postMessage('isready')
+    if (data === 'readyok') {
+      ready = true
+      render()
+    }
+    if (data.startsWith('bestmove ')) {
+      const move = data.split(' ')[1]
+      replyTimer = window.setTimeout(
+        () => reply(move),
+        Math.max(0, replyAt - performance.now()),
+      )
+    }
+  }
+  worker.onerror = () => finish('Engine failed to load')
+  worker.postMessage('uci')
+  render()
+  return {
+    cancel,
+    flip: () => board.toggleOrientation(),
+    destroy() {
+      disposed = true
+      clearTimeout(flagTimer)
+      clearTimeout(replyTimer)
+      worker.terminate()
+      element.removeEventListener('contextmenu', cancel)
+      window.removeEventListener('keydown', escape)
+      board.destroy()
+    },
+  }
+}
