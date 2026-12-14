@@ -1,4 +1,7 @@
-import { Chess, type Square } from 'chess.js'
+import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
+import { blitzRating, warmMaia } from './maiaClient'
+import { defend, analyzeReplies } from './opponent'
+import type { Decision } from './resistance'
 import { MoveSearch, multiPv } from './stockfish'
 import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
@@ -9,6 +12,7 @@ import wasm from 'stockfish/bin/stockfish-19-lite-single.wasm?url'
 
 type Intent = [Key, Key]
 export type Snapshot = {
+  decision?: Decision
   fen: string
   status: string
   history: string[]
@@ -41,6 +45,8 @@ export function createGame(
   let queue: Intent[] = []
   let replyTimer: number, flagTimer: number
   let search: MoveSearch | undefined
+  let decision: Decision | undefined
+  let turn: Parameters<typeof defend>[0]
   let replyAt = 0
   const uci: string[] = []
   const board = Chessground(element, {
@@ -115,6 +121,7 @@ export function createGame(
       movable: { color: active ? color : undefined, dests },
     })
     update({
+      decision,
       fen: chess.fen(),
       remaining,
       since,
@@ -182,9 +189,17 @@ export function createGame(
       chess.move({ from: from as Square, to: to as Square, promotion: 'q' }),
     )
     if (result) return
-    replyAt = performance.now() + 350 + Math.random() * 350
+    const now = performance.now()
+    replyAt = now + 350 + Math.random() * 350
+    turn = {
+      fen: chess.fen(),
+      position: 'position fen ' + fen + ' moves ' + uci.join(' '),
+      remaining,
+      rating: blitzRating(),
+      deadline: now + 680,
+    }
     search = new MoveSearch()
-    worker.postMessage('position fen ' + fen + ' moves ' + uci.join(' '))
+    worker.postMessage(turn.position)
     worker.postMessage('go movetime 250')
     render()
   }
@@ -229,7 +244,7 @@ export function createGame(
   }
   element.addEventListener('contextmenu', cancel)
   window.addEventListener('keydown', escape)
-  worker.onmessage = ({ data }) => {
+  worker.onmessage = async ({ data }) => {
     if (disposed || result) return
     if (data === 'uciok') {
       worker.postMessage(`setoption name MultiPV value ${multiPv}`)
@@ -243,8 +258,23 @@ export function createGame(
     if (data.startsWith('info ')) search.observe(data)
     if (data.startsWith('bestmove ')) {
       const best = data.split(' ')[1]
-      const candidate = search.choose(best)
+      const root = search
       search = undefined
+      const active = () => !disposed && !result
+      try {
+        decision = await defend(
+          turn,
+          root,
+          best,
+          (position, moves) => analyzeReplies(worker, position, moves),
+          active,
+        )
+      } catch (error) {
+        console.warn('Using Stockfish only', error)
+        decision = undefined
+      }
+      if (!active()) return
+      const candidate = decision?.chosen ?? best
       const move =
         candidate === best ||
         chess.moves({ verbose: true }).some((m) => m.lan === candidate)
@@ -260,6 +290,7 @@ export function createGame(
   checkResult()
   if (!result) {
     worker.postMessage('uci')
+    if (fen !== DEFAULT_POSITION) warmMaia(fen)
     render()
   }
   return {

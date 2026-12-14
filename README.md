@@ -4,13 +4,17 @@ Run `npm ci` and `npm run dev`. The production build (`npm run build`) is a stat
 
 ## Stockfish replies
 
-Stockfish searches up to five lines for 250 ms. From depth 8 onward, the trainer samples moves within 20 centipawns of the top score. Equal scores get equal weight. A move 10 centipawns behind gets about 37% of the top move’s weight. Only exact scores at the same depth in the latest update qualify. Forced mates, incomplete top scores and shallow searches use Stockfish’s best move. These are short search estimates, so a close score cannot guarantee the same game result.
+Stockfish searches up to five lines for 250 ms. From depth 8 onward, the trainer samples moves within 20 centipawns of the top score. Before practical adjustments, a move 10 centipawns behind gets about 37% of the top move’s weight. Only exact scores at the same depth in the latest update qualify. Forced mates, incomplete top scores and shallow searches use Stockfish’s best move. These are short search estimates, so a close score cannot guarantee the same game result.
+
+For two or more eligible moves, Maia predicts your replies in a single batch. Stockfish spends 35 ms per candidate checking up to five replies, including its preferred continuation. The trainer favors moves that make likely replies costly. Unscored replies contribute no mistake cost. The weight on flagging rises from 15% at 30 seconds to 50% at 5 seconds, 65% at 2 seconds, 80% at 1 second and 95% in the final half-second. This favors a spread of plausible replies and lines that avoid early captures, promotions and game endings. These are heuristics. The bot gets the played position and move history, remaining time and rating. The premove queue, selection and drag state stay with the board.
+
+The extra analysis targets a 680 ms total budget including the initial search. If Maia is still loading, fails or takes too long, the bot samples using the original evaluation weights. Once warm, the worker is shared across games.
 
 ## Maia developer panel
 
-Press Cmd+D or Ctrl+D while the page has focus, or click the code icon. The first activation loads the bundled model and ONNX Runtime in a worker. Closing the panel releases it. WebGPU is preferred and WASM is the fallback.
+Press Cmd+D or Ctrl+D while the page has focus, or click the code icon. The first custom position, request for opponent analysis or panel activation loads Maia and ONNX Runtime in a worker. Closing the panel leaves it available for the opponent. WebGPU is preferred and WASM is the fallback.
 
-The panel shows up to five predicted legal moves. The badge measures model inference. Total time also includes session initialization on first use, board encoding and legal move decoding. The selected rating is stored locally and used for both model inputs. This is a testing assumption. The model sees the current position repeated across its history slots and has no time input. The probabilities are estimates of human play, not engine evaluations. Maia does not affect the selection of Stockfish replies.
+The panel shows up to five predicted legal moves. The badge measures model inference. Total time also includes session initialization on first use, board encoding and legal move decoding. The selected rating is stored locally and used for both model inputs. This is a testing assumption. The model sees the current position repeated across its history slots and has no time input. The probabilities are estimates of human play, not engine evaluations. The last defense table shows evaluation in pawns from the bot’s perspective, estimated mistake cost (Risk), flagging score (Flag) and sampling probability (Pick). Risk and Flag are scores from zero to one, not calibrated probabilities.
 
 ## Benchmark
 

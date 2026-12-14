@@ -7,7 +7,7 @@ export type Request = {
   rating: number
   backend: Backend
 }
-export type Prediction = { san: string; probability: number }
+export type Prediction = { lan: string; san: string; probability: number }
 export type Response = {
   id: number
   error?: string
@@ -46,13 +46,17 @@ export function encode(board: Chess, tokens: Float32Array, offset: number) {
 export function decode(board: Chess, logits: Float32Array) {
   const moves = board
     .moves({ verbose: true })
-    .map((move) => ({ san: move.san, logit: logits[moveIndex(move)] }))
+    .map((move) => ({
+      lan: move.lan,
+      san: move.san,
+      logit: logits[moveIndex(move)],
+    }))
   if (!moves.length) return []
   const max = Math.max(...moves.map((m) => m.logit))
   const weights = moves.map((m) => Math.exp(m.logit - max))
   const sum = weights.reduce((a, b) => a + b, 0)
   if (!Number.isFinite(sum)) throw new Error('Invalid Maia output')
   return moves
-    .map((m, i) => ({ san: m.san, probability: weights[i] / sum }))
+    .map((m, i) => ({ lan: m.lan, san: m.san, probability: weights[i] / sum }))
     .sort((a, b) => b.probability - a.probability)
 }

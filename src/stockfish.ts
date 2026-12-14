@@ -2,7 +2,21 @@ export const multiPv = 5
 const maxLoss = 20
 const minimumDepth = 8
 
-type Line = { move: string; depth: number; cp: number }
+export type Line = { move: string; depth: number; cp: number; pv: string[] }
+export type Candidate = Line & { weight: number }
+
+export function sample(
+  candidates: { move: string; weight: number }[],
+  random = Math.random,
+) {
+  if (candidates.length === 1) return candidates[0].move
+  let draw = random() * candidates.reduce((sum, c) => sum + c.weight, 0)
+  for (const candidate of candidates) {
+    draw -= candidate.weight
+    if (draw < 0) return candidate.move
+  }
+  return candidates[0].move
+}
 
 // Stockfish starts each update with PV 1. At timeout the remaining lines
 // can be from a previous depth or carry only upper/lower bounds.
@@ -24,31 +38,41 @@ export class MoveSearch {
       /upperbound|lowerbound/.test(message)
     )
       return
-    this.lines.set(rank, { move, depth, cp })
+    this.lines.set(rank, {
+      move,
+      depth,
+      cp,
+      pv: message.split(' pv ')[1].split(' ', 7),
+    })
+  }
+
+  scores() {
+    const top = this.lines.get(1)
+    if (!top) return []
+    return [...this.lines.values()].filter((line) => line.depth === top.depth)
+  }
+
+  candidates(bestMove: string): Candidate[] {
+    const lines = this.scores()
+    const best = lines[0]
+    if (
+      !best ||
+      best.move !== bestMove ||
+      best.depth < minimumDepth ||
+      lines.some((line) => line.cp > best.cp)
+    )
+      return []
+    const candidates = new Map<string, Candidate>()
+    for (const line of lines) {
+      const loss = best.cp - line.cp
+      if (loss <= maxLoss && !candidates.has(line.move))
+        candidates.set(line.move, { ...line, weight: Math.exp(-loss / 10) })
+    }
+    return [...candidates.values()]
   }
 
   choose(bestMove: string, random = Math.random) {
-    const best = this.lines.get(1)
-    if (!best || best.move !== bestMove || best.depth < minimumDepth)
-      return bestMove
-
-    const candidates = new Map<string, number>()
-    let total = 0
-    for (const { move, depth, cp } of this.lines.values()) {
-      if (depth !== best.depth || candidates.has(move)) continue
-      const loss = best.cp - cp
-      if (loss < 0) return bestMove
-      if (loss > maxLoss) continue
-      const weight = Math.exp(-loss / 10)
-      candidates.set(move, weight)
-      total += weight
-    }
-    if (candidates.size === 1) return bestMove
-    let draw = random() * total
-    for (const [move, weight] of candidates) {
-      draw -= weight
-      if (draw < 0) return move
-    }
-    return bestMove
+    const candidates = this.candidates(bestMove)
+    return candidates.length ? sample(candidates, random) : bestMove
   }
 }

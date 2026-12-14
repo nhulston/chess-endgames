@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test'
+import { Chess } from 'chess.js'
+import { flagWeight, mistakeCost, rankDefenses } from '../src/resistance'
+
+const line = (move: string, cp: number) => ({ move, depth: 10, cp, pv: [move] })
+const prediction = (lan: string, probability: number) => ({
+  lan,
+  san: lan,
+  probability,
+})
+
+test('mistake cost only counts likely, evaluated errors by the human', () => {
+  const replies = [
+    prediction('g1f3', 0.3),
+    prediction('d2d4', 0.6),
+    prediction('b1c3', 0.1),
+  ]
+  expect(
+    mistakeCost(replies, [line('g1f3', 130), line('d2d4', -200)]),
+  ).toBeCloseTo(0.6)
+  expect(mistakeCost(replies, [line('g1f3', 130), line('d2d4', 115)])).toBe(0)
+  expect(mistakeCost(replies, [])).toBe(0)
+})
+
+test('time trouble shifts the choice from high mistake cost to many plausible replies', () => {
+  const fen = new Chess().move('e4').after
+  const candidates = ['e7e5', 'c7c5'].map((move) => ({
+    ...line(move, 0),
+    weight: 1,
+  }))
+  const forecasts = [
+    [prediction('g1f3', 0.95), prediction('d2d4', 0.05)],
+    ['g1f3', 'b1c3', 'd2d4', 'f1c4'].map((m) => prediction(m, 0.25)),
+  ]
+  const scores = [
+    [line('d2d4', 15), line('g1f3', -200)],
+    [line('g1f3', 0), line('b1c3', 0)],
+  ]
+  const rank = (ms: number) =>
+    rankDefenses(fen, ms, candidates, forecasts, scores)
+  expect(rank(40000)[0].weight).toBeGreaterThan(rank(40000)[1].weight)
+  expect(rank(2000)[0].weight).toBeGreaterThan(rank(2000)[1].weight)
+  expect(rank(500)[0].weight).toBeLessThan(rank(500)[1].weight)
+})
+
+test('flagging weight ramps up gradually and peaks in the last half-second', () => {
+  for (const [ms, weight] of [
+    [40000, 0.15],
+    [30000, 0.15],
+    [15000, 0.25],
+    [10000, 0.35],
+    [7500, 0.425],
+    [5000, 0.5],
+    [2000, 0.65],
+    [1500, 0.725],
+    [1000, 0.8],
+    [750, 0.875],
+    [500, 0.95],
+    [100, 0.95],
+  ]) {
+    expect(flagWeight(ms)).toBeCloseTo(weight, 6)
+  }
+})

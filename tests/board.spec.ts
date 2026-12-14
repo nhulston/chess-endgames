@@ -196,3 +196,60 @@ test('invalid FEN preserves the game, valid FEN honors the halfmove clock', asyn
     'Stockfish won by checkmate',
   )
 })
+
+test('a queued premove cannot influence Maia or the opponent scores', async ({
+  page,
+}) => {
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+      let position
+      onmessage=({data})=>{
+        if(data==='uci')postMessage('uciok')
+        if(data==='isready')postMessage('readyok')
+        if(data.startsWith('position '))position=data
+        if(!data.startsWith('go '))return
+        if(!data.includes('searchmoves')){
+          setTimeout(()=>{
+            postMessage('info depth 12 multipv 1 score cp 0 pv e7e5 g1f3')
+            postMessage('info depth 12 multipv 2 score cp 0 pv c7c5 g1f3')
+            postMessage('info depth 12 multipv 3 score cp -25 pv g7g5 g1f3')
+            postMessage('bestmove e7e5')
+          },200)
+          return
+        }
+        const moves=data.split('searchmoves ')[1].split(' ')
+        moves.forEach((m,i)=>{
+          const loss=i && position.endsWith('e7e5')?-300:0
+          postMessage('info depth 9 multipv '+(i+1)+' score cp '+loss+' pv '+m)
+        })
+        postMessage('bestmove '+moves[0])
+      }
+    `,
+    }),
+  )
+  const move = await board(page)
+  await page.keyboard.press('Control+d')
+  await expect(page.locator('.prediction').first()).toBeVisible({
+    timeout: 15000,
+  })
+  await page.keyboard.press('Control+d')
+  await move('e2e4')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.keyboard.press('Control+d')
+  const rows = page.locator('.defenses tbody tr')
+  await expect(rows).toHaveCount(2)
+  const baseline = await rows.allTextContents()
+  expect(
+    Number(await rows.first().locator('td').nth(2).innerText()),
+  ).toBeGreaterThan(0)
+  await page.getByText('Restart game').click()
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('e2e4')
+  await move('e4d5')
+  await expect(page.getByText(/Premoves \(1\)/)).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expect(rows).toHaveCount(2)
+  expect(await rows.allTextContents()).toEqual(baseline)
+})

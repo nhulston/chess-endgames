@@ -1,47 +1,40 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import {
+  predict,
+  blitzRating,
+  currentBackend,
+  selectBackend,
+} from './maiaClient'
 import { BrainCircuit } from 'lucide-react'
 import type { Snapshot } from './game'
 import type { Backend, Response } from './maia'
 
 export function MaiaPanel({ state }: { state: Snapshot }) {
-  const [backend, setBackend] = useState<Backend>(
-    'gpu' in navigator ? 'webgpu' : 'wasm',
-  )
-  const [rating, setRating] = useState(
-    () => Number(localStorage.getItem('maiaRating')) || 1800,
-  )
+  const [backend, setBackend] = useState(currentBackend)
+  const [rating, setRating] = useState(blitzRating)
   const [result, setResult] = useState<Response>()
   const [error, setError] = useState(false)
   const [fallback, setFallback] = useState(false)
-  const worker = useRef<Worker | null>(null)
-  const request = useRef(0)
   const fen = state.over || state.thinking ? null : state.fen
+  const decision = state.decision
 
   useEffect(() => {
-    const engine = new Worker(new URL('./maia.worker.ts', import.meta.url), {
-      type: 'module',
-    })
-    worker.current = engine
-    function fail(reason: string) {
-      console.warn('Maia', backend, reason)
-      if (backend === 'webgpu') {
-        setFallback(true)
-        setBackend('wasm')
-      } else setError(true)
-    }
-    engine.onerror = (event) => fail(event.message)
-    engine.onmessage = ({ data }: MessageEvent<Response>) => {
-      if (data.id !== request.current) return
-      if (data.error) fail(data.error)
-      else setResult(data)
-    }
-    return () => engine.terminate()
-  }, [backend])
-
-  useEffect(() => {
+    let active = true
     setResult(undefined)
-    const id = ++request.current
-    if (fen) worker.current?.postMessage({ id, backend, rating, fens: [fen] })
+    setError(false)
+    if (fen)
+      predict([fen], rating).then((response) => {
+        if (!active) return
+        if (currentBackend() !== backend) {
+          setFallback(true)
+          setBackend(currentBackend())
+        }
+        setResult(response)
+        setError(!response)
+      })
+    return () => {
+      active = false
+    }
   }, [fen, rating, backend])
 
   return (
@@ -58,7 +51,8 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
           onChange={(e) => {
             setFallback(false)
             setError(false)
-            setBackend(e.target.value as Backend)
+            selectBackend(e.target.value as Backend)
+            setBackend(currentBackend())
           }}
         >
           <option value="webgpu">WebGPU</option>
@@ -99,6 +93,48 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
             </div>
           ))}
         </>
+      )}
+      {decision && !state.thinking && (
+        <div className="defenses">
+          <p>
+            Last defense · {Math.round(decision.pressure * 100)}% flag weight
+          </p>
+          {decision.lines.length ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Move</th>
+                  <th>Eval</th>
+                  <th>Risk</th>
+                  <th>Flag</th>
+                  <th>Pick</th>
+                </tr>
+              </thead>
+              <tbody>
+                {decision.lines.map((line) => (
+                  <tr
+                    key={line.move}
+                    className={line.move === decision.chosen ? 'chosen' : ''}
+                  >
+                    <td>{line.move}</td>
+                    <td>{(line.cp / 100).toFixed(2)}</td>
+                    <td>{line.mistakes.toFixed(2)}</td>
+                    <td>{line.flag.toFixed(2)}</td>
+                    <td>
+                      {Math.round(
+                        (100 * line.weight) /
+                          decision.lines.reduce((s, l) => s + l.weight, 0),
+                      )}
+                      %
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>{decision.chosen} · Stockfish only</p>
+          )}
+        </div>
       )}
       {!!state.queue.length && (
         <p>Premoves ({state.queue.length}) · Esc to clear</p>
