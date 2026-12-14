@@ -15,17 +15,74 @@ async function board(page: Page, replies?: string[]) {
     )
   await page.goto('/')
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
-  const box = (await page.locator('cg-board').boundingBox())!
   return async (lan: string) => {
-    for (const i of [0, 2]) {
-      await page.mouse.click(
-        box.x + ((lan.charCodeAt(i) - 96.5) * box.width) / 8,
-        box.y + ((8.5 - Number(lan[i + 1])) * box.height) / 8,
-      )
+    for (const key of [lan.slice(0, 2), lan.slice(2)]) {
+      await page.mouse.click(...(await square(page, key)))
       await page.waitForTimeout(12)
     }
   }
 }
+
+async function square(page: Page, key: string): Promise<[number, number]> {
+  const box = (await page.locator('cg-board').boundingBox())!
+  return [
+    box.x + ((key.charCodeAt(0) - 96.5) * box.width) / 8,
+    box.y + ((8.5 - Number(key[1])) * box.height) / 8,
+  ]
+}
+
+for (const action of ['click', 'drag']) {
+  test(`keep a pending ${action} across the reply and allow a new capture`, async ({
+    page,
+  }) => {
+    await page.clock.install()
+    const move = await board(page, ['d7d5'])
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    await move('e2e4')
+    await page.clock.runFor(30)
+    const origin = await square(page, 'e4')
+    const target = await square(page, 'd5')
+    if (action === 'drag') {
+      await page.mouse.move(...origin)
+      await page.mouse.down()
+      await page.mouse.move(...target)
+    } else await page.mouse.click(...origin)
+    await page.clock.runFor(40)
+    const active = page.locator(
+      action === 'drag' ? 'piece.dragging' : 'square.selected:visible',
+    )
+    await expect(active).toHaveCount(1)
+    await page.clock.runFor(750)
+    await expect(page.getByText('d5', { exact: true })).toBeVisible()
+    await page.clock.runFor(40)
+    await expect(active).toHaveCount(1, { timeout: 500 })
+    if (action === 'drag') await page.mouse.up()
+    else await page.mouse.click(...target)
+    await page.clock.runFor(30)
+    await expect(page.getByText('exd5')).toBeVisible()
+  })
+}
+
+test('clear the selection when the opponent captures the selected piece', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, ['d7d5', 'd5e4'])
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  await move('e2e4')
+  await page.clock.runFor(750)
+  await expect(page.getByText('d5', { exact: true })).toBeVisible()
+  await page.clock.runFor(40)
+  await move('g1f3')
+  await page.clock.runFor(30)
+  await page.mouse.click(...(await square(page, 'e4')))
+  await page.clock.runFor(30)
+  await expect(page.locator('square.selected:visible')).toHaveCount(1)
+  await page.clock.runFor(750)
+  await expect(page.getByText('dxe4')).toBeVisible()
+  await page.clock.runFor(40)
+  await expect(page.locator('square.selected:visible')).toHaveCount(0)
+})
 
 test('local Stockfish replies, clock runs, restart clears the game', async ({
   page,

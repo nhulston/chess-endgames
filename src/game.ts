@@ -2,6 +2,7 @@ import { Chess, type Square } from 'chess.js'
 import { MoveSearch, multiPv } from './stockfish'
 import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
+import { samePiece } from '@lichess-org/chessground/util'
 import type { Dests, Key } from '@lichess-org/chessground/types'
 import engine from 'stockfish/bin/stockfish-19-lite-single.js?url'
 import wasm from 'stockfish/bin/stockfish-19-lite-single.wasm?url'
@@ -95,6 +96,12 @@ export function createGame(
       }
       custom.set(from, 'queued')
       custom.set(to, 'queued')
+    }
+    const origin = board.state.draggable.current?.orig ?? board.state.selected
+    if (origin) {
+      const before = board.state.pieces.get(origin)
+      const after = pieces.get(origin)
+      if (!before || !after || !samePiece(before, after)) board.cancelMove()
     }
     const last = uci.at(-1)
     board.set({
@@ -193,7 +200,6 @@ export function createGame(
   function reply(lan: string) {
     if (disposed || result) return
     collect()
-    board.cancelMove()
     record(chess.move(lan))
     if (result) return
     const next = queue.shift()
