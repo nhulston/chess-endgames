@@ -1,0 +1,74 @@
+[
+  {
+    "id": "lucena-bridge",
+    "title": "Lucena bridge",
+    "fen": "1K6/1P3k2/r7/8/8/8/P7/3R4 b - - 0 1",
+    "openingMove": "a6a2",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "philidor-defense",
+    "title": "Philidor defense",
+    "fen": "4k3/8/r7/4K3/8/4P3/8/7R w - - 0 1",
+    "openingMove": "e3e4",
+    "goal": "draw",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "stop-the-runner",
+    "title": "Stop the runner",
+    "fen": "8/8/8/8/2K2kp1/8/8/R7 b - - 0 1",
+    "openingMove": "g4g3",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "active-rook",
+    "title": "Active rook",
+    "fen": "8/4k3/8/4K3/3P4/8/5R2/7r w - - 0 1",
+    "openingMove": "d4d5",
+    "goal": "draw",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "connected-passers",
+    "title": "Connected passers",
+    "fen": "8/8/2pp4/2k5/8/r7/6pK/5R2 w - - 0 1",
+    "openingMove": "h2g2",
+    "goal": "win",
+    "times": {
+      "medium": 90,
+      "hard": 65,
+      "extreme": 40
+    }
+  },
+  {
+    "id": "race-to-the-edge",
+    "title": "Race to the edge",
+    "fen": "r7/8/6P1/5K2/8/8/1k6/R7 b - - 0 1",
+    "openingMove": "a8a1",
+    "goal": "draw",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  }
+]

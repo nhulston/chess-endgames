@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   predict,
   blitzRating,
+  saveRating,
   currentBackend,
   selectBackend,
 } from './maiaClient'
@@ -63,9 +64,12 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
           value={rating}
           onChange={(e) => {
             setRating(Number(e.target.value))
-            localStorage.setItem('maiaRating', e.target.value)
+            saveRating({ platform: 'chesscom', value: Number(e.target.value) })
           }}
         >
+          {rating % 100 || rating < 500 || rating > 3000 ? (
+            <option value={rating}>{rating} Elo</option>
+          ) : null}
           {Array.from({ length: 26 }, (_, i) => 500 + i * 100).map((r) => (
             <option key={r} value={r}>
               {r} Elo

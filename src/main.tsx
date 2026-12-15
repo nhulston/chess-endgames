@@ -1,10 +1,14 @@
-import type { Goal } from './verification'
+import { Home } from './Home'
+import { Result } from './Result'
+import { SettingsDialog } from './SettingsDialog'
+import { positions, randomPosition, type Position } from './positions'
+import { savedRating } from './maiaClient'
 import { MaiaPanel } from './MaiaPanel'
-import { DEFAULT_POSITION } from 'chess.js'
 import { PositionDialog } from './PositionDialog'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  ArrowLeft,
   Bot,
   CodeXml,
   UserRound,
@@ -15,7 +19,6 @@ import {
   Timer,
   ListOrdered,
   X,
-  Zap,
   NotebookPen,
   Infinity as Unlimited,
 } from 'lucide-react'
@@ -48,14 +51,63 @@ function Clock({ remaining, since }: Snapshot) {
   )
 }
 
+function currentPosition(): Position | null {
+  if (location.hash === '#play') return history.state
+  return positions.find((p) => location.hash === '#play/' + p.id) ?? null
+}
+
 function App() {
-  const [goal, setGoal] = useState<Goal>('free')
-  const [fen, setFen] = useState<string>(DEFAULT_POSITION)
-  const [, firstSide, , , , fullMove] = fen.split(' ')
+  const [position, setPosition] = useState(currentPosition)
+  const [editing, edit] = useState(() => !savedRating())
+  useEffect(() => {
+    function navigate() {
+      setPosition(currentPosition())
+      if (location.hash.startsWith('#play')) window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  function play(next: Position | null) {
+    const url = next?.id
+      ? '#play/' + next.id
+      : next
+        ? '#play'
+        : location.pathname + location.search
+    const state = next?.id ? null : next
+    if (next && !position) history.pushState(state, '', url)
+    else history.replaceState(state, '', url)
+    setPosition(next)
+    window.scrollTo(0, 0)
+  }
+  if (position && !editing)
+    return <Trainer position={position} play={play} home={() => play(null)} />
+  return (
+    <>
+      <Home play={play} settings={() => edit(true)} />
+      {editing && <SettingsDialog close={() => edit(false)} />}
+    </>
+  )
+}
+
+function Trainer({
+  position,
+  play,
+  home,
+}: {
+  position: Position
+  play: (next: Position) => void
+  home: () => void
+}) {
+  const { fen, goal } = position
+  const [, firstSide, , , , fullMove] = (position.intro?.fen ?? fen).split(' ')
   const node = useRef<HTMLDivElement>(null)
   const game = useRef<ReturnType<typeof createGame> | null>(null)
   const log = useRef<HTMLDivElement>(null)
-  const [seconds, setSeconds] = useState(40)
+  const times = position.times
+    ? [position.times.extreme, position.times.hard, position.times.medium]
+    : [30, 40, 60]
+  const [level, setLevel] = useState(1)
+  const seconds = times[level]
   const [id, restart] = useState(0)
   const [state, setState] = useState<Snapshot>()
   const [flipped, flip] = useState(false)
@@ -87,8 +139,7 @@ function App() {
     const session = createGame(
       node.current!,
       seconds,
-      fen,
-      goal,
+      position,
       setState,
       (capture) => {
         const ctx = audio.current
@@ -109,7 +160,7 @@ function App() {
     game.current = session
     flip(false)
     return session.destroy
-  }, [seconds, id, fen, goal])
+  }, [seconds, id, position])
   const moves = state?.history ?? []
   const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
   useLayoutEffect(() => {
@@ -120,7 +171,10 @@ function App() {
       <i>
         <UserRound />
       </i>
-      You <span className="tag">{firstSide === 'w' ? 'White' : 'Black'}</span>
+      You{' '}
+      <span className="tag">
+        {fen.split(' ')[1] === 'w' ? 'White' : 'Black'}
+      </span>
       <span
         className="status"
         data-failed={state?.status.startsWith('Failed')}
@@ -149,17 +203,15 @@ function App() {
     <>
       <header>
         <nav>
-          <strong>
-            <Zap fill="currentColor" />
-            Endrush
-          </strong>
-          <span className="subtitle">Blitz trainer</span>
+          <button className="back" onClick={home}>
+            <ArrowLeft /> Library
+          </button>
+          <span className="subtitle">{position.title ?? 'Blitz trainer'}</span>
           <PositionDialog
             startingFen={fen}
             initialGoal={goal}
             load={(value, next) => {
-              setGoal(next)
-              setFen(value)
+              play({ fen: value, goal: next })
               restart(id + 1)
             }}
           />
@@ -206,12 +258,12 @@ function App() {
             </h2>
             {state && <Clock {...state} />}
             <div className="options">
-              {[30, 40, 60].map((s) => (
+              {times.map((s, index) => (
                 <button
                   key={s}
                   disabled={!!moves.length && !state?.over}
                   aria-pressed={seconds === s}
-                  onClick={() => setSeconds(s)}
+                  onClick={() => setLevel(index)}
                 >
                   {s}s
                 </button>
@@ -260,6 +312,14 @@ function App() {
           </button>
         </aside>
       </main>
+      {state?.over && goal !== 'free' && state.status.includes(' · ') && (
+        <Result
+          status={state.status}
+          retry={() => restart(id + 1)}
+          next={() => play(randomPosition(fen))}
+          home={home}
+        />
+      )}
     </>
   )
 }

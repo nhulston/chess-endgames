@@ -2,6 +2,20 @@
 
 Run `npm ci` and `npm run dev`. The production build (`npm run build`) is a static site in `dist/`. Both `npm test` and `npm run benchmark` use locally installed Google Chrome.
 
+## Endgame library
+
+Choose a position or start a random one. Each attempt shows the previous position for two seconds and plays the scripted opponent move. The board unlocks and your clock starts when the move lands. Custom FENs still wait for your first move. The default time is the hard preset. Retry keeps the selected time. Random skips the current position. No exercise results are saved.
+
+Enter your blitz rating on the homepage or change it in Settings. A one-year cookie stores the platform and the rating you entered. Maia uses Chess.com ratings directly and estimates a Chess.com equivalent for Lichess by subtracting 200 points. Changing the developer panel rating sets a Chess.com rating.
+
+### Adding exercises
+
+Each JSON file in `src/positions/` is an array of exercises. Vite discovers the files automatically. The filename sets the category heading and sort order. For example, `01-pawn-endgames.json` displays as **Pawn endgames**. Array order sets the card order.
+
+Copy an existing entry and give it a unique lowercase, hyphenated ID. Keep that ID when editing the title or moving the entry so shared links like `/#play/reti-study` keep working. The FEN is the position before the opponent plays `openingMove` in UCI notation. The trainer derives the playable board and player color from that move. Use `win` or `draw` for the goal and whole seconds for `times`, with `medium > hard > extreme > 0`.
+
+`npm run build` checks IDs, titles, goals, clocks, FENs and opening moves. Verify the theoretical result separately.
+
 ## Win and draw challenges
 
 Open **Load FEN** and choose **Free play**, **Win** or **Hold draw**. A win requires checkmate. Holding a draw requires a drawn result or checkmate in your favor. Running out of time fails either challenge. Restart keeps the goal and initial position.

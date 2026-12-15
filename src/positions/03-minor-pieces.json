@@ -1,0 +1,74 @@
+[
+  {
+    "id": "wrong-bishop",
+    "title": "Wrong bishop",
+    "fen": "8/2k5/8/PK6/8/8/8/2B5 w - - 0 1",
+    "openingMove": "a5a6",
+    "goal": "draw",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "knight-blockade",
+    "title": "Knight blockade",
+    "fen": "8/8/8/4pk2/8/8/8/KN6 b - - 0 1",
+    "openingMove": "e5e4",
+    "goal": "draw",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "bishop-escort",
+    "title": "Bishop escort",
+    "fen": "4k3/3P4/8/3PK3/8/8/7B/8 b - - 0 1",
+    "openingMove": "e8d7",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "knight-escort",
+    "title": "Knight escort",
+    "fen": "8/8/2k5/2p5/4n3/8/2p5/1K6 w - - 0 1",
+    "openingMove": "b1c2",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "opposite-bishops",
+    "title": "Opposite bishops",
+    "fen": "8/4k3/8/4K3/3P4/7b/8/2B5 w - - 0 1",
+    "openingMove": "d4d5",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "the-long-diagonal",
+    "title": "The long diagonal",
+    "fen": "8/8/1k3p2/8/1P6/B7/5K2/8 b - - 0 1",
+    "openingMove": "f6f5",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  }
+]

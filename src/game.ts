@@ -1,4 +1,5 @@
-import { failure, needsReview, verdict, type Goal } from './verification'
+import type { Position } from './positions'
+import { failure, needsReview, verdict } from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating, warmMaia } from './maiaClient'
 import { defend, analyzeReplies } from './opponent'
@@ -27,13 +28,15 @@ export type Snapshot = {
 export function createGame(
   element: HTMLElement,
   seconds: number,
-  fen: string,
-  goal: Goal,
+  { fen, goal, intro }: Position,
   update: (state: Snapshot) => void,
   sound: (capture: boolean) => void,
 ) {
-  const chess = new Chess(fen)
-  const player = chess.turn()
+  const startFen = intro?.fen ?? fen
+  const chess = new Chess(startFen)
+  const player = fen.split(' ')[1]
+  const introAt = performance.now() + 2000
+  let introducing = !!intro
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
   const worker = new Worker(
@@ -54,7 +57,7 @@ export function createGame(
   const uci: string[] = []
   const board = Chessground(element, {
     orientation: color,
-    fen,
+    fen: startFen,
     movable: {
       free: false,
       color: undefined,
@@ -72,7 +75,7 @@ export function createGame(
   function render() {
     if (disposed) return
     const thinking = chess.turn() !== player
-    const active = ready && !result
+    const active = ready && !result && !introducing
     const dests: Dests = new Map()
     if (active && !thinking)
       for (const { from, to } of chess.moves({ verbose: true })) {
@@ -130,21 +133,23 @@ export function createGame(
       since,
       history: chess.history(),
       queue: [...queue],
-      thinking: thinking && active,
+      thinking: introducing || (thinking && active),
       over: !!result,
       status:
         result ||
         (!ready
           ? 'Loading Stockfish…'
-          : thinking
-            ? reviewing
-              ? 'Checking position…'
-              : 'Stockfish is thinking…'
-            : !last
-              ? 'Make a move to start'
-              : chess.isCheck()
-                ? 'You’re in check'
-                : 'Your move'),
+          : introducing
+            ? 'Opponent moves first…'
+            : thinking
+              ? reviewing
+                ? 'Checking position…'
+                : 'Stockfish is thinking…'
+              : !last
+                ? 'Make a move to start'
+                : chess.isCheck()
+                  ? 'You’re in check'
+                  : 'Your move'),
     })
   }
 
@@ -202,7 +207,7 @@ export function createGame(
     replyAt = now + 350 + Math.random() * 350
     turn = {
       fen: chess.fen(),
-      position: 'position fen ' + fen + ' moves ' + uci.join(' '),
+      position: 'position fen ' + startFen + ' moves ' + uci.join(' '),
       remaining,
       rating: blitzRating(),
       deadline: now + 680,
@@ -242,7 +247,29 @@ export function createGame(
     render()
   }
 
+  function showIntro(move: string) {
+    const animate = !window.matchMedia('(prefers-reduced-motion: reduce)')
+      .matches
+    board.set({
+      fen,
+      lastMove: [move.slice(0, 2) as Key, move.slice(2, 4) as Key],
+      animation: { enabled: animate, duration: 200 },
+    })
+    function landed() {
+      if (disposed || result) return
+      if (board.state.animation.current) {
+        requestAnimationFrame(landed)
+        return
+      }
+      board.set({ animation: { enabled: false } })
+      introducing = false
+      reply(move)
+    }
+    landed()
+  }
+
   function cancel() {
+    if (introducing) return
     board.cancelMove()
     queue = []
     render()
@@ -261,6 +288,11 @@ export function createGame(
     }
     if (data === 'readyok') {
       ready = true
+      if (intro)
+        replyTimer = window.setTimeout(
+          () => showIntro(intro.move),
+          Math.max(0, introAt - performance.now()),
+        )
       render()
     }
     if (!search) return

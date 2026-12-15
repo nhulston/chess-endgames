@@ -14,6 +14,10 @@ async function board(page: Page, replies?: string[]) {
       }),
     )
   await page.goto('/')
+  await page.getByRole('spinbutton', { name: 'Your blitz rating' }).fill('1800')
+  await page.getByText('Save rating').click()
+  await page.getByText('Load FEN').click()
+  await page.getByRole('button', { name: 'Load position' }).click()
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
   return async (lan: string) => {
     for (const key of [lan.slice(0, 2), lan.slice(2)]) {
@@ -286,7 +290,7 @@ test('a deeper search confirms a dropped win and restart preserves the goal', as
     'Failed · Winning advantage lost',
   )
   await expect(page.locator('.row')).toHaveText('1.Ke4')
-  await page.getByText('Restart game').click()
+  await page.getByText('Retry').click()
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
   await expect(page.getByText('Convert the win')).toBeVisible()
   await move('e5f5')
@@ -297,13 +301,17 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   page,
 }) => {
   const move = await board(page)
-  await loadFen(page, '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', 'Hold draw')
+  await page.getByText('Library').click()
+  await page.getByText('Réti’s study').click()
   await expect(page.getByText('Hold the draw')).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
   await move('c6c7')
   await expect(page.getByRole('status')).toHaveText(
     'Failed · Stockfish sees a loss',
   )
+  await page.getByRole('dialog').getByText('Random position').click()
+  await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
+  await expect(page.getByText('Réti’s study')).toHaveCount(0)
 })
 
 test('a draw requires reaching the actual 50-move rule, checkmate passes a win', async ({
@@ -317,6 +325,9 @@ test('a draw requires reaching the actual 50-move rule, checkmate passes a win',
   await expect(page.getByRole('status')).toHaveText(
     'Passed · Draw by 50-move rule',
   )
+  await expect(page.getByText('Challenge passed!')).toBeVisible()
+  await expect(page.locator('.celebrate')).toBeVisible()
+  await page.keyboard.press('Escape')
   await loadFen(page, '7k/8/5KQ1/8/8/8/8/8 w - - 0 1', 'Win')
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
   await move('g6g7')

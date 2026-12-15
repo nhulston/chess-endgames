@@ -1,0 +1,140 @@
+import { test, expect } from '@playwright/test'
+import {
+  validateExercise,
+  validatePositions,
+} from '../scripts/validatePositions'
+import type { Exercise } from '../src/positions'
+
+test('library entries have unique IDs, playable moves and ordered clocks', () => {
+  validatePositions()
+  const example: Exercise = {
+    id: 'sample',
+    title: 'Sample',
+    fen: '3k4/4P3/8/4K3/8/4P3/8/8 b - - 0 1',
+    openingMove: 'd8e7',
+    goal: 'win',
+    times: { medium: 40, hard: 30, extreme: 20 },
+  }
+  validateExercise(example, new Set())
+  expect(() => validateExercise(example, new Set([example.id]))).toThrow(
+    'Duplicate ID',
+  )
+  for (const change of [
+    { openingMove: 'a1a2' },
+    { fen: 'invalid' },
+    { times: { ...example.times, medium: 1 } },
+  ]) {
+    expect(() =>
+      validateExercise({ ...example, ...change }, new Set()),
+    ).toThrow()
+  }
+})
+
+test('a shared link waits for rating setup and survives reload and back navigation', async ({
+  page,
+}) => {
+  await page.goto('/#play/reti-study')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.locator('cg-board')).toHaveCount(0)
+  await page.getByRole('spinbutton').fill('1550')
+  await page.getByText('Save rating').click()
+  await expect(page.locator('nav')).toContainText('Réti’s study')
+  await expect(page.getByRole('status')).toHaveText('Opponent moves first…')
+  await page.reload()
+  await expect(page.getByText('Hold the draw')).toBeVisible()
+  await page.getByText('Library').click()
+  const link = page.getByRole('link', { name: /Lucena bridge/ })
+  await expect(link).toHaveAttribute('href', '#play/lucena-bridge')
+  await link.click()
+  await expect(page).toHaveURL(/#play\/lucena-bridge$/)
+  await expect(page.getByText('Convert the win')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByText('Endgame library')).toBeVisible()
+  await page.goForward()
+  await expect(page.locator('nav')).toContainText('Lucena bridge')
+  await page.goto('/#play/nonexistent')
+  await expect(page.getByText('Endgame library')).toBeVisible()
+})
+
+test('rating is required, persists and can be edited before training', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const rating = page.getByRole('spinbutton', { name: 'Your blitz rating' })
+  const modal = page.getByRole('dialog')
+  await expect(modal).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByText('Save rating').click()
+  await expect(rating).toBeFocused()
+  await rating.fill('1337')
+  await page.getByText('Save rating').click()
+  await page.reload()
+  await expect(rating).toHaveCount(0)
+  await page.getByTitle('Settings').click()
+  await expect(rating).toHaveValue('1337')
+  await page.getByLabel('Lichess', { exact: true }).check()
+  await rating.fill('1800')
+  await page.keyboard.press('Escape')
+  await expect(modal).toHaveCount(0)
+  await page.getByTitle('Settings').click()
+  await expect(rating).toHaveValue('1337')
+  await expect(page.getByLabel('Chess.com', { exact: true })).toBeChecked()
+  await page.getByLabel('Lichess', { exact: true }).check()
+  await rating.fill('1623')
+  await page.getByText('Save rating').click()
+  expect(
+    (await page.context().cookies()).find((c) => c.name === 'maiaRating')
+      ?.value,
+  ).toBe('lichess-1623')
+  await page.getByText('Bishop and knight').click()
+  await expect(page.locator('time')).toHaveText('01:15.0')
+  await page.getByText('45s').click()
+  await expect(page.locator('time')).toHaveText('00:45.0')
+  await page.goBack()
+  await page.getByText('Réti’s study').click()
+  await expect(page.getByText('Hold the draw')).toBeVisible()
+  await page.keyboard.press('Control+d')
+  await expect(page.getByLabel('Blitz rating', { exact: true })).toHaveValue(
+    '1423',
+  )
+  await page.goBack()
+  await page.getByText('Random position').click()
+  await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
+  await page.getByText('Library').click()
+  await expect(page.getByText('Endgame library')).toBeVisible()
+})
+
+test('the opening move lands before the clock starts, including on restart', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/')
+  await page.getByRole('spinbutton').fill('1500')
+  await page.getByText('Save rating').click()
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  await page.getByText('The opposition').click()
+  const clock = page.locator('time')
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('Opponent moves first…')
+  await page.clock.runFor(1999)
+  await expect(clock).toHaveText('00:30.0')
+  await expect(page.locator('.last-move')).toHaveCount(0)
+  await page.clock.runFor(100)
+  await expect(page.locator('piece.anim.black.king')).toHaveCount(1)
+  await expect(clock).toHaveText('00:30.0')
+  await page.clock.runFor(500)
+  await expect(status).toHaveText('Your move')
+  await expect(page.locator('.row')).toHaveText('1.Kxe7')
+  await expect(clock).toHaveText('00:29.7')
+  await page.getByText('Restart game').click()
+  await expect(status).toHaveText('Opponent moves first…')
+  await expect(clock).toHaveText('00:30.0')
+  await page.clock.runFor(1500)
+  await expect(page.locator('.last-move')).toHaveCount(0)
+  await page.clock.runFor(1000)
+  await expect(status).toHaveText('Your move')
+  await page.clock.fastForward(31000)
+  await expect(page.getByText('Challenge failed')).toBeVisible()
+  await page.getByText('Retry').click()
+  await expect(status).toHaveText('Opponent moves first…')
+})

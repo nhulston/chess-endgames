@@ -1,0 +1,46 @@
+import { Chess } from 'chess.js'
+import type { Goal } from '../verification'
+
+export type Exercise = {
+  id: string
+  title: string
+  fen: string
+  openingMove: string
+  goal: Exclude<Goal, 'free'>
+  times: { medium: number; hard: number; extreme: number }
+}
+
+export type Position = {
+  fen: string
+  goal: Goal
+  id?: string
+  title?: string
+  times?: Exercise['times']
+  intro?: { fen: string; move: string }
+}
+
+const files = import.meta.glob<Exercise[]>('./*.json', {
+  eager: true,
+  import: 'default',
+})
+
+export const positions = Object.keys(files)
+  .sort()
+  .flatMap((file) => {
+    const category = file
+      .replace(/^\.\/(?:\d+-)?/, '')
+      .replace(/\.json$/, '')
+      .replaceAll('-', ' ')
+      .replace(/^./, (c) => c.toUpperCase())
+    return files[file].map(({ fen, openingMove, ...exercise }) => ({
+      ...exercise,
+      category,
+      intro: { fen, move: openingMove },
+      fen: new Chess(fen).move(openingMove).after,
+    }))
+  })
+
+export function randomPosition(current?: string) {
+  const pool = positions.filter((p) => p.fen !== current)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
