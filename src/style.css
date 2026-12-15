@@ -505,3 +505,22 @@ dialog p {
 .defenses .chosen {
   color: var(--mint);
 }
+.goals {
+  margin: 6px 0 14px;
+}
+.goals button {
+  width: auto;
+  white-space: nowrap;
+}
+.goal {
+  font-weight: 550;
+  color: var(--mint);
+  font-size: 14px;
+  margin-left: auto;
+}
+.status {
+  text-align: right;
+}
+.status[data-failed='true'] {
+  color: #ff8c82;
+}

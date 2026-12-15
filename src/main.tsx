@@ -1,3 +1,4 @@
+import type { Goal } from './verification'
 import { MaiaPanel } from './MaiaPanel'
 import { DEFAULT_POSITION } from 'chess.js'
 import { PositionDialog } from './PositionDialog'
@@ -48,6 +49,7 @@ function Clock({ remaining, since }: Snapshot) {
 }
 
 function App() {
+  const [goal, setGoal] = useState<Goal>('free')
   const [fen, setFen] = useState<string>(DEFAULT_POSITION)
   const [, firstSide, , , , fullMove] = fen.split(' ')
   const node = useRef<HTMLDivElement>(null)
@@ -86,6 +88,7 @@ function App() {
       node.current!,
       seconds,
       fen,
+      goal,
       setState,
       (capture) => {
         const ctx = audio.current
@@ -106,7 +109,7 @@ function App() {
     game.current = session
     flip(false)
     return session.destroy
-  }, [seconds, id, fen])
+  }, [seconds, id, fen, goal])
   const moves = state?.history ?? []
   const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
   useLayoutEffect(() => {
@@ -118,7 +121,11 @@ function App() {
         <UserRound />
       </i>
       You <span className="tag">{firstSide === 'w' ? 'White' : 'Black'}</span>
-      <span className="status" role="status">
+      <span
+        className="status"
+        data-failed={state?.status.startsWith('Failed')}
+        role="status"
+      >
         {state?.status}
       </span>
     </div>
@@ -129,7 +136,13 @@ function App() {
         <Bot />
       </i>
       Stockfish <span className="tag">19</span>
-      <Unlimited className="unlimited" />
+      {goal === 'free' ? (
+        <Unlimited className="unlimited" />
+      ) : (
+        <span className="goal">
+          {goal === 'win' ? 'Convert the win' : 'Hold the draw'}
+        </span>
+      )}
     </div>
   )
   return (
@@ -143,7 +156,9 @@ function App() {
           <span className="subtitle">Blitz trainer</span>
           <PositionDialog
             startingFen={fen}
-            load={(value) => {
+            initialGoal={goal}
+            load={(value, next) => {
+              setGoal(next)
               setFen(value)
               restart(id + 1)
             }}

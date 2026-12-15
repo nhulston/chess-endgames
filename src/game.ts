@@ -1,3 +1,4 @@
+import { failure, needsReview, verdict, type Goal } from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating, warmMaia } from './maiaClient'
 import { defend, analyzeReplies } from './opponent'
@@ -27,6 +28,7 @@ export function createGame(
   element: HTMLElement,
   seconds: number,
   fen: string,
+  goal: Goal,
   update: (state: Snapshot) => void,
   sound: (capture: boolean) => void,
 ) {
@@ -45,6 +47,7 @@ export function createGame(
   let queue: Intent[] = []
   let replyTimer: number, flagTimer: number
   let search: MoveSearch | undefined
+  let reviewing = false
   let decision: Decision | undefined
   let turn: Parameters<typeof defend>[0]
   let replyAt = 0
@@ -134,7 +137,9 @@ export function createGame(
         (!ready
           ? 'Loading Stockfish…'
           : thinking
-            ? 'Stockfish is thinking…'
+            ? reviewing
+              ? 'Checking position…'
+              : 'Stockfish is thinking…'
             : !last
               ? 'Make a move to start'
               : chess.isCheck()
@@ -161,22 +166,26 @@ export function createGame(
   }
 
   function checkResult() {
-    if (chess.isCheckmate())
+    const draw = (reason: string) => finish(verdict(goal, 'draw', reason))
+    if (chess.isCheckmate()) {
+      const won = chess.turn() !== player
       finish(
-        chess.turn() !== player
-          ? 'You won by checkmate'
-          : 'Stockfish won by checkmate',
+        verdict(
+          goal,
+          won ? 'win' : 'loss',
+          won ? 'You won by checkmate' : 'Stockfish won by checkmate',
+        ),
       )
-    else if (chess.isStalemate()) finish('Draw by stalemate')
-    else if (chess.isThreefoldRepetition()) finish('Draw by repetition')
-    else if (chess.isDrawByFiftyMoves()) finish('Draw by 50-move rule')
+    } else if (chess.isStalemate()) draw('Draw by stalemate')
+    else if (chess.isThreefoldRepetition()) draw('Draw by repetition')
+    else if (chess.isDrawByFiftyMoves()) draw('Draw by 50-move rule')
     else if (chess.isInsufficientMaterial())
-      finish('Draw by insufficient material')
+      draw('Draw by insufficient material')
   }
 
   function flag() {
     remaining = 0
-    finish('Time’s up')
+    finish(verdict(goal, 'loss', 'Time’s up'))
   }
 
   function play(from: Key, to: Key, premove: boolean) {
@@ -260,6 +269,24 @@ export function createGame(
       const best = data.split(' ')[1]
       const root = search
       search = undefined
+      const score = root.playerScore(best)
+      if (reviewing) {
+        reviewing = false
+        worker.postMessage(`setoption name MultiPV value ${multiPv}`)
+        const reason = failure(goal, score)
+        if (reason) return finish(reason)
+        decision = undefined
+        return reply(best)
+      }
+      if (needsReview(goal, score)) {
+        reviewing = true
+        search = new MoveSearch()
+        worker.postMessage('setoption name MultiPV value 1')
+        worker.postMessage(turn.position)
+        worker.postMessage('go movetime 1000')
+        render()
+        return
+      }
       const active = () => !disposed && !result
       try {
         decision = await defend(

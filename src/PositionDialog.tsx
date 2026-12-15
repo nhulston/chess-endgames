@@ -1,19 +1,24 @@
+import type { Goal } from './verification'
 import { useRef, useState } from 'react'
-import { DEFAULT_POSITION } from 'chess.js'
+import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { X } from 'lucide-react'
 import { positionError } from './position'
 
 export function PositionDialog({
   startingFen,
+  initialGoal,
   load,
 }: {
   startingFen: string
-  load: (fen: string) => void
+  initialGoal: Goal
+  load: (fen: string, goal: Goal) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [error, setError] = useState<string>()
+  const [goal, setGoal] = useState<Goal>(initialGoal)
   function open() {
+    setGoal(initialGoal)
     setError(undefined)
     input.current!.value = startingFen
     dialog.current!.showModal()
@@ -35,8 +40,12 @@ export function PositionDialog({
               input.current!.focus()
               return
             }
+            if (goal !== 'free' && new Chess(fen).isGameOver()) {
+              setError('This game is already over. Choose a playable position.')
+              return
+            }
             dialog.current!.close()
-            load(fen)
+            load(fen, goal)
           }}
         >
           <div className="dialog-title">
@@ -64,16 +73,36 @@ export function PositionDialog({
             }}
             aria-invalid={!!error}
           />
+          <div className="options goals" role="group" aria-label="Objective">
+            {(['free', 'win', 'draw'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={goal === option}
+                onClick={() => {
+                  setGoal(option)
+                  setError(undefined)
+                }}
+              >
+                {{ free: 'Free play', win: 'Win', draw: 'Hold draw' }[option]}
+              </button>
+            ))}
+          </div>
           {error && (
             <div className="low" role="alert">
               {error}
             </div>
           )}
-          <p>You play the side to move.</p>
+          <p>
+            You play the side to move.
+            {goal !== 'free' &&
+              ' Stockfish rechecks suspected mistakes before ending the challenge.'}
+          </p>
           <div className="dialog-actions">
             <button
               type="button"
               onClick={() => {
+                setGoal('free')
                 input.current!.value = DEFAULT_POSITION
                 setError(undefined)
               }}

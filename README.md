@@ -2,6 +2,14 @@
 
 Run `npm ci` and `npm run dev`. The production build (`npm run build`) is a static site in `dist/`. Both `npm test` and `npm run benchmark` use locally installed Google Chrome.
 
+## Win and draw challenges
+
+Open **Load FEN** and choose **Free play**, **Win** or **Hold draw**. A win requires checkmate. Holding a draw requires a drawn result or checkmate in your favor. Running out of time fails either challenge. Restart keeps the goal and initial position.
+
+Stockfish checks the position after each player move, including premoves. In Win, a score below +1.00 triggers a one-second single-line search and a score below +0.30 on that search fails the challenge. In Hold draw, both searches must score below -1.50. Scores are from the player’s perspective. Unclear results allow play to continue. These estimates can miss mistakes or end a theoretically playable game. Choose a starting position suited to the goal. The FEN dialog checks legality and game-over status, without grading the starting advantage.
+
+Try the Réti draw with `7K/8/k1P5/7p/8/8/8/8 w - - 0 1` or a pawn win with `8/4k3/8/4K3/8/4P3/8/8 w - - 0 1`.
+
 ## Stockfish replies
 
 Stockfish searches up to five lines for 250 ms. From depth 8 onward, the trainer samples moves within 20 centipawns of the top score. Before practical adjustments, a move 10 centipawns behind gets about 37% of the top move’s weight. Only exact scores at the same depth in the latest update qualify. Forced mates, incomplete top scores and shallow searches use Stockfish’s best move. These are short search estimates, so a close score cannot guarantee the same game result.

@@ -151,9 +151,10 @@ test('cancel a premove and flag on the next turn', async ({ page }) => {
   await expect(page.locator('time')).toHaveText('00:00.0')
 })
 
-async function loadFen(page: Page, fen: string) {
+async function loadFen(page: Page, fen: string, goal?: 'Win' | 'Hold draw') {
   await page.getByText('Load FEN').click()
   await page.getByLabel('FEN', { exact: true }).fill(fen)
+  if (goal) await page.getByRole('button', { name: goal, exact: true }).click()
   await page.getByRole('button', { name: 'Load position' }).click()
 }
 
@@ -252,4 +253,74 @@ test('a queued premove cannot influence Maia or the opponent scores', async ({
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(rows).toHaveCount(2)
   expect(await rows.allTextContents()).toEqual(baseline)
+})
+
+test('a deeper search confirms a dropped win and restart preserves the goal', async ({
+  page,
+}) => {
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+    let count, position
+    onmessage=({data})=>{
+      if(data==='uci')postMessage('uciok')
+      if(data==='isready')postMessage('readyok')
+      if(data.startsWith('setoption name MultiPV'))count=Number(data.split(' ').pop())
+      if(data.startsWith('position'))position=data
+      if(!data.startsWith('go'))return
+      const review=data==='go movetime 1000'
+      if(count!==(review?1:5))throw Error('Wrong MultiPV')
+      const cp=review?(position.endsWith('e5e4')?0:-300):-55
+      postMessage('info depth 14 multipv 1 score cp '+cp+' pv e7d6')
+      postMessage('bestmove e7d6')
+    }`,
+    }),
+  )
+  const move = await board(page)
+  await loadFen(page, '8/4k3/8/4K3/8/4P3/8/8 w - - 0 1', 'Win')
+  await expect(page.getByText('Convert the win')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('e5e4')
+  await expect(page.getByRole('status')).toHaveText(
+    'Failed · Winning advantage lost',
+  )
+  await expect(page.locator('.row')).toHaveText('1.Ke4')
+  await page.getByText('Restart game').click()
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByText('Convert the win')).toBeVisible()
+  await move('e5f5')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+})
+
+test('Stockfish catches a losing pawn push in the Réti draw', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', 'Hold draw')
+  await expect(page.getByText('Hold the draw')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('c6c7')
+  await expect(page.getByRole('status')).toHaveText(
+    'Failed · Stockfish sees a loss',
+  )
+})
+
+test('a draw requires reaching the actual 50-move rule, checkmate passes a win', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 99 15', 'Hold draw')
+  await expect(page.getByText('Hold the draw')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('a2a3')
+  await expect(page.getByRole('status')).toHaveText(
+    'Passed · Draw by 50-move rule',
+  )
+  await loadFen(page, '7k/8/5KQ1/8/8/8/8/8 w - - 0 1', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('g6g7')
+  await expect(page.getByRole('status')).toHaveText(
+    'Passed · You won by checkmate',
+  )
 })

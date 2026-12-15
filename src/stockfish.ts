@@ -21,6 +21,7 @@ export function sample(
 // Stockfish starts each update with PV 1. At timeout the remaining lines
 // can be from a previous depth or carry only upper/lower bounds.
 export class MoveSearch {
+  private top?: { move: string; cp: number }
   private lines = new Map<number, Line>()
 
   observe(message: string) {
@@ -29,7 +30,8 @@ export class MoveSearch {
     if (rank === 1) this.lines.clear()
     this.lines.delete(rank)
     const depth = Number(message.match(/\bdepth (\d+)/)?.[1])
-    const cp = Number(message.match(/\bscore cp (-?\d+)\b/)?.[1])
+    const score = message.match(/\bscore (cp|mate) (-?\d+)\b/)
+    const cp = Number(score?.[2])
     const move = message.match(/\bpv ([a-h][1-8][a-h][1-8][qrbn]?)\b/)?.[1]
     if (
       !move ||
@@ -38,12 +40,21 @@ export class MoveSearch {
       /upperbound|lowerbound/.test(message)
     )
       return
+    const mate = score?.[1] === 'mate'
+    if (rank === 1 && (mate || depth >= minimumDepth)) {
+      this.top = { move, cp: mate ? Math.sign(cp) * Infinity : cp }
+    }
+    if (mate) return
     this.lines.set(rank, {
       move,
       depth,
       cp,
       pv: message.split(' pv ')[1].split(' ', 7),
     })
+  }
+
+  playerScore(bestMove: string) {
+    if (this.top?.move === bestMove) return -this.top.cp
   }
 
   scores() {
