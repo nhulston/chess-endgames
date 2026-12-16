@@ -69,19 +69,11 @@ export function Result({
   }, [])
   const passed = result.challenge === 'passed'
   const draw = successfulDraw(result)
-  const positionButtons = (
-    <>
-      <button className={passed ? 'restart' : ''} onClick={shuffle}>
-        <Shuffle />
-        Random position
-      </button>
-      {next && (
-        <button onClick={next}>
-          <ArrowRight />
-          Next position
-        </button>
-      )}
-    </>
+  const randomButton = (
+    <button className={!next && passed ? 'restart' : ''} onClick={shuffle}>
+      <Shuffle />
+      Random position
+    </button>
   )
   return (
     <dialog className="result" ref={dialog} aria-labelledby="result-title">
@@ -111,8 +103,14 @@ export function Result({
             : 'Challenge failed'}
       </h2>
       {!draw && <p>{resultReason(result)}</p>}
-      {passed && positionButtons}
-      <button className={passed ? '' : 'restart'} onClick={retry}>
+      {next && (
+        <button className="restart" onClick={next}>
+          <ArrowRight />
+          Next position
+        </button>
+      )}
+      {(next || passed) && randomButton}
+      <button className={!next && !passed ? 'restart' : ''} onClick={retry}>
         <RotateCcw />
         Retry
       </button>
@@ -122,7 +120,7 @@ export function Result({
           Undo last move
         </button>
       )}
-      {!passed && positionButtons}
+      {!next && !passed && randomButton}
       {analysis}
       <button onClick={home}>Back to library</button>
     </dialog>

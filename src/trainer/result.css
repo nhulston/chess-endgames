@@ -38,6 +38,7 @@
 .celebrate {
   position: absolute;
   inset: 0;
+  container-type: size;
   overflow: hidden;
   pointer-events: none;
 }
@@ -46,11 +47,11 @@
   width: 7px;
   height: 11px;
   top: -12px;
-  animation: fall 1.55s ease-in forwards;
+  animation: fall 1.55s ease-in;
 }
 @keyframes fall {
   to {
-    transform: translateY(440px) rotate(620deg);
+    transform: translateY(calc(100cqh + 24px)) rotate(620deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

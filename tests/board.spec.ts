@@ -974,3 +974,24 @@ test('idle evaluation stops and an auto-queen hint preserves the unrestricted sc
   expect(commands[1]).not.toMatch(/a7a8[rbn]/)
   await expect(bar).toHaveText('+M3')
 })
+
+test('a lone king makes the player find the narrow win even when Stockfish retreats', async ({
+  page,
+}) => {
+  const move = await board(page, ['c5b6'])
+  await loadFen(page, '8/8/8/2kPK3/8/8/8/8 w - - 1 8', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('e5e6')
+  await expect(page.locator('.row')).toHaveText('8.Ke6Kd4')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+})
+
+test('a lone king returns to the pawn instead of drifting to the edge', async ({
+  page,
+}) => {
+  const move = await board(page, ['b6a6'])
+  await loadFen(page, '8/8/1k2K3/3P4/8/8/8/8 w - - 3 9', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('d5d6')
+  await expect(page.locator('.row')).toHaveText('9.d6Kc6')
+})

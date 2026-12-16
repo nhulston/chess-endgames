@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js'
 import init from './syzygy.wasm?init'
 
 type Tables = {
@@ -29,7 +30,11 @@ export function warmTables(fen: string) {
 // Called after the player's move. Syzygy reports the opponent's perspective.
 export async function playerOutcome(fen: string) {
   const tables = await load()
-  if (!tables || fen.length > 128) return
+  if (tables) return probe(tables, fen)
+}
+
+function probe(tables: Tables, fen: string) {
+  if (fen.length > 128) return
   const input = new Uint8Array(tables.memory.buffer, tables.FEN.value, 128)
   new TextEncoder().encodeInto(fen, input)
   switch (tables.probe(fen.length)) {
@@ -40,4 +45,48 @@ export async function playerOutcome(fen: string) {
     case 1:
       return 'loss'
   }
+}
+
+// Both probes are made with the defending king to move.
+export async function pawnDefenses(fen: string) {
+  const [board, turn] = fen.split(' ')
+  const pawnColor = turn === 'b' ? 'w' : 'b'
+  const material = board.replace(/[0-9/]/g, '')
+  if (
+    material.length !== 3 ||
+    !material.includes(pawnColor === 'w' ? 'P' : 'p')
+  )
+    return
+  const tables = await load()
+  if (!tables || probe(tables, fen) !== 'win') return
+
+  const chess = new Chess(fen)
+  const [pawn] = chess.findPiece({ type: 'p', color: pawnColor })
+  const nextRank = Number(pawn[1]) + (pawnColor === 'w' ? 1 : -1)
+  const defenses = []
+  for (const move of chess.moves({ verbose: true })) {
+    const replies = new Chess(move.after)
+      .moves({ verbose: true })
+      .filter((reply) => !reply.promotion || reply.promotion === 'q')
+    let wins = 0
+    for (const reply of replies) {
+      const outcome = probe(tables, reply.after)
+      if (!outcome) return
+      if (outcome === 'win') wins++
+    }
+    // Break ties by closing in on the pawn’s path. A forced win with no
+    // way to go wrong gives the player the easiest conversion.
+    const distance =
+      Math.abs(move.to.charCodeAt(0) - pawn.charCodeAt(0)) +
+      Math.abs(Number(move.to[1]) - nextRank)
+    defenses.push({
+      move: move.lan,
+      wins: wins === replies.length ? Infinity : wins,
+      distance,
+    })
+  }
+  const fewest = Math.min(...defenses.map((d) => d.wins))
+  const toughest = defenses.filter((d) => d.wins === fewest)
+  const closest = Math.min(...toughest.map((d) => d.distance))
+  return toughest.filter((d) => d.distance === closest).map((d) => d.move)
 }

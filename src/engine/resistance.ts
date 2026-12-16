@@ -123,6 +123,7 @@ export function rankDefenses(
 
 export type Decision = {
   chosen: string
+  tablebase?: boolean
   continuation?: string[]
   forecast?: Prediction[]
   lines: ReturnType<typeof rankDefenses>

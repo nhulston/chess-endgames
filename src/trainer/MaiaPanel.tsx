@@ -131,7 +131,10 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
               </tbody>
             </table>
           ) : (
-            <p>{decision.chosen} · Stockfish only</p>
+            <p>
+              {decision.chosen} ·{' '}
+              {decision.tablebase ? 'Tablebase' : 'Stockfish only'}
+            </p>
           )}
         </div>
       )}

@@ -1,4 +1,5 @@
 import { Chess, type Move } from 'chess.js'
+import { pawnDefenses } from './tablebase'
 import { replyDelay, type Timing } from './timing'
 import type { Prediction } from './maia/model'
 import { predict } from './maia/client'
@@ -50,7 +51,11 @@ export async function defend(
 ): Promise<Decision> {
   const { fen, remaining, rating, deadline, position } = turn
   const pressure = flagWeight(remaining)
-  const candidates = search.candidates(best, { includeLost: true })
+  const defenses =
+    search.playerScore(best) === Infinity ? undefined : await pawnDefenses(fen)
+  const candidates = search
+    .candidates(best, { includeLost: true })
+    .filter((c) => !defenses || defenses.includes(c.move))
   function decision(
     chosen: string,
     lines: Decision['lines'] = [],
@@ -65,7 +70,13 @@ export async function defend(
       forecast: forecasts?.[index],
     }
   }
-  const fallback = () => decision(search.choose(best))
+  function fallback(): Decision {
+    if (!defenses?.length) return decision(search.choose(best))
+    const move = defenses.includes(best)
+      ? best
+      : defenses[Math.floor(Math.random() * defenses.length)]
+    return { ...decision(move), tablebase: true }
+  }
   if (candidates.length < 2) return fallback()
   const fens = candidates.map((c) => new Chess(fen).move(c.move).after)
   const budget = deadline - performance.now() - 45 * candidates.length

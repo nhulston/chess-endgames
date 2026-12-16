@@ -171,6 +171,10 @@ test('Next follows category order across pages and stops at the last exercise', 
   const next = dialog.getByRole('button', { name: 'Next position' })
   await expect(page.getByRole('status')).toHaveText('Your move')
   await page.clock.fastForward(21000)
+  await expect(dialog.locator('button.restart')).toHaveText('Next position')
+  await expect(dialog.locator('button.restart + button')).toHaveText(
+    'Random position',
+  )
   await next.click()
   await expect(page).toHaveURL(/#play\/fund-a-decoy-on-the-wing$/)
   await expect(dialog).toHaveCount(0)
