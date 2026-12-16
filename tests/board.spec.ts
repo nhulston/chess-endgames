@@ -119,6 +119,41 @@ test('local Stockfish replies, clock runs, restart clears the game', async ({
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
 })
 
+test('right-click marks squares and right-drag draws arrows until either side moves', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, ['e7e5'])
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  const marks = page.locator('cg-board square.marked:visible')
+  const arrows = page.locator('.cg-shapes line')
+  async function draw() {
+    await page.mouse.click(...(await square(page, 'e4')), { button: 'right' })
+    await page.mouse.move(...(await square(page, 'g1')))
+    await page.mouse.down({ button: 'right' })
+    await page.mouse.move(...(await square(page, 'f3')))
+    await page.mouse.up({ button: 'right' })
+    await page.clock.runFor(40)
+  }
+  async function check(count: number) {
+    await expect(marks).toHaveCount(count)
+    await expect(arrows).toHaveCount(count)
+  }
+  await draw()
+  await check(1)
+  await draw()
+  await check(0)
+  await draw()
+  await move('e2e4')
+  await page.clock.runFor(40)
+  await check(0)
+  await draw()
+  await check(1)
+  await page.clock.runFor(750)
+  await expect(page.getByText('e5', { exact: true })).toBeVisible()
+  await check(0)
+})
+
 test('two legal premoves take a tenth each', async ({ page }) => {
   await page.clock.install()
   const move = await board(page, ['e7e5', 'b8c6'])
@@ -211,6 +246,7 @@ test('cancel a premove and flag on the next turn', async ({ page }) => {
   await expect(page.locator('.queue')).toBeVisible()
   await page.locator('cg-board').click({ button: 'right' })
   await expect(page.locator('.queue')).toHaveCount(0)
+  await expect(page.locator('square.marked:visible')).toHaveCount(0)
   await expect(page.getByRole('status')).toHaveText('Your move')
   await page.clock.fastForward(41000)
   await expect(page.getByRole('status')).toHaveText('Time’s up')

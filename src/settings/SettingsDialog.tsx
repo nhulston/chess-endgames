@@ -5,8 +5,15 @@ import {
   basicMates,
   type Preferences,
 } from './preferences'
-import { ChevronRight, Timer, Gauge, SlidersHorizontal, X } from 'lucide-react'
-import { savedRating, saveRating } from './maiaClient'
+import {
+  ChevronRight,
+  Timer,
+  Gauge,
+  Info,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
+import { savedRating, saveRating } from './rating'
 
 export function SettingsDialog({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -64,7 +71,6 @@ export function SettingsDialog({ close }: { close: () => void }) {
               </button>
             )}
           </div>
-          <p>Maia uses your rating to predict your opponent’s moves.</p>
           <fieldset>
             <legend>Rating platform</legend>
             {(['chesscom', 'lichess'] as const).map((site) => (
@@ -79,7 +85,20 @@ export function SettingsDialog({ close }: { close: () => void }) {
               </label>
             ))}
           </fieldset>
-          <label htmlFor="rating">Your blitz rating</label>
+          <div className="rating-label">
+            <label htmlFor="rating">Your blitz rating</label>
+            <button
+              type="button"
+              aria-label="How Endrush uses your rating"
+              aria-describedby="rating-help"
+            >
+              <Info />
+            </button>
+            <span id="rating-help" role="tooltip">
+              Endrush uses your rating to help your opponent make more realistic
+              moves.
+            </span>
+          </div>
           <div className="rating-field">
             <Gauge />
             <input
@@ -212,8 +231,8 @@ function MateDialog({
           </button>
         </div>
         <p>
-          Against a lone king, you pass automatically if you have at least
-          this much time left.
+          Against a lone king, you pass automatically if you have at least this
+          much time left.
         </p>
         <div className="mate-list">
           {mates.map(({ id, label, pieces }, i) => (

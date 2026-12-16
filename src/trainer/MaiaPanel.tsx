@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react'
-import {
-  predict,
-  blitzRating,
-  saveRating,
-  currentBackend,
-  selectBackend,
-} from './maiaClient'
+import { predict, currentBackend, selectBackend } from '../engine/maia/client'
+import { blitzRating, saveRating } from '../settings/rating'
 import { BrainCircuit } from 'lucide-react'
-import type { Snapshot } from './game'
-import type { Backend, Response } from './maia'
+import type { Snapshot } from '../game/game'
+import type { Backend, Response } from '../engine/maia/model'
 
 export function MaiaPanel({ state }: { state: Snapshot }) {
   const [backend, setBackend] = useState(currentBackend)

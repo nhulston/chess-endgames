@@ -1,0 +1,250 @@
+.preferences {
+  padding: clamp(18px, 5vw, 28px);
+  box-shadow: 0 20px 80px #0008;
+  background: linear-gradient(150deg, #21312c, #1b1f22 32%);
+  border-radius: 20px;
+}
+.preferences::backdrop {
+  background: #070b0ddd;
+  backdrop-filter: blur(5px);
+}
+.preferences .dialog-title {
+  margin-bottom: 20px;
+}
+.preferences h2 {
+  font-size: 22px;
+  letter-spacing: -0.65px;
+  font-weight: 670;
+}
+.preferences h2 svg {
+  color: var(--mint);
+  width: 23px;
+  height: 23px;
+}
+.preferences .dialog-title button {
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+}
+.preferences p {
+  line-height: 1.55;
+  color: #afb9be;
+}
+.preferences fieldset {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  margin: 0 0 21px;
+  min-width: 0;
+}
+.preferences legend,
+.preferences label {
+  font-weight: 580;
+}
+.preferences legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+.preferences fieldset label,
+.rating-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  border: 1px solid #41484b;
+  border-radius: 10px;
+  background: #131719;
+}
+.preferences fieldset label {
+  flex: 1;
+  justify-content: center;
+  cursor: pointer;
+  color: #bbc4c8;
+}
+.preferences input[type='radio'] {
+  margin: 0;
+  accent-color: var(--mint);
+  width: 16px;
+  height: 16px;
+  color-scheme: dark;
+}
+.preferences fieldset label:has(:checked) {
+  border-color: #70c59b;
+  background: #213931;
+  color: var(--mint);
+}
+.rating-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.rating-label button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+}
+.rating-label svg {
+  width: 16px;
+  height: 16px;
+}
+.rating-label [role='tooltip'] {
+  visibility: hidden;
+  position: absolute;
+  bottom: calc(100% + 5px);
+  width: min(260px, 100%);
+  padding: 10px 12px;
+  border: 1px solid #41484b;
+  border-radius: 9px;
+  background: #101415;
+  box-shadow: 0 4px 16px #0005;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rating-label button:is(:hover, :focus) + [role='tooltip'] {
+  visibility: visible;
+}
+.rating-field {
+  padding: 0 14px;
+  margin-top: 6px;
+  color: var(--faint);
+}
+.rating-field:focus-within {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #93e8bc17;
+}
+.rating-field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  color: #fff;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 17px;
+  color-scheme: dark;
+}
+.preferences .dialog-actions {
+  margin-top: 26px;
+}
+
+.play-settings {
+  margin-top: 22px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.play-settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 16px;
+  cursor: pointer;
+}
+.play-settings input {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 16px;
+  background: #464f54;
+  cursor: pointer;
+}
+.play-settings input::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.play-settings input:checked {
+  background: var(--mint);
+}
+.play-settings input:checked::before {
+  transform: translateX(16px);
+  background: #122e21;
+}
+.play-settings input:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.mate-link {
+  width: 100%;
+  padding: 0;
+  height: 44px;
+  border: none;
+  background: none;
+  justify-content: space-between;
+  text-align: left;
+  color: inherit;
+  font-weight: 580;
+}
+.mate-link svg {
+  color: var(--faint);
+  flex: none;
+}
+.mate-link:hover, .mate-link:hover svg {
+  color: var(--mint);
+}
+.mate-list {
+  background: #14181a;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 0 14px;
+}
+.mate-rule {
+  display: grid;
+  grid-template-columns: 46px 1fr 72px;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+}
+.mate-rule + .mate-rule {
+  border-top: 1px solid var(--edge);
+}
+.mate-rule > span:first-child {
+  font-family: 'Apple Symbols', 'Segoe UI Symbol', sans-serif;
+  font-size: 22px;
+  color: #c3d8cf;
+  letter-spacing: -2px;
+}
+.mate-time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--faint);
+  border: 1px solid #41484b;
+  border-radius: 8px;
+  background: #212629;
+  height: 34px;
+  padding: 0 10px;
+}
+.mate-time:focus-within {
+  border-color: var(--mint);
+}
+.mate-time input {
+  appearance: textfield;
+  min-width: 0;
+  text-align: center;
+  border: 0;
+  background: transparent;
+  color: var(--mint);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.mate-time input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.mate-time input::placeholder {
+  color: var(--faint);
+}

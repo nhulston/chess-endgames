@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
-import type { Difficulty } from '../position'
-import type { Goal } from '../verification'
+import type { Difficulty } from './position'
+import type { Goal } from '../game/verification'
 
 export type Exercise = {
   id: string

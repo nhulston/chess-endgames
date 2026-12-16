@@ -1,7 +1,7 @@
 import * as ort from 'onnxruntime-web'
 import binary from 'onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm?url'
 import { Chess } from 'chess.js'
-import { encode, decode, type Request, type Response } from './maia'
+import { encode, decode, type Request, type Response } from './model'
 
 ort.env.logLevel = 'error'
 ort.env.wasm.numThreads = 1

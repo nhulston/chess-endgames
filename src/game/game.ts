@@ -1,6 +1,6 @@
 import { createClocks, type ClockReading } from './clocks'
-import type { Preferences } from './preferences'
-import type { Position } from './positions'
+import type { Preferences } from '../settings/preferences'
+import type { Position } from '../positions'
 import {
   positionResult,
   timeoutVerdict,
@@ -8,15 +8,17 @@ import {
   type GameResult,
 } from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
-import { blitzRating, warmMaia } from './maiaClient'
-import { defend, analyzeReplies } from './opponent'
-import type { Decision } from './resistance'
-import { MoveSearch, multiPv } from './stockfish'
+import { blitzRating } from '../settings/rating'
+import { warmMaia } from '../engine/maia/client'
+import { defend, analyzeReplies } from '../engine/opponent'
+import type { Decision } from '../engine/resistance'
+import { MoveSearch, multiPv } from '../engine/stockfish'
+import { cancel as cancelDrawing } from '@lichess-org/chessground/draw'
 import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
 import { samePiece } from '@lichess-org/chessground/util'
 import type { Dests, Key } from '@lichess-org/chessground/types'
-import { createStockfish } from './engine'
+import { createStockfish } from '../engine/stockfishWorker'
 
 type Intent = [Key, Key]
 export type Snapshot = {
@@ -79,11 +81,29 @@ export function createGame(
     },
     premovable: { enabled: true, events: { set: collect } },
     animation: { enabled: false },
-    drawable: { enabled: false },
-    disableContextMenu: true,
+    drawable: {
+      defaultSnapToValidMove: false,
+      onChange: () => board.set({ highlight: { custom: highlights() } }),
+    },
     draggable: { showGhost: true },
     blockTouchScroll: true,
   })
+
+  function highlights() {
+    const custom = new Map<Key, string>()
+    for (const shape of board.state.drawable.shapes)
+      if (!shape.dest) custom.set(shape.orig, 'marked')
+    for (const [from, to] of queue) {
+      custom.set(from, 'queued')
+      custom.set(to, 'queued')
+    }
+    return custom
+  }
+
+  function clearDrawings() {
+    cancelDrawing(board.state)
+    board.setShapes([])
+  }
 
   function enginePosition() {
     return (
@@ -102,7 +122,6 @@ export function createGame(
         dests.get(from)!.push(to)
       }
     const pieces = read(chess.fen())
-    const custom = new Map<Key, string>()
     for (const [from, to] of queue) {
       const piece = pieces.get(from)
       if (!piece) break
@@ -125,8 +144,6 @@ export function createGame(
           pieces.set(short ? `f${home}` : `d${home}`, rook)
         }
       }
-      custom.set(from, 'queued')
-      custom.set(to, 'queued')
     }
     const origin = board.state.draggable.current?.orig ?? board.state.selected
     if (origin) {
@@ -142,7 +159,8 @@ export function createGame(
         ? [last.slice(0, 2) as Key, last.slice(2, 4) as Key]
         : undefined,
       check: !queue.length && chess.isCheck(),
-      highlight: { custom },
+      highlight: { custom: highlights() },
+      drawable: { shapes: board.state.drawable.shapes },
       movable: { color: active ? color : undefined, dests },
     })
     update({
@@ -190,6 +208,7 @@ export function createGame(
   }
 
   function record(move: ReturnType<Chess['move']>) {
+    clearDrawings()
     uci.push(move.lan)
     sound(!!move.captured)
     checkResult()
@@ -255,10 +274,12 @@ export function createGame(
   }
 
   function showIntro(move: string) {
+    clearDrawings()
     const animate = !window.matchMedia('(prefers-reduced-motion: reduce)')
       .matches
     board.set({
       fen,
+      highlight: { custom: highlights() },
       lastMove: [move.slice(0, 2) as Key, move.slice(2, 4) as Key],
       animation: { enabled: animate, duration: 200 },
     })
@@ -285,7 +306,26 @@ export function createGame(
     if (event.key === 'Escape' && !document.querySelector('dialog[open]'))
       cancel()
   }
-  element.addEventListener('contextmenu', cancel)
+  function cancelQueuedMove(event: MouseEvent) {
+    if (
+      event.button !== 2 ||
+      (!queue.length && !board.state.premovable.current)
+    )
+      return
+    event.stopPropagation()
+    event.preventDefault()
+    cancel()
+  }
+  function finishDrawing(event: MouseEvent) {
+    const drawing = board.state.drawable.current
+    if (!drawing || event.button !== 2) return
+    // A quick click can finish before Chessground samples the pointer on the next frame.
+    const key = board.getKeyAtDomPos([event.clientX, event.clientY])
+    drawing.mouseSq = key
+    drawing.dest = key === drawing.orig ? undefined : key
+  }
+  element.addEventListener('mousedown', cancelQueuedMove, true)
+  element.addEventListener('mouseup', finishDrawing)
   window.addEventListener('keydown', escape)
   async function onMessage({ data, target }: MessageEvent<string>) {
     if (disposed || result || target !== worker) return
@@ -398,6 +438,7 @@ export function createGame(
       chess.undo()
       uci.pop()
     }
+    clearDrawings()
     clocks.restore(lastTurn.times)
     clocks.setOpponentEnabled(preferences.opponentClock)
     lastTurn = undefined
@@ -415,7 +456,7 @@ export function createGame(
   checkResult()
   if (!result) {
     startEngine()
-    if (fen !== DEFAULT_POSITION) warmMaia(fen)
+    if (fen !== DEFAULT_POSITION) warmMaia(fen, blitzRating())
     render()
   }
   return {
@@ -433,7 +474,9 @@ export function createGame(
       clocks.stop()
       clearTimeout(replyTimer)
       worker.terminate()
-      element.removeEventListener('contextmenu', cancel)
+      element.removeEventListener('mousedown', cancelQueuedMove, true)
+      element.removeEventListener('mouseup', finishDrawing)
+      cancelDrawing(board.state)
       window.removeEventListener('keydown', escape)
       board.destroy()
     },

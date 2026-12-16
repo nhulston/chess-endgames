@@ -1,0 +1,60 @@
+.result {
+  text-align: center;
+  width: min(370px, 93vw);
+  padding: 36px 24px 18px;
+  overflow: hidden auto;
+}
+.result > svg {
+  color: #ff9787;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+}
+.result:has(.celebrate) > svg {
+  color: #ffce71;
+}
+.result h2 {
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 660;
+}
+.result button,
+.result .analysis-link {
+  height: 44px;
+  width: 100%;
+  margin-top: 10px;
+}
+.result button:last-child,
+.result button[aria-label] {
+  background: none;
+  border: 0;
+}
+.result button[aria-label] {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  width: 36px;
+}
+.celebrate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.celebrate span {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  top: -12px;
+  animation: fall 1.55s ease-in forwards;
+}
+@keyframes fall {
+  to {
+    transform: translateY(440px) rotate(620deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate {
+    display: none;
+  }
+}

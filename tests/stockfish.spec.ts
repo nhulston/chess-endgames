@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { MoveSearch } from '../src/stockfish'
+import { MoveSearch } from '../src/engine/stockfish'
 
 function line(rank: number, move: string, score: string, depth = 12) {
   return `info depth ${depth} seldepth 22 multipv ${rank} score ${score} nodes 81144 time 220 pv ${move} g1f3`

@@ -1,4 +1,4 @@
-import type { Goal } from './verification'
+import type { Goal } from '../game/verification'
 import { useRef, useState } from 'react'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { X } from 'lucide-react'

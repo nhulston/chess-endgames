@@ -1,4 +1,4 @@
-import type { GameResult } from './verification'
+import type { GameResult } from '../game/verification'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Undo2, RotateCcw, Shuffle, Trophy, Flag, X } from 'lucide-react'
 

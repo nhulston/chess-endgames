@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
-import { difficulties, positionError } from '../src/position'
+import { difficulties, positionError } from '../src/positions/position'
 import type { Exercise } from '../src/positions'
 
 export function validatePositions() {

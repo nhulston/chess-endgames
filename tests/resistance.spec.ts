@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { Chess } from 'chess.js'
-import { flagWeight, mistakeCost, rankDefenses } from '../src/resistance'
+import { flagWeight, mistakeCost, rankDefenses } from '../src/engine/resistance'
 
 const line = (move: string, cp: number) => ({ move, depth: 10, cp, pv: [move] })
 const prediction = (lan: string, probability: number) => ({

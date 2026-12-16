@@ -1,6 +1,6 @@
 import type { Chess } from 'chess.js'
-import type { Preferences } from './preferences'
-import { winningScore } from './resistance'
+import type { Preferences } from '../settings/preferences'
+import { winningScore } from '../engine/resistance'
 
 export type Goal = 'free' | 'win' | 'draw'
 type Outcome = 'win' | 'draw' | 'loss'

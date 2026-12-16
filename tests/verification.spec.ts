@@ -1,13 +1,13 @@
-import { basicMates } from '../src/preferences'
+import { basicMates } from '../src/settings/preferences'
 import { Chess } from 'chess.js'
 import { expect, test } from '@playwright/test'
-import { MoveSearch } from '../src/stockfish'
+import { MoveSearch } from '../src/engine/stockfish'
 import {
   positionResult,
   verifyEvaluation,
   timeoutVerdict,
   type Goal,
-} from '../src/verification'
+} from '../src/game/verification'
 
 test('only a confirmed evaluation below the goal threshold fails', () => {
   const chess = new Chess()

@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { PositionDialog } from './PositionDialog'
-import { positions, randomPosition, type Position } from './positions'
+import { positions, randomPosition, type Position } from '.'
 
 function Preview({ fen }: { fen: string }) {
   const white = fen.split(' ')[1] === 'w'

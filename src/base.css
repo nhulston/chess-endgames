@@ -1,0 +1,160 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: 'Inter Variable', sans-serif;
+  color: #f2f4f5;
+  background: #111416;
+  --mint: #93e8bc;
+  --faint: #9aa3a9;
+  --edge: #303538;
+  --size: min(74vh, calc(100vw - 416px), 760px);
+}
+header {
+  border-bottom: 1px solid #272b2e;
+}
+nav,
+main {
+  display: flex;
+  align-items: center;
+  margin: auto;
+  width: calc(var(--size) + 352px);
+}
+nav {
+  height: 72px;
+  gap: 8px;
+}
+strong,
+h2,
+.player,
+button,
+i,
+.empty {
+  display: flex;
+  align-items: center;
+}
+strong {
+  gap: 7px;
+  font-size: 23px;
+  letter-spacing: -1px;
+}
+strong svg {
+  width: 27px;
+  height: 30px;
+  color: var(--mint);
+  transform: skew(-9deg);
+}
+button,
+.analysis-link {
+  cursor: pointer;
+  background: #212629;
+  border: 1px solid var(--edge);
+  color: #cfd4d6;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 550;
+  justify-content: center;
+  gap: 9px;
+  font-size: 14px;
+  height: 38px;
+}
+button:hover:enabled,
+.analysis-link:hover {
+  filter: brightness(1.2);
+}
+button:disabled {
+  cursor: default;
+}
+nav button {
+  width: 38px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+}
+main {
+  gap: 32px;
+  min-height: calc(100dvh - 73px);
+  padding: 18px 0;
+}
+
+nav .fen-open {
+  white-space: nowrap;
+  margin-left: auto;
+  width: auto;
+  padding: 0 12px;
+}
+dialog {
+  width: min(440px, 94vw);
+  background: #1b1f22;
+  border: 1px solid var(--edge);
+  color: inherit;
+  border-radius: 16px;
+  padding: 22px;
+  font-size: 14px;
+}
+dialog::backdrop {
+  background: #080a0cc9;
+}
+.dialog-title,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dialog-title {
+  margin-bottom: 18px;
+}
+.dialog-title h2 {
+  font-size: 19px;
+}
+dialog textarea {
+  width: 100%;
+  resize: vertical;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #464d53;
+  color: inherit;
+  background: #111416;
+  padding: 12px;
+  font: 15px/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+dialog textarea:focus {
+  outline: 1px solid var(--mint);
+}
+dialog textarea[aria-invalid='true'] {
+  outline-color: #ff8c82;
+}
+dialog p {
+  color: var(--faint);
+  margin: 8px 0 22px;
+}
+.dialog-actions button {
+  flex: 1;
+  height: 44px;
+  font-size: 14px;
+  padding: 0 6px;
+}
+
+.goals {
+  margin: 6px 0 14px;
+}
+.goals button {
+  width: auto;
+  white-space: nowrap;
+}
+
+nav .back,
+nav .settings {
+  width: auto;
+  padding: 0 12px;
+}
+
+.analysis-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}

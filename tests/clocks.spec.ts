@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createClocks, timeLeft } from '../src/clocks'
+import { createClocks, timeLeft } from '../src/game/clocks'
 
 function setup() {
   let now = 0

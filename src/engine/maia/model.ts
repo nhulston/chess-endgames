@@ -44,13 +44,11 @@ export function encode(board: Chess, tokens: Float32Array, offset: number) {
 }
 
 export function decode(board: Chess, logits: Float32Array) {
-  const moves = board
-    .moves({ verbose: true })
-    .map((move) => ({
-      lan: move.lan,
-      san: move.san,
-      logit: logits[moveIndex(move)],
-    }))
+  const moves = board.moves({ verbose: true }).map((move) => ({
+    lan: move.lan,
+    san: move.san,
+    logit: logits[moveIndex(move)],
+  }))
   if (!moves.length) return []
   const max = Math.max(...moves.map((m) => m.logit))
   const weights = moves.map((m) => Math.exp(m.logit - max))

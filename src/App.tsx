@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+import { Home } from './positions/Home'
+import { positions, type Position } from './positions'
+import { savedPreferences } from './settings/preferences'
+import { savedRating } from './settings/rating'
+import { SettingsDialog } from './settings/SettingsDialog'
+import { Trainer } from './trainer/Trainer'
+
+function currentPosition(): Position | null {
+  if (location.hash === '#play') return history.state
+  return positions.find((p) => location.hash === '#play/' + p.id) ?? null
+}
+
+export function App() {
+  const [position, setPosition] = useState(currentPosition)
+  const [pages, setPages] = useState<Record<string, number>>({})
+  const [preferences, setPreferences] = useState(savedPreferences)
+  const [editing, edit] = useState<'setup' | 'settings' | null>(() =>
+    savedRating() ? null : 'setup',
+  )
+  const openSettings = () => edit('settings')
+  useEffect(() => {
+    function navigate() {
+      setPosition(currentPosition())
+      if (location.hash.startsWith('#play')) window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  function play(next: Position | null) {
+    const url = next?.id
+      ? '#play/' + next.id
+      : next
+        ? '#play'
+        : location.pathname + location.search
+    const state = next?.id ? null : next
+    if (next && !position) history.pushState(state, '', url)
+    else history.replaceState(state, '', url)
+    setPosition(next)
+    window.scrollTo(0, 0)
+  }
+  return (
+    <>
+      {position && editing !== 'setup' ? (
+        <Trainer
+          preferences={preferences}
+          settings={openSettings}
+          position={position}
+          play={play}
+          home={() => play(null)}
+        />
+      ) : (
+        <Home
+          play={play}
+          settings={openSettings}
+          showObjective={preferences.showObjective}
+          pages={pages}
+          changePage={(category, page) =>
+            setPages({ ...pages, [category]: page })
+          }
+        />
+      )}
+      {editing && (
+        <SettingsDialog
+          close={() => {
+            setPreferences(savedPreferences())
+            edit(null)
+          }}
+        />
+      )}
+    </>
+  )
+}

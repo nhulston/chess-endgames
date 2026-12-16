@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createStockfish } from './engine'
+import { createStockfish } from '../engine/stockfishWorker'
 
 type Score = { position: string; value: number; mate: boolean }
 

@@ -1,0 +1,86 @@
+.maia {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 17px 20px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.maia h2 span {
+  color: var(--mint);
+}
+.maia h2 span:empty {
+  display: none;
+}
+.maia-options {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.maia select {
+  min-width: 0;
+  flex: 1;
+  background: #252a2e;
+  border: 1px solid var(--edge);
+  color: inherit;
+  padding: 7px;
+  border-radius: 6px;
+  font: inherit;
+}
+.maia p {
+  color: var(--faint);
+  margin: 10px 0;
+}
+.prediction {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  align-items: center;
+  padding: 6px 0;
+}
+.prediction span {
+  text-align: right;
+}
+.prediction div {
+  background: #343c40;
+  border-radius: 5px;
+  height: 6px;
+}
+.prediction div div {
+  background: var(--mint);
+}
+@media (max-width: 850px), (max-aspect-ratio: 11/10) {
+  .maia {
+    grid-column: span 2;
+    grid-row: 3;
+  }
+}
+@media (max-width: 380px) {
+  nav {
+    gap: 4px;
+  }
+  nav .fen-open {
+    padding: 0 6px;
+  }
+  nav button {
+    width: 32px;
+  }
+}
+.defenses {
+  border-top: 1px solid var(--edge);
+  margin-top: 10px;
+}
+.defenses table {
+  width: 100%;
+  font-size: 12px;
+  text-align: right;
+}
+.defenses th {
+  color: var(--faint);
+  font-weight: 500;
+}
+.defenses :is(td, th):first-child {
+  text-align: left;
+}
+.defenses .chosen {
+  color: var(--mint);
+}

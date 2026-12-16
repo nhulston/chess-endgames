@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { Chess } from 'chess.js'
-import { encode, moveIndex, decode } from '../src/maia'
+import { encode, moveIndex, decode } from '../src/engine/maia/model'
 
 test('Black mirrors ranks and colors, including promotion logits', () => {
   const white = new Chess('7k/P7/8/8/8/8/8/7K w - - 0 1')

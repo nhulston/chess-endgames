@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import { predict } from './maiaClient'
+import { predict } from './maia/client'
 import {
   flagWeight,
   rankDefenses,

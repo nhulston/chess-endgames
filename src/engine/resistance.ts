@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import type { Prediction } from './maia'
+import type { Prediction } from './maia/model'
 import { multiPv, pvLength, type Candidate, type Line } from './stockfish'
 
 export const winningScore = 150
