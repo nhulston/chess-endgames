@@ -12,7 +12,7 @@ export type Exercise = {
   openingMove: string
   difficulty: Difficulty
   goal: Exclude<Goal, 'free'>
-  times: { medium: number; hard: number; extreme: number }
+  seconds: number
 }
 
 export type Position = {
@@ -20,12 +20,20 @@ export type Position = {
   goal: Goal
   id?: string
   category?: string
+  practiceMate?: boolean
   title?: string
   difficulty?: Difficulty
-  times?: Exercise['times']
+  seconds?: number
   intro?: { fen: string; move: string }
 }
 
+const mateDrills = new Set(
+  groups
+    .filter((group) =>
+      ['basic-checkmates', 'checkmate-patterns'].includes(group.id),
+    )
+    .flatMap((group) => group.positions),
+)
 const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]))
 
 function positionFor(
@@ -35,6 +43,7 @@ function positionFor(
   return {
     ...exercise,
     category,
+    practiceMate: mateDrills.has(exercise.id),
     intro: { fen, move: openingMove },
     get fen() {
       return new Chess(fen).move(openingMove).after

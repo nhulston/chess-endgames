@@ -1,3 +1,4 @@
+import { savedSeconds } from './timeLimit'
 import { Completed } from './Completed'
 import type { Progress } from './progress'
 import { DifficultyBadge } from './DifficultyBadge'
@@ -183,7 +184,7 @@ function Category({
                   <b>{title}</b>
                   <span>
                     {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move ·{' '}
-                    {position.times.hard}s
+                    {savedSeconds(position)}s
                   </span>
                 </span>
               </a>

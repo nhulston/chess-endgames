@@ -1,3 +1,4 @@
+import { resultStatus } from '../src/trainer/Result'
 import { basicMates } from '../src/settings/preferences'
 import { Chess } from 'chess.js'
 import { expect, test } from '@playwright/test'
@@ -112,6 +113,17 @@ test('a draw challenge passes when the player captures the last opposing piece',
   expect(positionResult(new Chess(chess.fen()), 'draw', 'b')).toBeUndefined()
 })
 
+test('timeout draws explain why the flag did not decide the game', () => {
+  const chess = new Chess('7k/8/8/8/8/8/R7/K7 w - - 0 1')
+  expect(resultStatus(timeoutVerdict('free', chess, true))).toBe(
+    'Draw due to timeout vs insufficient mating material',
+  )
+  const kings = new Chess('7k/8/8/8/8/8/8/K7 w - - 0 1')
+  expect(resultStatus(positionResult(kings, 'free', 'w')!)).toBe(
+    'Draw by insufficient material',
+  )
+})
+
 test('timeout checks the material of the side with time left', () => {
   const timeout = (white: string, black = '7k') =>
     timeoutVerdict(
@@ -123,7 +135,7 @@ test('timeout checks the material of the side with time left', () => {
     expect(timeout(white)).toEqual({
       outcome: 'draw',
       challenge: null,
-      reason: 'insufficientMaterial',
+      reason: 'timeout',
     })
   for (const white of ['KP6', 'KR6', 'KBB5', 'KBN5', 'KNNN4'])
     expect(timeout(white)).toEqual({

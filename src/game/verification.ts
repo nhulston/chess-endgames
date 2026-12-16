@@ -147,7 +147,7 @@ export function timeoutVerdict(
           chess.squareColor(piece.square) ===
           chess.squareColor(bishops[0].square),
       ))
-  if (insufficient) return verdict(goal, 'draw', 'insufficientMaterial')
+  if (insufficient) return verdict(goal, 'draw', 'timeout')
   return verdict(goal, playerFlagged ? 'loss' : 'win', 'timeout')
 }
 

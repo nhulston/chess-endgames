@@ -7,7 +7,7 @@ import {
 import categories from '../library/categories.json' with { type: 'json' }
 import type { Exercise } from '../src/positions'
 
-test('library entries have unique IDs, playable moves and ordered clocks', () => {
+test('library entries have unique IDs, playable moves and valid default times', () => {
   const library = validatePositions()
   const listed = new Set(categories.flatMap((group) => group.positions))
   expect(library.filter((p) => !listed.has(p.id))).toEqual([])
@@ -18,7 +18,7 @@ test('library entries have unique IDs, playable moves and ordered clocks', () =>
     fen: '3k4/4P3/8/4K3/8/4P3/8/8 b - - 0 1',
     openingMove: 'd8e7',
     goal: 'win',
-    times: { medium: 40, hard: 30, extreme: 20 },
+    seconds: 30,
   }
   validateExercise(example, new Set())
   expect(() => validateExercise(example, new Set([example.id]))).toThrow(
@@ -28,7 +28,9 @@ test('library entries have unique IDs, playable moves and ordered clocks', () =>
     { openingMove: 'a1a2' },
     { fen: 'invalid' },
     { difficulty: 'Expert' as Exercise['difficulty'] },
-    { times: { ...example.times, medium: 1 } },
+    { seconds: 0 },
+    { seconds: 181 },
+    { seconds: 1.5 },
   ]) {
     expect(() =>
       validateExercise({ ...example, ...change }, new Set()),
@@ -103,7 +105,8 @@ test('rating is required, persists and can be edited before training', async ({
   ).toBe('lichess-1623')
   await page.getByText('Bishop and knight').click()
   await expect(page.getByLabel('Your time')).toHaveText('01:15.0')
-  await page.getByText('45s').click()
+  await page.getByRole('slider').fill('45')
+  await page.getByText('Restart game').click()
   await expect(page.getByLabel('Your time')).toHaveText('00:45.0')
   await page.goBack()
   await page.getByText('Réti’s study').click()
@@ -191,7 +194,9 @@ test('Next follows category order across pages and stops at the last exercise', 
   await expect(dialog).toBeVisible()
   await expect(next).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect(page.getByRole('button', { name: 'Next position' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Next position' })).toHaveCount(
+    0,
+  )
   await expect(page.getByText('Restart game')).toBeVisible()
 })
 
@@ -263,7 +268,7 @@ test('objective visibility and evaluation are independent saved preferences', as
   )
   await page.keyboard.press('Escape')
   await page.getByText('Library').click()
-  await page.getByText('The queen box').click()
+  await page.getByText('Queen', { exact: true }).click()
   const bar = page.getByRole('meter')
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(bar).toHaveText(/^\+/)
@@ -284,7 +289,8 @@ test('the library difficulty stays fixed through a time change and reload', asyn
   await card.click()
   const badge = page.locator('nav .difficulty')
   await expect(badge).toHaveText('Easy')
-  await page.getByRole('button', { name: '20s', exact: true }).click()
+  await page.getByRole('slider').fill('20')
+  await page.getByText('Restart game').click()
   await expect(badge).toHaveText('Easy')
   await page.reload()
   await expect(badge).toHaveText('Easy')
@@ -303,9 +309,12 @@ test('Fundamentals starts with Beginner drills and supports Beginner-only shuffl
     await page.getByRole('checkbox', { name, exact: true }).uncheck()
   await page.getByRole('spinbutton').fill('1600')
   await page.getByText('Save rating').click()
-  const first = page.locator('.library section').first()
-  await expect(first.getByRole('heading')).toHaveText('Fundamentals')
-  const card = first.getByRole('link').first()
+  const groups = page.locator('.library section')
+  await expect(groups.first().getByRole('heading')).toHaveText(
+    'Basic Checkmates',
+  )
+  await expect(groups.nth(1).getByRole('heading')).toHaveText('Fundamentals')
+  const card = groups.nth(1).getByRole('link').first()
   await expect(card).toContainText('Distant opposition')
   await expect(card.locator('.difficulty')).toHaveText('Beginner')
   await card.click()
@@ -357,7 +366,7 @@ test('reset requires confirmation and clears only puzzle progress', async ({
   await page.getByRole('spinbutton').fill('1600')
   await page.getByText('Save rating').click()
   await page.evaluate(() => localStorage.setItem('unrelated', 'keep'))
-  for (const title of ['The opposition', 'Réti’s study', 'Ladder mate'])
+  for (const title of ['The opposition', 'Réti’s study', 'Two rooks'])
     await page.getByRole('checkbox', { name: title + ' completed' }).check()
   await page.reload()
   const checked = page.locator('.completed input:checked')
@@ -428,4 +437,53 @@ test('merged positions share completion and Next follows the opened category', a
   await expect(completed).not.toBeChecked()
   await advance()
   await expect(page).toHaveURL(/#play\/pawn-avalanche$/)
+})
+
+test('slider saves a per-drill time without disturbing the active attempt', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/#play/the-opposition')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 1000)),
+  )
+  const slider = page.getByRole('slider', { name: 'On restart' })
+  const clock = page.getByLabel('Your time')
+  const opponent = page.getByLabel('Opponent time')
+  const before = await clock.textContent()
+  await expect(slider).toHaveValue('30')
+  await slider.fill('73')
+  await expect(clock).toHaveText(before!)
+  await expect(opponent).toHaveText('00:30.0')
+  await expect(page.locator('.row')).toHaveText('1.Kxe7')
+  await page.getByText('Restart game').click()
+  await expect(clock).toHaveText('01:13.0')
+  await expect(opponent).toHaveText('00:30.0')
+  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await slider.fill('1')
+  await page.clock.runFor(2200)
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await slider.fill('180')
+  await page.clock.fastForward(74000)
+  await page.getByText('Retry').click()
+  await expect(clock).toHaveText('03:00.0')
+  await expect(opponent).toHaveText('00:30.0')
+  await page.getByText('Library').click()
+  const card = page.getByRole('link', { name: /The opposition/ })
+  await expect(card).toContainText('180s')
+  await page.getByText('Réti’s study').click()
+  await expect(slider).toHaveValue('40')
+  await page.goBack()
+  await card.click()
+  await page.reload()
+  await expect(slider).toHaveValue('180')
+  await expect(clock).toHaveText('03:00.0')
+  await expect(opponent).toHaveText('00:30.0')
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await expect(slider).toHaveValue('30')
+  await page.reload()
+  await expect(slider).toHaveValue('30')
 })

@@ -1,5 +1,6 @@
 export type ClockReading = { remaining: number; since: number | null }
 type Side = 'player' | 'opponent'
+export type StartingSeconds = Record<Side, number>
 
 export function timeLeft(clock: ClockReading, now: number) {
   const elapsed = clock.since === null ? 0 : Math.max(0, now - clock.since)
@@ -15,13 +16,13 @@ const browserTime = {
 }
 
 export function createClocks(
-  seconds: number,
+  seconds: StartingSeconds,
   onFlag: (side: Side) => void,
   time = browserTime,
 ) {
   const clocks: Record<Side, ClockReading> = {
-    player: { remaining: seconds * 1000, since: null },
-    opponent: { remaining: seconds * 1000, since: null },
+    player: { remaining: seconds.player * 1000, since: null },
+    opponent: { remaining: seconds.opponent * 1000, since: null },
   }
   let turn: Side | null = null
   let opponentEnabled = true

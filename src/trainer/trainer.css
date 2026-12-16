@@ -147,13 +147,39 @@ time.low,
 .queue {
   color: #ff8c82;
 }
-.options {
-  display: flex;
-  gap: 7px;
+.time-limit {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--faint);
 }
-.options button {
-  flex: 1;
-  background: #252a2e;
+.time-limit > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+}
+.time-limit label {
+  margin-right: auto;
+}
+.time-limit span {
+  color: var(--mint);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.time-limit button {
+  padding: 0;
+  height: 22px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+}
+.time-limit input {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--mint);
+  cursor: pointer;
 }
 button[aria-pressed='true'] {
   background: #233c33;
@@ -270,9 +296,6 @@ h2 span {
     grid-row: 3;
     height: 160px;
   }
-  .options button {
-    height: 32px;
-  }
   strong {
     font-size: 19px;
   }
@@ -354,7 +377,7 @@ h2 span {
   .clock time {
     margin: 0;
   }
-  .clock .options {
+  .clock .time-limit {
     flex: 1;
     max-width: 210px;
   }

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { createClocks, timeLeft } from '../src/game/clocks'
 
-function setup() {
+function setup(seconds = { player: 1, opponent: 1 }) {
   let now = 0
   const flags: string[] = []
   let pending: { at: number; fire: () => void } | undefined
-  const clocks = createClocks(1, (side) => flags.push(side), {
+  const clocks = createClocks(seconds, (side) => flags.push(side), {
     now: () => now,
     alarm(ms, fire) {
       expect(pending).toBeUndefined()
@@ -114,4 +114,15 @@ test('undo restores the start of the last turn without refunding earlier turns',
   clocks.startPlayer()
   advance(760)
   expect(flags).toEqual(['player'])
+})
+
+test('each side flags against its own starting time', () => {
+  const { clocks, flags, advance } = setup({ player: 3, opponent: 1 })
+  clocks.startPlayer()
+  advance(1500)
+  clocks.playerMoved(false)
+  clocks.startOpponent()
+  advance(1000)
+  expect(flags).toEqual(['opponent'])
+  expect(clocks.player.remaining).toBe(1500)
 })

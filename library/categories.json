@@ -1,5 +1,17 @@
 [
   {
+    "id": "basic-checkmates",
+    "name": "Basic Checkmates",
+    "positions": [
+      "queen-and-rook",
+      "ladder-mate",
+      "the-queen-box",
+      "queen-and-bishop",
+      "cut-off-the-king",
+      "two-bishops"
+    ]
+  },
+  {
     "id": "fundamentals",
     "name": "Fundamentals",
     "positions": [
@@ -2299,13 +2311,8 @@
     "id": "checkmate-patterns",
     "name": "Checkmate patterns",
     "positions": [
-      "the-queen-box",
-      "cut-off-the-king",
-      "ladder-mate",
-      "two-bishops",
-      "bishop-and-knight",
-      "queen-and-bishop",
-      "fund-two-bishops-at-work"
+      "fund-two-bishops-at-work",
+      "bishop-and-knight"
     ]
   },
   {

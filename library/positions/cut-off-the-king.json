@@ -1,13 +1,9 @@
 {
   "id": "cut-off-the-king",
-  "title": "Cut off the king",
+  "title": "Rook",
   "fen": "8/8/5k2/4P3/8/8/8/K6R b - - 0 1",
   "openingMove": "f6e5",
   "goal": "win",
-  "difficulty": "Easy",
-  "times": {
-    "medium": 40,
-    "hard": 30,
-    "extreme": 20
-  }
+  "difficulty": "Medium",
+  "seconds": 30
 }

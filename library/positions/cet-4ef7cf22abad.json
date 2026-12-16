@@ -5,9 +5,5 @@
   "openingMove": "a3d3",
   "goal": "win",
   "difficulty": "Extreme",
-  "times": {
-    "medium": 100,
-    "hard": 70,
-    "extreme": 40
-  }
+  "seconds": 70
 }

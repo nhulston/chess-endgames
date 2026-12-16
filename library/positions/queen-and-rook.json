@@ -1,0 +1,9 @@
+{
+  "id": "queen-and-rook",
+  "title": "Queen and rook",
+  "fen": "8/8/4k3/3P4/8/8/8/Q5KR b - - 0 1",
+  "openingMove": "e6d5",
+  "goal": "win",
+  "difficulty": "Beginner",
+  "seconds": 10
+}

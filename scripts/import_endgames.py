@@ -110,16 +110,12 @@ def evaluate(engine, board, goal):
     return score.mate(), cp
 
 
-def limits(board, goal, mate):
+def default_seconds(board, goal, mate):
     if goal == "draw":
-        hard = 40 if len(board.piece_map()) <= 5 else 55
-    elif mate:
-        hard = max(20, min(90, 5 * round((mate * 1.5 + 10) / 5)))
-    else:
-        hard = 45 if len(board.piece_map()) <= 5 else 60
-    return dict(
-        medium=5 * round(hard * 1.4 / 5), hard=hard, extreme=5 * round(hard * 0.6 / 5)
-    )
+        return 40 if len(board.piece_map()) <= 5 else 55
+    if mate:
+        return max(20, min(90, 5 * round((mate * 1.5 + 10) / 5)))
+    return 45 if len(board.piece_map()) <= 5 else 60
 
 
 def diagram(board):
@@ -200,7 +196,7 @@ def build(catalog, engine):
                     openingMove=intro[1],
                     goal=goal,
                     difficulty="Hard",
-                    times=limits(board, goal, item.get("mateIn") or mate),
+                    seconds=default_seconds(board, goal, item.get("mateIn") or mate),
                 )
                 write_json(positions / (exercise_id + ".json"), entry)
                 seen[key] = exercise_id

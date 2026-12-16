@@ -5,9 +5,5 @@
   "openingMove": "a3b4",
   "goal": "draw",
   "difficulty": "Easy",
-  "times": {
-    "medium": 55,
-    "hard": 40,
-    "extreme": 25
-  }
+  "seconds": 40
 }

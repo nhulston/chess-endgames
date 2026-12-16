@@ -158,6 +158,54 @@ test('right-click marks squares and right-drag draws arrows until either side mo
   await check(0)
 })
 
+test('an opening premove waits for the intro to land and costs one tenth', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, ['e5d5'])
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 1000)),
+  )
+  await page.getByText('Library').click()
+  await page.getByText('Two rooks').click()
+  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await move('a1a6')
+  await page.clock.runFor(100)
+  await expect(page.locator('.queue')).toHaveText('Premoves (1)')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.queue')).toHaveCount(0)
+  await move('a1a6')
+  await page.clock.runFor(1500)
+  await expect(page.locator('piece.anim.black.king')).toHaveCount(1)
+  await expect(page.locator('.row')).toHaveCount(0)
+  await expect(page.getByLabel('Your time')).toHaveText('00:12.0')
+  await page.clock.runFor(150)
+  await expect(page.locator('.row')).toHaveText(['1.Kxe5', '2.Ra6'])
+  await expect(page.getByLabel('Your time')).toHaveText('00:11.9')
+  await expect(page.locator('.queue')).toHaveCount(0)
+})
+
+test('the opening capture invalidates a premove and starts the clock normally', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page)
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 1000)),
+  )
+  await page.getByText('Library').click()
+  await page.getByText('The opposition').click()
+  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await move('e7e8')
+  await page.clock.runFor(100)
+  await expect(page.locator('.queue')).toHaveText('Premoves (1)')
+  await page.clock.runFor(1999)
+  await expect(page.locator('.queue')).toHaveCount(0)
+  await expect(page.locator('.row')).toHaveText('1.Kxe7')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expect(page.getByLabel('Your time')).toHaveText('00:29.7')
+})
+
 test('two legal premoves take a tenth each', async ({ page }) => {
   await page.clock.install()
   const move = await board(page, ['e7e5', 'b8c6'])
@@ -860,25 +908,30 @@ test('a live solution follows the changing best move and stops on Escape or play
 test('passed positions persist and can be unchecked in the trainer or library', async ({
   page,
 }) => {
-  const move = await board(page)
+  const move = await board(page, ['e5d5', 'd5c4', 'c4d3', 'd3e2', 'e2f1'])
+  async function ladderMate() {
+    for (const lan of ['a1a6', 'b1b5', 'a6a4', 'b5b3', 'a4a2', 'b3b1']) {
+      await expect(page.getByRole('status')).toHaveText('Your move')
+      await move(lan)
+    }
+    await expect(
+      page.getByText('You won by checkmate', { exact: true }),
+    ).toBeVisible()
+  }
   await page.getByText('Library').click()
   const check = page.getByRole('checkbox', {
-    name: 'Ladder mate completed',
+    name: 'Two rooks completed',
   })
-  await page.getByText('Ladder mate').click()
+  await page.getByText('Two rooks').click()
   await expect(check).not.toBeChecked()
-  await expect(page.getByRole('status')).toHaveText('Your move')
-  await move('a1a6')
-  await expect(page.getByText('Challenge passed!')).toBeVisible()
+  await ladderMate()
   await page.keyboard.press('Escape')
   await expect(check).toBeChecked()
   await page.reload()
   await expect(check).toBeChecked()
   await check.click()
   await expect(check).not.toBeChecked()
-  await expect(page.getByRole('status')).toHaveText('Your move')
-  await move('a1a6')
-  await expect(page.getByText('Challenge passed!')).toBeVisible()
+  await ladderMate()
   await page.getByText('Back to library').click()
   await expect(check).toBeChecked()
   await check.click()

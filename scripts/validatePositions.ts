@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 import { difficulties, positionError } from '../src/positions/position'
+import { validSeconds } from '../src/positions/timeLimit'
 import type { Exercise } from '../src/positions'
 
 const slug = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -60,7 +61,7 @@ export function validateCategories(
 }
 
 export function validateExercise(
-  { id, title, difficulty, goal, times, fen, openingMove }: Exercise,
+  { id, title, difficulty, goal, seconds, fen, openingMove }: Exercise,
   ids: Set<string>,
 ) {
   if (typeof id !== 'string' || !slug.test(id)) throw Error('Invalid ID')
@@ -68,12 +69,7 @@ export function validateExercise(
   if (typeof title !== 'string' || !title.trim()) throw Error('Missing title')
   if (goal !== 'win' && goal !== 'draw') throw Error('Invalid goal')
   if (!difficulties.includes(difficulty)) throw Error('Invalid difficulty')
-  const { medium, hard, extreme } = times ?? {}
-  if (
-    ![medium, hard, extreme].every(Number.isSafeInteger) ||
-    !(medium > hard && hard > extreme && extreme > 0)
-  )
-    throw Error('Expected whole seconds with medium > hard > extreme > 0')
+  if (!validSeconds(seconds)) throw Error('Expected 1 to 180 whole seconds')
   if (typeof fen !== 'string') throw Error('Missing FEN')
   const problem = positionError(fen)
   if (problem) throw Error(problem)

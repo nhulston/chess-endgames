@@ -27,8 +27,10 @@ function resultReason({ outcome, reason }: GameResult) {
     return outcome === 'win'
       ? 'You won by checkmate'
       : 'Stockfish won by checkmate'
-  if (reason === 'timeout')
+  if (reason === 'timeout') {
+    if (outcome === 'draw') return 'Draw due to timeout vs insufficient mating material'
     return outcome === 'win' ? 'You won on time' : 'Time’s up'
+  }
   return messages[reason]
 }
 

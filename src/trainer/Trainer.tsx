@@ -1,3 +1,10 @@
+import {
+  defaultSeconds,
+  minSeconds,
+  maxSeconds,
+  savedSeconds,
+  saveSeconds,
+} from '../positions/timeLimit'
 import { Completed } from '../positions/Completed'
 import type { Progress } from '../positions/progress'
 import { DifficultyBadge } from '../positions/DifficultyBadge'
@@ -59,12 +66,18 @@ export function Trainer({
   const node = useRef<HTMLDivElement>(null)
   const game = useRef<ReturnType<typeof createGame> | null>(null)
   const log = useRef<HTMLDivElement>(null)
-  const times = position.times
-    ? [position.times.extreme, position.times.hard, position.times.medium]
-    : [30, 40, 60]
-  const [level, setLevel] = useState(1)
-  const seconds = times[level]
-  const [id, restart] = useState(0)
+  const [nextSeconds, setNextSeconds] = useState(() => savedSeconds(position))
+  const [attempt, setAttempt] = useState({ position, seconds: nextSeconds })
+  if (attempt.position !== position) {
+    const seconds = savedSeconds(position)
+    setAttempt({ position, seconds })
+    setNextSeconds(seconds)
+  }
+  const restart = () => setAttempt({ position, seconds: nextSeconds })
+  function changeTime(seconds: number) {
+    setNextSeconds(seconds)
+    saveSeconds(position, seconds)
+  }
   const [state, setState] = useState<Snapshot>()
   const [flipped, flip] = useState(false)
   const [developer, setDeveloper] = useState(false)
@@ -97,8 +110,8 @@ export function Trainer({
   useLayoutEffect(() => {
     const session = createGame(
       node.current!,
-      seconds,
-      position,
+      { player: attempt.seconds, opponent: defaultSeconds(attempt.position) },
+      attempt.position,
       setState,
       (capture) => {
         const ctx = audio.current
@@ -122,16 +135,14 @@ export function Trainer({
     game.current = session
     flip(false)
     return session.destroy
-  }, [seconds, id, position])
+  }, [attempt])
   useLayoutEffect(() => {
     game.current?.setPreferences(preferences)
-  }, [preferences, seconds, id, position])
+  }, [preferences, attempt])
   const moves = state?.history ?? []
   const undo = state?.canUndo ? () => game.current?.undo() : undefined
   const next =
-    state?.result?.challenge && position.id
-      ? nextPosition(position)
-      : undefined
+    state?.result?.challenge && position.id ? nextPosition(position) : undefined
   const advance = next ? () => play(next) : undefined
   const analysis = (
     <a
@@ -197,7 +208,10 @@ export function Trainer({
         <Clock
           label="Opponent time"
           clock={
-            state?.opponentClock ?? { remaining: seconds * 1000, since: null }
+            state?.opponentClock ?? {
+              remaining: defaultSeconds(position) * 1000,
+              since: null,
+            }
           }
         />
       ) : (
@@ -225,10 +239,7 @@ export function Trainer({
           <PositionDialog
             startingFen={fen}
             initialGoal={preferences.showObjective ? goal : 'free'}
-            load={(value, next) => {
-              play({ fen: value, goal: next })
-              restart(id + 1)
-            }}
+            load={(fen, goal) => play({ fen, goal })}
           />
           <button title="Random position" onClick={shuffle}>
             <Shuffle />
@@ -270,17 +281,26 @@ export function Trainer({
               Your time
             </h2>
             {state && <Clock label="Your time" clock={state.playerClock} />}
-            <div className="options">
-              {times.map((s, index) => (
-                <button
-                  key={s}
-                  disabled={state?.timeLocked}
-                  aria-pressed={seconds === s}
-                  onClick={() => setLevel(index)}
-                >
-                  {s}s
-                </button>
-              ))}
+            <div className="time-limit">
+              <div>
+                <label htmlFor="time-limit">On restart</label>
+                {nextSeconds !== defaultSeconds(position) && (
+                  <button onClick={() => changeTime(defaultSeconds(position))}>
+                    Reset
+                  </button>
+                )}
+                <span>{nextSeconds}s</span>
+              </div>
+              <input
+                id="time-limit"
+                type="range"
+                min={minSeconds}
+                max={maxSeconds}
+                step={1}
+                value={nextSeconds}
+                aria-valuetext={nextSeconds + ' seconds'}
+                onChange={(event) => changeTime(event.target.valueAsNumber)}
+              />
             </div>
           </section>
           {developer && state ? (
@@ -328,7 +348,7 @@ export function Trainer({
             )}
             <button
               className={advance ? 'action-icon' : 'restart'}
-              onClick={() => restart(id + 1)}
+              onClick={restart}
               title="Restart game"
               aria-label="Restart game"
             >
@@ -354,7 +374,7 @@ export function Trainer({
           result={state.result}
           undo={undo}
           analysis={analysis}
-          retry={() => restart(id + 1)}
+          retry={restart}
           shuffle={shuffle}
           next={advance}
           home={home}

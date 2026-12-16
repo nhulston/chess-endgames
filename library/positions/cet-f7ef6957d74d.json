@@ -5,9 +5,5 @@
   "openingMove": "d7e7",
   "goal": "win",
   "difficulty": "Hard",
-  "times": {
-    "medium": 40,
-    "hard": 30,
-    "extreme": 20
-  }
+  "seconds": 30
 }

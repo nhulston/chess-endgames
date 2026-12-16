@@ -5,9 +5,5 @@
   "openingMove": "c3d4",
   "goal": "win",
   "difficulty": "Medium",
-  "times": {
-    "medium": 29,
-    "hard": 22,
-    "extreme": 15
-  }
+  "seconds": 22
 }

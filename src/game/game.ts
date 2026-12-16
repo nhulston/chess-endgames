@@ -1,5 +1,5 @@
 import { createAnalysis } from './analysis'
-import { createClocks, type ClockReading } from './clocks'
+import { createClocks, type ClockReading, type StartingSeconds } from './clocks'
 import type { Preferences } from '../settings/preferences'
 import type { Position } from '../positions'
 import {
@@ -33,7 +33,6 @@ export type Snapshot = {
   queue: Intent[]
   playerClock: ClockReading
   opponentClock: ClockReading
-  timeLocked: boolean
   canUndo: boolean
   result?: GameResult
   thinking: boolean
@@ -41,8 +40,8 @@ export type Snapshot = {
 
 export function createGame(
   element: HTMLElement,
-  seconds: number,
-  { fen, goal, intro }: Position,
+  seconds: StartingSeconds,
+  { fen, goal, intro, practiceMate }: Position,
   update: (state: Snapshot) => void,
   sound: (capture: boolean) => void,
   onPass: () => void,
@@ -51,7 +50,9 @@ export function createGame(
   const chess = new Chess(startFen)
   const player = fen.split(' ')[1]
   const introAt = performance.now() + 1500
-  let introducing = !!intro
+  let introPhase: 'waiting' | 'moving' | undefined = intro
+    ? 'waiting'
+    : undefined
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
   let engine = startEngine()
@@ -132,17 +133,18 @@ export function createGame(
   function render() {
     if (disposed) return
     const thinking = chess.turn() !== player
-    const active = ready && !result && !introducing
+    const active = !result && (ready || !!introPhase)
+    const moving = introPhase === 'moving'
     const dests: Dests = new Map()
     if (active && !thinking)
       for (const { from, to } of chess.moves({ verbose: true })) {
         if (!dests.has(from)) dests.set(from, [])
         dests.get(from)!.push(to)
       }
-    const pieces = read(chess.fen())
+    const pieces = read(moving ? fen : chess.fen())
     for (const [from, to] of queue) {
       const piece = pieces.get(from)
-      if (!piece) break
+      if (!piece || piece.color !== color) break
       pieces.delete(from)
       pieces.set(
         to,
@@ -169,14 +171,14 @@ export function createGame(
       const after = pieces.get(origin)
       if (!before || !after || !samePiece(before, after)) board.cancelMove()
     }
-    const last = uci.at(-1)
+    const last = moving ? intro?.move : uci.at(-1)
     board.set({
       fen: write(pieces),
       turnColor: chess.turn() === 'b' ? 'black' : 'white',
       lastMove: last
         ? [last.slice(0, 2) as Key, last.slice(2, 4) as Key]
         : undefined,
-      check: !queue.length && chess.isCheck(),
+      check: !moving && !queue.length && chess.isCheck(),
       highlight: { custom: highlights() },
       drawable: { shapes: board.state.drawable.shapes },
       movable: { color: active ? color : undefined, dests },
@@ -193,10 +195,7 @@ export function createGame(
       opponentClock: clocks.opponent,
       history: chess.history(),
       queue: [...queue],
-      thinking: introducing || (thinking && active),
-      timeLocked:
-        !result &&
-        (!!last || resumeAt !== undefined || clocks.player.since !== null),
+      thinking: thinking && active,
       canUndo: result?.challenge === 'failed' && !!lastTurn,
       result,
       status:
@@ -355,12 +354,9 @@ export function createGame(
     clearDrawings()
     const animate = !window.matchMedia('(prefers-reduced-motion: reduce)')
       .matches
-    board.set({
-      fen,
-      highlight: { custom: highlights() },
-      lastMove: [move.slice(0, 2) as Key, move.slice(2, 4) as Key],
-      animation: { enabled: animate, duration: 200 },
-    })
+    introPhase = 'moving'
+    board.set({ animation: { enabled: animate, duration: 200 } })
+    render()
     function landed() {
       if (disposed || result) return
       if (board.state.animation.current) {
@@ -368,14 +364,13 @@ export function createGame(
         return
       }
       board.set({ animation: { enabled: false } })
-      introducing = false
+      introPhase = undefined
       reply(move)
     }
     landed()
   }
 
   function cancel() {
-    if (introducing) return
     board.cancelMove()
     queue = []
     render()
@@ -388,7 +383,6 @@ export function createGame(
     }
     if (
       !ready ||
-      introducing ||
       result ||
       chess.turn() !== player ||
       event.repeat ||
@@ -484,7 +478,7 @@ export function createGame(
     cancel,
     undo,
     setPreferences(next: Preferences) {
-      preferences = next
+      preferences = practiceMate ? { ...next, mates: [] } : next
       if (!result) clocks.setOpponentEnabled(next.opponentClock)
       render()
     },
