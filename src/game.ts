@@ -1,5 +1,7 @@
+import type { Preferences } from './preferences'
 import type { Position } from './positions'
 import {
+  canAutoComplete,
   drawProgress,
   drawSuccess,
   drawTarget,
@@ -54,6 +56,7 @@ export function createGame(
   let since: number | null = null
   let opponentRemaining = remaining
   let opponentSince: number | null = null
+  let preferences: Preferences
   let opponentClock = true
   let turnStarted = 0
   let reviewStarted = 0
@@ -347,6 +350,12 @@ export function createGame(
       const root = search
       search = undefined
       const score = root.playerScore(best)
+      if (canAutoComplete(chess, goal, remaining, score, preferences.mates)) {
+        stopOpponentClock()
+        if (!result)
+          finish(verdict(goal, 'win', 'Basic checkmate auto-completed'))
+        return
+      }
       if (reviewing) {
         const elapsed = reviewStarted - turnStarted
         reviewing = false
@@ -409,7 +418,9 @@ export function createGame(
   }
   return {
     cancel,
-    setOpponentClock(enabled: boolean) {
+    setPreferences(next: Preferences) {
+      preferences = next
+      const enabled = next.opponentClock
       if (enabled === opponentClock) return
       opponentClock = enabled
       if (result || introducing || reviewing || chess.turn() === player) return

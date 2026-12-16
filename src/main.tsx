@@ -208,8 +208,8 @@ function Trainer({
     return session.destroy
   }, [seconds, id, position])
   useLayoutEffect(() => {
-    game.current?.setOpponentClock(preferences.opponentClock)
-  }, [preferences.opponentClock, seconds, id, position])
+    game.current?.setPreferences(preferences)
+  }, [preferences, seconds, id, position])
   const moves = state?.history ?? []
   const analysis = (
     <a

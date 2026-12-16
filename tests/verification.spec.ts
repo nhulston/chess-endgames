@@ -1,7 +1,9 @@
+import { basicMates } from '../src/preferences'
 import { Chess } from 'chess.js'
 import { expect, test } from '@playwright/test'
 import { MoveSearch } from '../src/stockfish'
 import {
+  canAutoComplete,
   needsReview,
   failure,
   verdict,
@@ -56,4 +58,37 @@ test('timeout checks the material of the side with time left', () => {
   const chess = new Chess('7k/8/8/8/8/8/8/KR6 w - - 0 1')
   expect(timeoutVerdict('draw', chess, true)).toBe('Draw successful')
   expect(timeoutVerdict('win', chess, true)).toMatch(/^Failed/)
+})
+
+test('basic mate defaults require a lone king, winning evaluation and sufficient time', () => {
+  const settings = basicMates.map((m) => ({ ...m, seconds: Number(m.seconds) }))
+  const board = (rank: string) =>
+    new Chess('7k/8/8/8/8/8/' + rank + '/K7 b - - 0 1')
+  for (const [rank, seconds] of [
+    ['QQ6', 5],
+    ['QR6', 5],
+    ['RR6', 7],
+    ['QP6', 10],
+    ['R7', 20],
+    ['BB6', 30],
+  ] as const) {
+    expect(
+      canAutoComplete(board(rank), 'win', seconds * 1000, 500, settings),
+    ).toBe(true)
+    expect(
+      canAutoComplete(board(rank), 'draw', seconds * 1000 - 1, 500, settings),
+    ).toBe(false)
+  }
+  for (const rank of ['Q5p1', 'BN6', 'B1B5', 'NN6', 'P7'])
+    expect(canAutoComplete(board(rank), 'win', 90000, 500, settings)).toBe(
+      false,
+    )
+  const queen = board('Q7')
+  for (const score of [undefined, 0, -500])
+    expect(canAutoComplete(queen, 'win', 20000, score, settings)).toBe(false)
+  expect(canAutoComplete(queen, 'free', 20000, 500, settings)).toBe(false)
+  settings.find((m) => m.id === 'bn')!.seconds = 60
+  expect(canAutoComplete(board('BN6'), 'draw', 60000, Infinity, settings)).toBe(
+    true,
+  )
 })

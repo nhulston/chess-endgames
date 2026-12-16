@@ -467,3 +467,51 @@ test('opponent clock can be disabled during play and stays off after reload', as
   await page.getByTitle('Settings').click()
   await expect(toggle).not.toBeChecked()
 })
+
+test('Stockfish confirms a promotion before auto-completing either challenge', async ({
+  page,
+}) => {
+  const move = await board(page)
+  for (const goal of ['Win', 'Hold draw'] as const) {
+    await loadFen(page, '7k/P7/8/8/8/8/8/K7 w - - 0 1', goal)
+    await expect(page.getByRole('status')).toHaveText('Make a move to start')
+    await move('a7a8')
+    await expect(page.getByRole('status')).toHaveText(
+      'Passed · Basic checkmate auto-completed',
+    )
+    await expect(page.locator('.row')).toHaveText('1.a8=Q+')
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('basic mate dialog saves custom times and leaves disabled mates blank', async ({
+  page,
+}) => {
+  const move = await board(page)
+  const open = page.getByRole('button', {
+    name: 'Auto-complete basic checkmates',
+  })
+  await page.getByTitle('Settings').click()
+  await open.click()
+  const queen = page.getByLabel('Queen seconds', { exact: true })
+  const rook = page.getByLabel('Rook seconds', { exact: true })
+  await expect(page.getByLabel('Bishop + knight seconds')).toHaveValue('')
+  await expect(queen).toHaveValue('10')
+  await queen.fill('41')
+  await rook.clear()
+  await page.getByText('Done', { exact: true }).click()
+  await page.getByText('Save settings').click()
+  await page.reload()
+  await page.getByTitle('Settings').click()
+  await open.click()
+  await expect(queen).toHaveValue('41')
+  await expect(rook).toHaveValue('')
+  await page.getByText('Reset defaults').click()
+  await expect(queen).toHaveValue('10')
+  await page.keyboard.press('Escape')
+  await page.getByText('Save settings').click()
+  await loadFen(page, '7k/P7/8/8/8/8/8/K7 w - - 0 1', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('a7a8')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+})
