@@ -1,3 +1,4 @@
+import { timeLeft, type ClockReading } from './clocks'
 import { EvaluationBar } from './EvaluationBar'
 import { analysisUrl } from './lichess'
 import { drawProgress, drawTarget } from './verification'
@@ -32,23 +33,15 @@ import '@lichess-org/chessground/assets/chessground.cburnett.css'
 import './style.css'
 import { createGame, type Snapshot } from './game'
 
-function Clock({
-  remaining,
-  since,
-  label,
-}: Pick<Snapshot, 'remaining' | 'since'> & { label: string }) {
+function Clock({ clock, label }: { clock: ClockReading; label: string }) {
+  const { since } = clock
   const [now, tick] = useState(() => performance.now())
   useEffect(() => {
     if (since === null) return
     const id = setInterval(() => tick(performance.now()), 25)
     return () => clearInterval(id)
   }, [since])
-  const tenths = Math.max(
-    0,
-    Math.ceil(
-      (remaining - (since === null ? 0 : Math.max(0, now - since))) / 100,
-    ),
-  )
+  const tenths = Math.ceil(timeLeft(clock, now) / 100)
   return (
     <time
       aria-label={label}
@@ -274,8 +267,9 @@ function Trainer({
       {preferences.opponentClock ? (
         <Clock
           label="Opponent time"
-          remaining={state?.opponentRemaining ?? seconds * 1000}
-          since={state?.opponentSince ?? null}
+          clock={
+            state?.opponentClock ?? { remaining: seconds * 1000, since: null }
+          }
         />
       ) : (
         goal === 'free' && <Unlimited className="unlimited" />
@@ -333,7 +327,7 @@ function Trainer({
               <Timer />
               Your time
             </h2>
-            {state && <Clock label="Your time" {...state} />}
+            {state && <Clock label="Your time" clock={state.playerClock} />}
             <div className="options">
               {times.map((s, index) => (
                 <button

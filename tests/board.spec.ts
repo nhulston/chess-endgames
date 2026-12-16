@@ -146,6 +146,40 @@ test('two legal premoves take a tenth each', async ({ page }) => {
   ])
 })
 
+for (const left of [100, 150]) {
+  test(`legal premove with ${left} ms left charges exactly one tenth`, async ({
+    page,
+  }) => {
+    await page.clock.install()
+    const move = await board(page, ['e7e5', 'b8c6'])
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    await move('e2e4')
+    await page.clock.runFor(30)
+    await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+    await page.clock.fastForward(750)
+    await expect(page.getByRole('status')).toHaveText('Your move')
+    // Chessground delivers the move one millisecond after the click.
+    await page.clock.fastForward(40000 - left - 1)
+    await move('g1f3')
+    await page.clock.runFor(30)
+    await move('f1c4')
+    await page.clock.runFor(30)
+    await expect(page.locator('.queue')).toHaveText('Premoves (1)')
+    await page.clock.runFor(750)
+    const game = await analysisGame(
+      page.getByRole('link', { name: 'Analyze on Lichess' }),
+    )
+    if (left === 100) {
+      await expect(page.getByRole('status')).toHaveText('Time’s up')
+      expect(game.history()).toEqual(['e4', 'e5', 'Nf3', 'Nc6'])
+    } else {
+      await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+      await expect(page.getByLabel('Your time')).toHaveText('00:00.1')
+      expect(game.history()).toEqual(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'])
+    }
+  })
+}
+
 test('invalid premove clears the queue and starts the clock', async ({
   page,
 }) => {

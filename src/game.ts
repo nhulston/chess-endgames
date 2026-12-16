@@ -1,3 +1,4 @@
+import { createClocks, type ClockReading } from './clocks'
 import type { Preferences } from './preferences'
 import type { Position } from './positions'
 import {
@@ -25,10 +26,8 @@ export type Snapshot = {
   status: string
   history: string[]
   queue: Intent[]
-  remaining: number
-  since: number | null
-  opponentRemaining: number
-  opponentSince: number | null
+  playerClock: ClockReading
+  opponentClock: ClockReading
   result?: GameResult
   thinking: boolean
 }
@@ -48,19 +47,15 @@ export function createGame(
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
   const worker = createStockfish()
-  let remaining = seconds * 1000
-  let since: number | null = null
-  let opponentRemaining = remaining
-  let opponentSince: number | null = null
+  const clocks = createClocks(seconds, (side) =>
+    finish(timeoutVerdict(goal, chess, side === 'player')),
+  )
   let preferences: Preferences
-  let opponentClock = true
-  let turnStarted = 0
-  let reviewStarted = 0
   let ready = false
   let result: GameResult | undefined
   let disposed = false
   let queue: Intent[] = []
-  let replyTimer: number, flagTimer: number
+  let replyTimer: number
   let search: MoveSearch | undefined
   let reviewing = false
   let decision: Decision | undefined
@@ -148,10 +143,8 @@ export function createGame(
       enginePosition: enginePosition(),
       decision,
       fen: chess.fen(),
-      remaining,
-      since,
-      opponentRemaining,
-      opponentSince,
+      playerClock: clocks.player,
+      opponentClock: clocks.opponent,
       history: chess.history(),
       queue: [...queue],
       thinking: introducing || (thinking && active),
@@ -176,10 +169,8 @@ export function createGame(
 
   function finish(final: GameResult) {
     result = final
-    opponentSince = null
-    since = null
+    clocks.stop()
     queue = []
-    clearTimeout(flagTimer)
     clearTimeout(replyTimer)
     worker.terminate()
     board.cancelMove()
@@ -197,45 +188,21 @@ export function createGame(
     if (final) finish(final)
   }
 
-  function flag() {
-    const playerFlagged = chess.turn() === player
-    if (playerFlagged) remaining = 0
-    else opponentRemaining = 0
-    finish(timeoutVerdict(goal, chess, playerFlagged))
-  }
-
-  function startOpponentClock() {
-    if (!opponentClock) return
-    opponentSince = performance.now()
-    flagTimer = window.setTimeout(flag, Math.ceil(opponentRemaining))
-  }
-
-  function stopOpponentClock() {
-    if (opponentSince === null) return
-    clearTimeout(flagTimer)
-    opponentRemaining -= performance.now() - opponentSince
-    opponentSince = null
-    if (opponentRemaining <= 0) flag()
-  }
-
   function play(from: Key, to: Key, premove: boolean) {
     if (disposed || result || !ready || chess.turn() !== player) return
-    clearTimeout(flagTimer)
-    remaining -= premove ? 100 : since === null ? 0 : performance.now() - since
-    since = null
-    if (remaining <= 0) return flag()
+    clocks.playerMoved(premove)
+    if (result) return
     record(
       chess.move({ from: from as Square, to: to as Square, promotion: 'q' }),
     )
     if (result) return
     const now = performance.now()
-    startOpponentClock()
-    turnStarted = now
+    clocks.startOpponent()
     replyAt = now + 350 + Math.random() * 350
     turn = {
       fen: chess.fen(),
       position: enginePosition(),
-      remaining,
+      remaining: clocks.player.remaining,
       rating: blitzRating(),
       deadline: now + 680,
     }
@@ -255,7 +222,7 @@ export function createGame(
 
   function reply(lan: string) {
     if (disposed || result) return
-    stopOpponentClock()
+    clocks.pause()
     if (result) return
     collect()
     record(chess.move(lan))
@@ -266,13 +233,10 @@ export function createGame(
       chess
         .moves({ verbose: true })
         .some((m) => m.from === next[0] && m.to === next[1])
-    ) {
-      if (remaining >= 200) return play(...next, true)
-      remaining = 100
-    }
+    )
+      return play(...next, true)
     queue = []
-    since = performance.now()
-    flagTimer = window.setTimeout(flag, Math.ceil(remaining))
+    clocks.startPlayer()
     render()
   }
 
@@ -333,31 +297,26 @@ export function createGame(
       const score = root.playerScore(best)
       const evaluation = verifyEvaluation(chess, goal, score, {
         reviewing,
-        remaining,
+        remaining: clocks.player.remaining,
         mates: preferences.mates,
       })
       if (evaluation && evaluation !== 'review') {
-        stopOpponentClock()
+        clocks.pause()
         if (!result) finish(evaluation)
         return
       }
       if (reviewing) {
-        const elapsed = reviewStarted - turnStarted
         reviewing = false
         worker.postMessage(`setoption name MultiPV value ${multiPv}`)
         decision = undefined
-        startOpponentClock()
-        replyTimer = window.setTimeout(
-          () => reply(best),
-          Math.max(0, 100 - elapsed),
-        )
+        const delay = clocks.resumeAfterReview()
+        replyTimer = window.setTimeout(() => reply(best), delay)
         render()
         return
       }
       if (evaluation === 'review') {
-        stopOpponentClock()
+        clocks.pauseForReview()
         if (result) return
-        reviewStarted = performance.now()
         reviewing = true
         search = new MoveSearch()
         worker.postMessage('setoption name MultiPV value 1')
@@ -404,18 +363,14 @@ export function createGame(
     cancel,
     setPreferences(next: Preferences) {
       preferences = next
-      const enabled = next.opponentClock
-      if (enabled === opponentClock) return
-      opponentClock = enabled
-      if (result || introducing || reviewing || chess.turn() === player) return
-      if (enabled) startOpponentClock()
-      else stopOpponentClock()
+      if (result) return
+      clocks.setOpponentEnabled(next.opponentClock)
       render()
     },
     flip: () => board.toggleOrientation(),
     destroy() {
       disposed = true
-      clearTimeout(flagTimer)
+      clocks.stop()
       clearTimeout(replyTimer)
       worker.terminate()
       element.removeEventListener('contextmenu', cancel)
