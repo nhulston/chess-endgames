@@ -1,3 +1,4 @@
+import { DifficultyBadge } from './DifficultyBadge'
 import { timeLeft, type ClockReading } from './clocks'
 import { EvaluationBar } from './EvaluationBar'
 import { analysisUrl } from './lichess'
@@ -284,9 +285,12 @@ function Trainer({
     <>
       <header>
         <nav>
-          <button className="back" onClick={home}>
-            <ArrowLeft /> Library
+          <button className="back" onClick={home} aria-label="Library">
+            <ArrowLeft /> <span>Library</span>
           </button>
+          {position.difficulty && (
+            <DifficultyBadge difficulty={position.difficulty} />
+          )}
           <PositionDialog
             startingFen={fen}
             initialGoal={preferences.showObjective ? goal : 'free'}

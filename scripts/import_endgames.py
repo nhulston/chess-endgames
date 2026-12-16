@@ -125,10 +125,11 @@ def limits(board, goal, mate):
 def build(catalog, engine):
     seen = set()
     groups = {}
+    ratings = {}
     for file in DIRECTORY.glob("*.json"):
-        original = [
-            p for p in json.loads(file.read_text()) if not p["id"].startswith("cet-")
-        ]
+        exercises = json.loads(file.read_text())
+        ratings.update({p["id"]: p["difficulty"] for p in exercises})
+        original = [p for p in exercises if not p["id"].startswith("cet-")]
         groups[file.stem] = original
         for p in original:
             b = chess.Board(p["fen"])
@@ -175,12 +176,14 @@ def build(catalog, engine):
                     + material(board, not board.turn)
                 )
                 numbers[label] += 1
+                exercise_id = "cet-" + hashlib.sha256(key.encode()).hexdigest()[:12]
                 entry = dict(
-                    id="cet-" + hashlib.sha256(key.encode()).hexdigest()[:12],
+                    id=exercise_id,
                     title=f"{label} · {numbers[label]:02}",
                     fen=intro[0],
                     openingMove=intro[1],
                     goal=goal,
+                    difficulty=ratings.get(exercise_id, "Hard"),
                     times=limits(board, goal, item.get("mateIn") or mate),
                 )
                 groups.setdefault(FILES[name], []).append(entry)

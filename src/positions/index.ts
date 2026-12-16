@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import type { Difficulty } from '../position'
 import type { Goal } from '../verification'
 
 export type Exercise = {
@@ -6,6 +7,7 @@ export type Exercise = {
   title: string
   fen: string
   openingMove: string
+  difficulty: Difficulty
   goal: Exclude<Goal, 'free'>
   times: { medium: number; hard: number; extreme: number }
 }
@@ -15,6 +17,7 @@ export type Position = {
   goal: Goal
   id?: string
   title?: string
+  difficulty?: Difficulty
   times?: Exercise['times']
   intro?: { fen: string; move: string }
 }

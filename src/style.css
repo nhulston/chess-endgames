@@ -376,6 +376,7 @@ h2 span {
   text-shadow: 0 1px 2px #17382c;
 }
 nav .fen-open {
+  white-space: nowrap;
   margin-left: auto;
   width: auto;
   padding: 0 12px;
@@ -590,7 +591,7 @@ nav .settings {
   height: auto;
   justify-content: flex-start;
   text-align: left;
-  gap: 18px;
+  gap: clamp(10px, 1.2vw, 16px);
   transition:
     border-color 0.15s,
     filter 0.15s;
@@ -625,7 +626,13 @@ nav .settings {
   letter-spacing: -0.35px;
   margin: 11px 0 4px;
 }
-.badge {
+.position-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.badge,
+.difficulty {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -634,9 +641,29 @@ nav .settings {
   border-radius: 6px;
   padding: 4px 8px;
 }
-.badge svg {
+.badge svg,
+.difficulty svg {
   width: 14px;
   height: 14px;
+}
+.difficulty {
+  color: #a2d9ff;
+  background: #233948;
+}
+.difficulty[data-level='Easy'] {
+  color: #a6e9bf;
+  background: #223c31;
+}
+.difficulty[data-level='Hard'] {
+  color: #ffd286;
+  background: #453622;
+}
+.difficulty[data-level='Extreme'] {
+  color: #ffa196;
+  background: #472c2c;
+}
+nav .difficulty {
+  margin-left: 6px;
 }
 .win {
   color: var(--mint);
@@ -706,7 +733,7 @@ nav .settings {
     display: none;
   }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1160px) {
   .choices {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -743,6 +770,31 @@ nav .settings {
 @media (max-width: 640px) {
   nav .back {
     padding: 0 6px;
+  }
+}
+@media (max-width: 470px) {
+  nav:has(.difficulty) .back span {
+    display: none;
+  }
+  nav .difficulty {
+    margin-left: 0;
+  }
+}
+@media (max-width: 355px) {
+  nav .difficulty svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .choices a {
+    gap: 8px;
+    padding: 10px;
+  }
+  .preview {
+    width: 78px;
+  }
+  .choices a > svg {
+    display: none;
   }
 }
 .preferences {

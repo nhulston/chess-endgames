@@ -1,3 +1,4 @@
+import { DifficultyBadge } from './DifficultyBadge'
 import { createElement } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
 import { read } from '@lichess-org/chessground/fen'
@@ -157,21 +158,24 @@ function Category({
             <a key={position.id} href={`#play/${position.id}`}>
               <Preview fen={fen} />
               <span className="details">
-                {showObjective && (
-                  <span className={'badge ' + goal}>
-                    {goal === 'win' ? (
-                      <>
-                        <Trophy />
-                        Win
-                      </>
-                    ) : (
-                      <>
-                        <Shield />
-                        Draw
-                      </>
-                    )}
-                  </span>
-                )}
+                <span className="position-badges">
+                  {showObjective && (
+                    <span className={'badge ' + goal}>
+                      {goal === 'win' ? (
+                        <>
+                          <Trophy />
+                          Win
+                        </>
+                      ) : (
+                        <>
+                          <Shield />
+                          Draw
+                        </>
+                      )}
+                    </span>
+                  )}
+                  <DifficultyBadge difficulty={position.difficulty} />
+                </span>
                 <b>{title}</b>
                 <span>
                   {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move ·{' '}

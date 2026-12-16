@@ -10,6 +10,7 @@ test('library entries have unique IDs, playable moves and ordered clocks', () =>
   const example: Exercise = {
     id: 'sample',
     title: 'Sample',
+    difficulty: 'Medium',
     fen: '3k4/4P3/8/4K3/8/4P3/8/8 b - - 0 1',
     openingMove: 'd8e7',
     goal: 'win',
@@ -22,6 +23,7 @@ test('library entries have unique IDs, playable moves and ordered clocks', () =>
   for (const change of [
     { openingMove: 'a1a2' },
     { fen: 'invalid' },
+    { difficulty: 'Expert' as Exercise['difficulty'] },
     { times: { ...example.times, medium: 1 } },
   ]) {
     expect(() =>
@@ -170,7 +172,9 @@ test('objective visibility and evaluation are independent saved preferences', as
   page,
 }) => {
   await page.goto('/')
-  const objective = page.getByRole('switch', { name: 'Show win/draw objective' })
+  const objective = page.getByRole('switch', {
+    name: 'Show win/draw objective',
+  })
   const evaluation = page.getByRole('switch', { name: 'Show evaluation bar' })
   await expect(objective).toBeChecked()
   await expect(evaluation).not.toBeChecked()
@@ -198,6 +202,7 @@ test('objective visibility and evaluation are independent saved preferences', as
   await page.getByText('Réti’s study').click()
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.locator('.goal')).toHaveCount(0)
+  await expect(page.locator('nav .difficulty')).toHaveText('Extreme')
   await expect(page.getByRole('meter')).toHaveText(/[0-9]/)
   await expect(
     page.getByRole('link', { name: 'Analyze on Lichess' }),
@@ -217,4 +222,23 @@ test('objective visibility and evaluation are independent saved preferences', as
   await page.getByTitle('Flip board').click()
   await expect(bar).toHaveAttribute('data-flipped', 'true')
   await expect(bar).toHaveText(/^\+/)
+})
+
+test('the library difficulty stays fixed through a time change and reload', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  const card = page.getByRole('link', { name: /The opposition/ })
+  await expect(card.locator('.difficulty')).toHaveText('Easy')
+  await card.click()
+  const badge = page.locator('nav .difficulty')
+  await expect(badge).toHaveText('Easy')
+  await page.getByRole('button', { name: '20s', exact: true }).click()
+  await expect(badge).toHaveText('Easy')
+  await page.reload()
+  await expect(badge).toHaveText('Easy')
+  await page.getByTitle('Random position').click()
+  await expect(badge).toHaveText(/^(Easy|Medium|Hard|Extreme)$/)
 })

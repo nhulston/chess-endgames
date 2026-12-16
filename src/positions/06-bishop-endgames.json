@@ -5,6 +5,7 @@
     "fen": "8/8/5K1p/8/3k4/8/5b2/8 b - - 0 1",
     "openingMove": "f2g1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -17,6 +18,7 @@
     "fen": "4k3/p7/8/6K1/8/8/8/3b4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -29,6 +31,7 @@
     "fen": "8/8/3k4/8/p7/8/8/4Kb2 b - - 0 1",
     "openingMove": "f1h3",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -41,6 +44,7 @@
     "fen": "7k/p4K2/8/8/8/8/8/3b4 b - - 0 1",
     "openingMove": "d1h5",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -53,6 +57,7 @@
     "fen": "7k/p7/6K1/8/8/8/8/3b4 b - - 0 1",
     "openingMove": "d1h5",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -65,6 +70,7 @@
     "fen": "8/3K4/7p/8/2k5/8/5b2/8 b - - 0 1",
     "openingMove": "f2g1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -77,6 +83,7 @@
     "fen": "8/3k4/P7/2K1P3/8/8/8/3b4 b - - 0 1",
     "openingMove": "d1a4",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 40,
       "hard": 30,
@@ -89,6 +96,7 @@
     "fen": "6k1/8/5PKP/8/8/8/8/3b4 b - - 0 1",
     "openingMove": "d1f3",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 35,
       "hard": 25,
@@ -101,6 +109,7 @@
     "fen": "6k1/8/4P3/4KP2/8/8/8/2b5 b - - 0 1",
     "openingMove": "c1h6",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -113,6 +122,7 @@
     "fen": "8/8/8/2K2b2/1P6/5P2/1k6/8 b - - 0 1",
     "openingMove": "b2c3",
     "goal": "win",
+    "difficulty": "Easy",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -125,6 +135,7 @@
     "fen": "8/8/1P6/8/2K2k2/8/6P1/b7 b - - 0 1",
     "openingMove": "a1b2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -137,6 +148,7 @@
     "fen": "8/7b/4K3/8/6P1/P7/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -149,6 +161,7 @@
     "fen": "5b2/8/3P4/4P3/3K1k2/8/8/8 b - - 0 1",
     "openingMove": "f4g5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -161,6 +174,7 @@
     "fen": "8/1b6/8/2PP4/8/8/8/1K1k4 b - - 0 1",
     "openingMove": "d1e1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -173,6 +187,7 @@
     "fen": "8/8/2Pk4/1K6/4P3/8/8/2b5 b - - 0 1",
     "openingMove": "c1a3",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -185,6 +200,7 @@
     "fen": "7K/8/8/p5k1/8/p2B4/8/8 b - - 0 1",
     "openingMove": "a5a4",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -197,6 +213,7 @@
     "fen": "8/K7/8/1B1p3p/8/8/k7/8 b - - 0 1",
     "openingMove": "a2b3",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -209,6 +226,7 @@
     "fen": "K7/5p2/7B/8/p7/8/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -221,6 +239,7 @@
     "fen": "8/8/2p5/6K1/8/8/7p/5Bk1 b - - 0 1",
     "openingMove": "g1h1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -233,6 +252,7 @@
     "fen": "6k1/8/8/7K/8/pp3B2/8/8 b - - 0 1",
     "openingMove": "b3b2",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -245,6 +265,7 @@
     "fen": "8/8/B7/8/2K5/p1p5/4k3/8 b - - 0 1",
     "openingMove": "c3c2",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -257,6 +278,7 @@
     "fen": "8/8/3B4/2p5/6K1/2kp4/8/8 b - - 0 1",
     "openingMove": "c3d4",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -269,6 +291,7 @@
     "fen": "8/8/8/8/k2pp2B/8/8/7K b - - 0 1",
     "openingMove": "e4e3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -281,6 +304,7 @@
     "fen": "8/8/8/7B/4K3/7p/7p/5k2 b - - 0 1",
     "openingMove": "f1g2",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -293,6 +317,7 @@
     "fen": "8/8/8/5p2/6B1/5K2/7p/6k1 b - - 0 1",
     "openingMove": "g1h1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -305,6 +330,7 @@
     "fen": "8/8/4B3/4K3/1p5p/8/3k4/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -317,6 +343,7 @@
     "fen": "8/p6K/8/k2p4/8/8/B7/8 b - - 0 1",
     "openingMove": "d5d4",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -329,6 +356,7 @@
     "fen": "1K6/4p3/8/8/2B2p2/8/3k4/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -341,6 +369,7 @@
     "fen": "8/8/8/1pp5/8/5BK1/3k4/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -353,6 +382,7 @@
     "fen": "8/8/8/3p4/8/2p5/k3K3/5B2 b - - 0 1",
     "openingMove": "a2b3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -365,6 +395,7 @@
     "fen": "8/8/8/4Bp2/6p1/1K6/3k4/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -377,6 +408,7 @@
     "fen": "8/8/8/p7/2p2K2/7B/k7/8 b - - 0 1",
     "openingMove": "a2b3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -389,6 +421,7 @@
     "fen": "8/p3B3/8/8/1pp5/k7/8/1K6 b - - 0 1",
     "openingMove": "a3b3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -401,6 +434,7 @@
     "fen": "8/8/8/2B5/4pp2/8/3p1K2/1k6 b - - 0 1",
     "openingMove": "b1a1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -413,6 +447,7 @@
     "fen": "8/8/8/8/3p1B2/4p3/5p1k/5K2 b - - 0 1",
     "openingMove": "h2h1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -425,6 +460,7 @@
     "fen": "8/8/8/6B1/3p4/4pp2/7k/5K2 b - - 0 1",
     "openingMove": "f3f2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -437,6 +473,7 @@
     "fen": "8/8/3B4/8/3p4/4p3/5p1k/5K2 b - - 0 1",
     "openingMove": "h2h1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -449,6 +486,7 @@
     "fen": "8/8/1B6/5k2/p7/2Kp4/2p5/8 b - - 0 1",
     "openingMove": "a4a3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -461,6 +499,7 @@
     "fen": "4k2K/8/5P2/4P3/3P4/8/8/1b6 b - - 0 1",
     "openingMove": "b1g6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -473,6 +512,7 @@
     "fen": "8/8/8/2k4P/2P5/2K5/7P/2b5 b - - 0 1",
     "openingMove": "c1a3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -485,6 +525,7 @@
     "fen": "b7/8/5k2/6PP/8/2P3K1/8/8 b - - 0 1",
     "openingMove": "f6g7",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -497,6 +538,7 @@
     "fen": "8/2b5/6K1/7P/2kP4/8/2P5/8 b - - 0 1",
     "openingMove": "c4d5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -509,6 +551,7 @@
     "fen": "8/8/3b2K1/7P/2kP4/8/2P5/8 b - - 0 1",
     "openingMove": "c4d5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -521,6 +564,7 @@
     "fen": "K1b5/8/2P1P3/2kP4/8/8/8/8 b - - 0 1",
     "openingMove": "c5d6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -533,6 +577,7 @@
     "fen": "2K5/8/8/PP6/8/4b3/Pk6/8 b - - 0 1",
     "openingMove": "b2c3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -545,6 +590,7 @@
     "fen": "K7/8/kPP5/8/1P6/8/8/5b2 b - - 0 1",
     "openingMove": "f1b5",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -557,6 +603,7 @@
     "fen": "8/7K/5kP1/7P/8/6P1/b7/8 b - - 0 1",
     "openingMove": "a2e6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -569,6 +616,7 @@
     "fen": "8/8/1B6/6P1/1b6/8/2K5/6k1 b - - 0 1",
     "openingMove": "g1h2",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -581,6 +629,7 @@
     "fen": "2b5/k7/2K5/8/1P6/8/8/7B b - - 0 1",
     "openingMove": "a7a8",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 40,
       "hard": 30,
@@ -593,6 +642,7 @@
     "fen": "4k3/4P3/8/5K2/8/8/8/5B1b b - - 0 1",
     "openingMove": "h1c6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 40,
       "hard": 30,
@@ -605,6 +655,7 @@
     "fen": "7k/8/8/4PK2/8/8/8/B1b5 b - - 0 1",
     "openingMove": "c1h6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -617,6 +668,7 @@
     "fen": "5k2/8/6PK/8/8/8/3B4/b7 b - - 0 1",
     "openingMove": "a1b2",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -629,6 +681,7 @@
     "fen": "3k4/8/b2K4/5P2/6B1/8/8/8 b - - 0 1",
     "openingMove": "a6c8",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 40,
       "hard": 30,
@@ -641,6 +694,7 @@
     "fen": "6b1/8/7K/7B/8/4k3/6P1/8 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -653,6 +707,7 @@
     "fen": "3b4/8/2K5/2B5/k7/8/1P6/8 b - - 0 1",
     "openingMove": "a4a5",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -665,6 +720,7 @@
     "fen": "7b/2B5/8/3K4/8/8/1P6/k7 b - - 0 1",
     "openingMove": "a1a2",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -677,6 +733,7 @@
     "fen": "8/8/8/1P6/7b/6k1/7B/7K b - - 0 1",
     "openingMove": "g3h3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -689,6 +746,7 @@
     "fen": "8/8/2B5/8/1P5k/2K5/8/3b4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -701,6 +759,7 @@
     "fen": "8/8/2B5/8/7k/2K5/1P6/5b2 b - - 0 1",
     "openingMove": "f1h3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -713,6 +772,7 @@
     "fen": "2b5/8/k7/8/1K5P/3B4/8/8 b - - 0 1",
     "openingMove": "a6b6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -725,6 +785,7 @@
     "fen": "8/7k/P7/6B1/7K/8/8/6b1 b - - 0 1",
     "openingMove": "g1a7",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -737,6 +798,7 @@
     "fen": "8/k7/8/K4B1P/8/8/8/1b6 b - - 0 1",
     "openingMove": "b1a2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -749,6 +811,7 @@
     "fen": "4k3/6B1/2P1K3/8/8/8/8/2b5 b - - 0 1",
     "openingMove": "c1g5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 40,
       "hard": 30,
@@ -761,6 +824,7 @@
     "fen": "3B4/3P4/8/4K3/8/8/3bk3/8 b - - 0 1",
     "openingMove": "d2e1",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -773,6 +837,7 @@
     "fen": "5k2/8/3P1K2/8/2B5/8/8/3b4 b - - 0 1",
     "openingMove": "d1h5",
     "goal": "win",
+    "difficulty": "Easy",
     "times": {
       "medium": 35,
       "hard": 25,
@@ -785,6 +850,7 @@
     "fen": "8/2KB4/1P6/3b4/1k6/8/8/8 b - - 0 1",
     "openingMove": "b4c5",
     "goal": "win",
+    "difficulty": "Easy",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -797,6 +863,7 @@
     "fen": "b7/8/8/8/B7/3K4/2P5/2k5 b - - 0 1",
     "openingMove": "c1d1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -809,6 +876,7 @@
     "fen": "b7/8/8/8/2P3B1/1K6/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -821,6 +889,7 @@
     "fen": "b7/8/8/2P5/8/K7/4B3/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -833,6 +902,7 @@
     "fen": "b7/8/4B3/8/8/1KP5/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -845,6 +915,7 @@
     "fen": "b7/3B4/8/8/8/1KP5/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -857,6 +928,7 @@
     "fen": "b3B3/8/8/8/8/3K4/2P5/2k5 b - - 0 1",
     "openingMove": "c1d1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -869,6 +941,7 @@
     "fen": "8/8/B7/8/2P5/1K6/8/k6b b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -881,6 +954,7 @@
     "fen": "8/8/B7/7b/2P5/K7/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -893,6 +967,7 @@
     "fen": "8/8/B7/2P5/8/1K6/8/k6b b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -905,6 +980,7 @@
     "fen": "8/8/8/8/B1P5/1K6/4b3/2k5 b - - 0 1",
     "openingMove": "e2d1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -917,6 +993,7 @@
     "fen": "8/8/8/8/8/K1P5/6B1/k2b4 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -929,6 +1006,7 @@
     "fen": "8/8/8/8/2P5/K7/8/k2b1B2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -941,6 +1019,7 @@
     "fen": "8/8/8/8/2P5/K6B/2b5/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -953,6 +1032,7 @@
     "fen": "8/8/8/8/2P5/1K6/8/k2B1b2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -965,6 +1045,7 @@
     "fen": "8/8/8/8/2P5/1K3b1B/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -977,6 +1058,7 @@
     "fen": "8/8/8/8/2P3B1/K7/2b5/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -989,6 +1071,7 @@
     "fen": "8/8/8/8/2P1b3/1K6/4B3/1k6 b - - 0 1",
     "openingMove": "b1c1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1001,6 +1084,7 @@
     "fen": "8/8/8/7B/2P5/1K6/8/k6b b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1013,6 +1097,7 @@
     "fen": "8/8/8/5b2/2P5/1K6/8/k4B2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1025,6 +1110,7 @@
     "fen": "8/8/8/5B2/8/1K6/2P5/k6b b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1037,6 +1123,7 @@
     "fen": "8/8/8/2P5/K3b3/8/8/k4B2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1049,6 +1136,7 @@
     "fen": "8/8/8/2P5/K1B1b3/8/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1061,6 +1149,7 @@
     "fen": "8/8/8/2P5/8/K7/4B3/k6b b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1073,6 +1162,7 @@
     "fen": "8/8/8/2P5/4b3/1K6/8/k4B2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1085,6 +1175,7 @@
     "fen": "8/8/8/2P5/1K6/8/8/k4B1b b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1097,6 +1188,7 @@
     "fen": "8/8/8/1BP5/4b3/1K6/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1109,6 +1201,7 @@
     "fen": "8/8/8/1BP5/1K2b3/8/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1121,6 +1214,7 @@
     "fen": "8/8/8/1B6/2P5/1K6/6b1/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1133,6 +1227,7 @@
     "fen": "8/8/8/1B6/1KP5/7b/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1145,6 +1240,7 @@
     "fen": "8/8/6b1/8/2P5/K7/4B3/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1157,6 +1253,7 @@
     "fen": "8/8/6b1/8/1KP5/8/4B3/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1169,6 +1266,7 @@
     "fen": "8/8/4B3/7b/8/1K6/2P5/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1181,6 +1279,7 @@
     "fen": "8/8/2b5/2P5/8/3K4/8/1k3B2 b - - 0 1",
     "openingMove": "b1c1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1193,6 +1292,7 @@
     "fen": "8/7b/8/3B4/8/K1P5/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1205,6 +1305,7 @@
     "fen": "8/7B/8/8/8/1K6/2P5/k4b2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1217,6 +1318,7 @@
     "fen": "8/5B2/8/8/2P1b3/K7/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1229,6 +1331,7 @@
     "fen": "6B1/8/8/8/8/K7/b1P5/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 120,
       "hard": 85,
@@ -1241,6 +1344,7 @@
     "fen": "4b3/8/8/8/2P5/1K6/8/k6B b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1253,6 +1357,7 @@
     "fen": "4B3/8/8/8/2P1b3/1K6/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1265,6 +1370,7 @@
     "fen": "2b5/8/8/8/2P5/1K6/8/k4B2 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1277,6 +1383,7 @@
     "fen": "2K5/4b3/8/8/k4P2/8/8/4B3 b - - 0 1",
     "openingMove": "a4b5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 120,
       "hard": 85,
@@ -1289,6 +1396,7 @@
     "fen": "2B5/8/8/8/2P1b3/1K6/8/k7 b - - 0 1",
     "openingMove": "a1b1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 110,
       "hard": 80,
@@ -1301,6 +1409,7 @@
     "fen": "8/8/4B3/7b/8/1k1p4/8/K7 b - - 0 1",
     "openingMove": "b3a3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1313,6 +1422,7 @@
     "fen": "8/8/8/3B4/8/k2p4/2b5/K7 b - - 0 1",
     "openingMove": "c2d1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1325,6 +1435,7 @@
     "fen": "6B1/8/8/8/8/k2p4/2b5/K7 b - - 0 1",
     "openingMove": "c2d1",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1337,6 +1448,7 @@
     "fen": "8/8/7b/8/8/2k2p2/8/2BK4 b - - 0 1",
     "openingMove": "c3d3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1349,6 +1461,7 @@
     "fen": "8/7b/8/8/8/1k2p3/8/1BK5 b - - 0 1",
     "openingMove": "b3c3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1361,6 +1474,7 @@
     "fen": "8/4B2b/4K3/k2P4/8/1P6/8/8 b - - 0 1",
     "openingMove": "a5b6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1373,6 +1487,7 @@
     "fen": "8/8/P7/7b/8/4k3/3P2K1/4B3 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -1385,6 +1500,7 @@
     "fen": "8/1b6/8/8/1kP5/8/2BPK3/8 b - - 0 1",
     "openingMove": "b4c5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -1397,6 +1513,7 @@
     "fen": "5b2/8/5Pk1/8/6P1/5K1B/8/8 b - - 0 1",
     "openingMove": "g6h7",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -1409,6 +1526,7 @@
     "fen": "8/8/8/5k2/8/8/3B1PP1/b4K2 b - - 0 1",
     "openingMove": "a1e5",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1421,6 +1539,7 @@
     "fen": "8/3P4/1b6/4B3/3P4/2k5/8/3K4 b - - 0 1",
     "openingMove": "c3d3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -1433,6 +1552,7 @@
     "fen": "5b2/1B6/1P6/4Pk2/8/8/8/K7 b - - 0 1",
     "openingMove": "f5g6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -1445,6 +1565,7 @@
     "fen": "8/8/4Bk2/1P3P1K/8/8/8/2b5 b - - 0 1",
     "openingMove": "c1e3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -1457,6 +1578,7 @@
     "fen": "8/8/4B3/1P3P2/3b4/8/5k2/7K b - - 0 1",
     "openingMove": "f2g3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 105,
       "hard": 75,
@@ -1469,6 +1591,7 @@
     "fen": "8/8/4k3/2K1B3/1P3P2/8/8/1b6 b - - 0 1",
     "openingMove": "b1e4",
     "goal": "win",
+    "difficulty": "Easy",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1481,6 +1604,7 @@
     "fen": "8/8/8/4Bk1K/1P3P2/8/8/5b2 b - - 0 1",
     "openingMove": "f1b5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -1493,6 +1617,7 @@
     "fen": "2b5/8/8/2B5/1Pk2P2/4K3/8/8 b - - 0 1",
     "openingMove": "c4d5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 100,
       "hard": 70,
@@ -1505,6 +1630,7 @@
     "fen": "8/6k1/6P1/1K6/1B6/1P6/8/2b5 b - - 0 1",
     "openingMove": "c1e3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -1517,6 +1643,7 @@
     "fen": "8/4k3/8/4PP2/4K3/8/3B4/3b4 b - - 0 1",
     "openingMove": "d1b3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -1529,6 +1656,7 @@
     "fen": "8/8/5b2/8/2PP2k1/4KB2/8/8 b - - 0 1",
     "openingMove": "g4f5",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1541,6 +1669,7 @@
     "fen": "3b4/8/4k3/1P3P2/5K2/3B4/8/8 b - - 0 1",
     "openingMove": "e6f6",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1553,6 +1682,7 @@
     "fen": "8/5K2/8/3P4/5kB1/P7/8/1b6 b - - 0 1",
     "openingMove": "b1a2",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1565,6 +1695,7 @@
     "fen": "8/K7/8/7P/B7/3k4/3P4/1b6 b - - 0 1",
     "openingMove": "b1a2",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -1577,6 +1708,7 @@
     "fen": "8/3b4/8/1P2P3/2k5/8/4B3/4K3 b - - 0 1",
     "openingMove": "c4d5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1589,6 +1721,7 @@
     "fen": "2b5/8/1P6/4P3/2k5/3B4/8/4K3 b - - 0 1",
     "openingMove": "c4d5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1601,6 +1734,7 @@
     "fen": "4b3/4P3/8/1Pk5/2B5/8/8/4K3 b - - 0 1",
     "openingMove": "c5d6",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -1613,6 +1747,7 @@
     "fen": "4b3/4P3/8/8/2B5/4k3/1P6/6K1 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 55,
       "hard": 40,
@@ -1625,6 +1760,7 @@
     "fen": "4b3/4P3/8/1Pk5/2B5/8/8/6K1 b - - 0 1",
     "openingMove": "c5d6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 50,
       "hard": 35,
@@ -1637,6 +1773,7 @@
     "fen": "8/8/7B/2K3Pb/8/4P3/1k6/8 b - - 0 1",
     "openingMove": "b2c3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 70,
       "hard": 50,
@@ -1649,6 +1786,7 @@
     "fen": "6k1/8/8/2P5/2P5/8/7K/1b5B b - - 0 1",
     "openingMove": "b1f5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 65,
       "hard": 45,
@@ -1661,6 +1799,7 @@
     "fen": "8/6Pk/8/7P/B4K2/8/b7/8 b - - 0 1",
     "openingMove": "a2b1",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 40,
       "hard": 30,
@@ -1673,6 +1812,7 @@
     "fen": "B3K3/2k5/8/8/P7/8/2P5/3b4 b - - 0 1",
     "openingMove": "d1g4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 90,
       "hard": 65,
@@ -1685,6 +1825,7 @@
     "fen": "8/4p3/8/8/2b1p1K1/8/3k2B1/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -1697,6 +1838,7 @@
     "fen": "3B4/b7/8/4k3/3p2p1/8/8/6K1 b - - 0 1",
     "openingMove": "g4g3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -1709,6 +1851,7 @@
     "fen": "3b4/8/8/p7/8/1p6/1B6/K2k4 b - - 0 1",
     "openingMove": "d1e1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -1721,6 +1864,7 @@
     "fen": "3K4/8/4k2p/8/8/8/6BP/8 b - - 0 1",
     "openingMove": "h6h5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1733,6 +1877,7 @@
     "fen": "3K4/7p/8/8/6k1/8/6BP/8 b - - 0 1",
     "openingMove": "g4h5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1745,6 +1890,7 @@
     "fen": "B1K5/8/7p/2k5/8/8/7P/8 b - - 0 1",
     "openingMove": "c5d6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1757,6 +1903,7 @@
     "fen": "2K5/8/3k4/7p/B7/8/7P/8 b - - 0 1",
     "openingMove": "h5h4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1769,6 +1916,7 @@
     "fen": "1K6/7p/8/1k6/8/3B4/7P/8 b - - 0 1",
     "openingMove": "b5c6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1781,6 +1929,7 @@
     "fen": "1K6/8/2k4p/8/8/8/7P/5B2 b - - 0 1",
     "openingMove": "h6h5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1793,6 +1942,7 @@
     "fen": "1K4B1/7p/8/8/8/8/7P/3k4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1805,6 +1955,7 @@
     "fen": "1K6/7p/8/8/6B1/8/7P/2k5 b - - 0 1",
     "openingMove": "c1d2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1817,6 +1968,7 @@
     "fen": "K7/5B2/8/7p/8/8/7P/1k6 b - - 0 1",
     "openingMove": "b1c2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1829,6 +1981,7 @@
     "fen": "K7/5B1p/8/8/8/8/7P/2k5 b - - 0 1",
     "openingMove": "c1d1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1841,6 +1994,7 @@
     "fen": "8/1B1K3p/8/8/4k3/8/7P/8 b - - 0 1",
     "openingMove": "e4f5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1853,6 +2007,7 @@
     "fen": "8/3K3p/8/1B6/8/6k1/7P/8 b - - 0 1",
     "openingMove": "g3h4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1865,6 +2020,7 @@
     "fen": "8/2K4p/8/8/B7/4k3/7P/8 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1877,6 +2033,7 @@
     "fen": "8/2K4p/8/8/6B1/3k4/7P/8 b - - 0 1",
     "openingMove": "d3e4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1889,6 +2046,7 @@
     "fen": "8/1K5p/4B3/8/8/8/3k3P/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1901,6 +2059,7 @@
     "fen": "8/1K5p/8/8/8/8/3k3P/7B b - - 0 1",
     "openingMove": "d2e3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1913,6 +2072,7 @@
     "fen": "2B5/K6p/8/8/8/8/7P/3k4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1925,6 +2085,7 @@
     "fen": "8/K4B1p/8/8/8/8/7P/2k5 b - - 0 1",
     "openingMove": "c1d2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1937,6 +2098,7 @@
     "fen": "8/K6p/8/8/8/8/2B4P/1k6 b - - 0 1",
     "openingMove": "b1c1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1949,6 +2111,7 @@
     "fen": "2B5/7p/3K4/8/5k2/8/7P/8 b - - 0 1",
     "openingMove": "f4g5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1961,6 +2124,7 @@
     "fen": "8/7p/3K2B1/8/8/4k3/7P/8 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1973,6 +2137,7 @@
     "fen": "8/7p/2K5/8/8/5k2/7P/5B2 b - - 0 1",
     "openingMove": "f3g4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1985,6 +2150,7 @@
     "fen": "8/7p/1K6/8/8/8/2k4P/3B4 b - - 0 1",
     "openingMove": "c2d3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -1997,6 +2163,7 @@
     "fen": "8/7p/1K4B1/8/8/8/7P/2k5 b - - 0 1",
     "openingMove": "c1d2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2009,6 +2176,7 @@
     "fen": "8/7p/4B3/2K5/8/6k1/7P/8 b - - 0 1",
     "openingMove": "g3h4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2021,6 +2189,7 @@
     "fen": "8/3B3p/8/2K5/8/4k3/7P/8 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2033,6 +2202,7 @@
     "fen": "8/7p/8/2K5/8/5B2/3k3P/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2045,6 +2215,7 @@
     "fen": "6B1/8/7p/1K6/8/8/7P/2k5 b - - 0 1",
     "openingMove": "c1d2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2057,6 +2228,7 @@
     "fen": "8/7p/8/1K6/8/8/7P/2k2B2 b - - 0 1",
     "openingMove": "c1d2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2069,6 +2241,7 @@
     "fen": "8/3B3p/8/8/8/K7/7P/3k4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2081,6 +2254,7 @@
     "fen": "8/7p/8/8/1K6/7B/3k3P/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2093,6 +2267,7 @@
     "fen": "8/7p/4B3/8/1K6/8/3k3P/8 b - - 0 1",
     "openingMove": "d2e3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2105,6 +2280,7 @@
     "fen": "8/8/1B6/p7/5k2/8/P2K4/8 b - - 0 1",
     "openingMove": "a5a4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2117,6 +2293,7 @@
     "fen": "8/8/8/5B1p/8/k7/7P/3K4 b - - 0 1",
     "openingMove": "a3a4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2129,6 +2306,7 @@
     "fen": "8/8/4B3/8/7p/1k6/7P/K7 b - - 0 1",
     "openingMove": "b3a3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 125,
       "hard": 90,
@@ -2141,6 +2319,7 @@
     "fen": "1b6/7p/5k2/P3P3/K7/8/8/7B b - - 0 1",
     "openingMove": "f6g7",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2153,6 +2332,7 @@
     "fen": "1K6/8/8/2PB4/P4p1b/2k5/8/8 b - - 0 1",
     "openingMove": "c3d4",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2165,6 +2345,7 @@
     "fen": "k7/1p2B3/P7/3P4/K7/8/8/b7 b - - 0 1",
     "openingMove": "a1g7",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2177,6 +2358,7 @@
     "fen": "8/bPB5/P7/3p4/K1k5/8/8/8 b - - 0 1",
     "openingMove": "c4c5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2189,6 +2371,7 @@
     "fen": "1b6/1P6/P7/B2p4/K1k5/8/8/8 b - - 0 1",
     "openingMove": "c4c5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2201,6 +2384,7 @@
     "fen": "8/8/8/4p2B/2K1k3/8/2b1PP2/8 b - - 0 1",
     "openingMove": "c2d1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2213,6 +2397,7 @@
     "fen": "6k1/4b3/4K1PP/7B/8/4p3/8/8 b - - 0 1",
     "openingMove": "e3e2",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 35,
       "hard": 25,
@@ -2225,6 +2410,7 @@
     "fen": "8/5kP1/1b2p3/6K1/3P4/8/8/B7 b - - 0 1",
     "openingMove": "e6e5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2237,6 +2423,7 @@
     "fen": "8/8/P1k5/8/8/2P3p1/7B/6Kb b - - 0 1",
     "openingMove": "g3g2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2249,6 +2436,7 @@
     "fen": "2b5/7B/4p3/6P1/3P4/2k5/K7/8 b - - 0 1",
     "openingMove": "c3c4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2261,6 +2449,7 @@
     "fen": "8/pB4Pb/8/3k4/K2P4/8/8/8 b - - 0 1",
     "openingMove": "d5e6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2273,6 +2462,7 @@
     "fen": "3k4/8/1p1P4/1B6/8/5K2/7P/4b3 b - - 0 1",
     "openingMove": "e1h4",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2285,6 +2475,7 @@
     "fen": "8/2p1b3/4P1k1/4B3/K3P3/8/8/8 b - - 0 1",
     "openingMove": "c7c6",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2297,6 +2488,7 @@
     "fen": "8/b7/p2P4/6B1/3P4/K1k5/8/8 b - - 0 1",
     "openingMove": "c3c4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2309,6 +2501,7 @@
     "fen": "8/p7/P7/2k4P/2B5/2K5/8/2b5 b - - 0 1",
     "openingMove": "c1a3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2321,6 +2514,7 @@
     "fen": "8/6P1/8/8/2b4K/p7/P7/1B2k3 b - - 0 1",
     "openingMove": "e1f2",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2333,6 +2527,7 @@
     "fen": "8/8/8/1P5B/4b2p/6k1/7P/6K1 b - - 0 1",
     "openingMove": "g3h3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2345,6 +2540,7 @@
     "fen": "4B3/8/4k3/P5p1/1PK5/8/3b4/8 b - - 0 1",
     "openingMove": "d2e1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2357,6 +2553,7 @@
     "fen": "2bB4/2P5/8/8/8/5kp1/6P1/K7 b - - 0 1",
     "openingMove": "f3g4",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2369,6 +2566,7 @@
     "fen": "5b2/8/8/2pK4/2P2Pk1/8/7B/8 b - - 0 1",
     "openingMove": "g4f5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2381,6 +2579,7 @@
     "fen": "4b3/4P3/8/B3p1k1/P1K5/8/8/8 b - - 0 1",
     "openingMove": "e5e4",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2393,6 +2592,7 @@
     "fen": "8/pkP3P1/3B4/8/3K4/8/8/3b4 b - - 0 1",
     "openingMove": "d1b3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2405,6 +2605,7 @@
     "fen": "6k1/8/6P1/2p5/2P1K3/4B3/8/2b5 b - - 0 1",
     "openingMove": "c1a3",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2417,6 +2618,7 @@
     "fen": "3B4/8/k7/3P1bP1/K2p4/8/8/8 b - - 0 1",
     "openingMove": "d4d3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2429,6 +2631,7 @@
     "fen": "8/3B4/6k1/1P6/7K/4p2P/8/b7 b - - 0 1",
     "openingMove": "a1c3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2441,6 +2644,7 @@
     "fen": "3B4/1P6/4P1k1/4b3/7p/3K4/8/8 b - - 0 1",
     "openingMove": "h4h3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2453,6 +2657,7 @@
     "fen": "7B/7P/8/1b6/1p3K2/7p/8/5k2 b - - 0 1",
     "openingMove": "f1g2",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2465,6 +2670,7 @@
     "fen": "7B/7P/8/2K2p2/8/3p4/3b4/1k6 b - - 0 1",
     "openingMove": "b1c2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2477,6 +2683,7 @@
     "fen": "8/5b2/4p3/1p4KP/8/8/8/2k3B1 b - - 0 1",
     "openingMove": "c1d1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2489,6 +2696,7 @@
     "fen": "8/5b2/6p1/2K4p/P7/8/5k2/3B4 b - - 0 1",
     "openingMove": "f2g3",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2501,6 +2709,7 @@
     "fen": "b7/3B4/4P3/k7/1p6/3p4/3K4/8 b - - 0 1",
     "openingMove": "b4b3",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2513,6 +2722,7 @@
     "fen": "8/2p5/8/2p2P2/8/2k2K2/5b2/2B5 b - - 0 1",
     "openingMove": "f2g1",
     "goal": "win",
+    "difficulty": "Easy",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2525,6 +2735,7 @@
     "fen": "k3K3/7b/8/1pP5/1p6/7B/8/8 b - - 0 1",
     "openingMove": "b4b3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2537,6 +2748,7 @@
     "fen": "8/B1p4b/2p2K2/P7/8/3k4/8/8 b - - 0 1",
     "openingMove": "d3e4",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2549,6 +2761,7 @@
     "fen": "8/6p1/2P5/1b6/p7/7B/8/2K2k2 b - - 0 1",
     "openingMove": "f1e1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2561,6 +2774,7 @@
     "fen": "k7/8/8/1p2P1p1/1K6/8/B7/3b4 b - - 0 1",
     "openingMove": "d1a4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2573,6 +2787,7 @@
     "fen": "3B4/PK6/3k4/8/b7/6pp/8/8 b - - 0 1",
     "openingMove": "g3g2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2585,6 +2800,7 @@
     "fen": "1K6/1B1p4/3P4/8/k7/1p6/b7/8 b - - 0 1",
     "openingMove": "a2b1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2597,6 +2813,7 @@
     "fen": "k7/b7/2K5/7B/pP6/6p1/8/8 b - - 0 1",
     "openingMove": "g3g2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2609,6 +2826,7 @@
     "fen": "8/8/8/8/8/kp2p3/2BP4/1K1b4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2621,6 +2839,7 @@
     "fen": "3K4/8/5p2/3p1P2/1k6/6B1/8/2b5 b - - 0 1",
     "openingMove": "c1d2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2633,6 +2852,7 @@
     "fen": "3K4/6B1/8/5Pp1/1k1p4/8/1b6/8 b - - 0 1",
     "openingMove": "b2a1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2645,6 +2865,7 @@
     "fen": "4K3/8/8/1p6/B1P1p1k1/8/8/3b4 b - - 0 1",
     "openingMove": "d1f3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2657,6 +2878,7 @@
     "fen": "1K6/3p4/3P4/8/k7/1p6/b7/7B b - - 0 1",
     "openingMove": "a2b1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2669,6 +2891,7 @@
     "fen": "6b1/1pp3k1/8/8/2B5/1P6/3K4/8 b - - 0 1",
     "openingMove": "b7b6",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2681,6 +2904,7 @@
     "fen": "8/8/8/7K/8/2kbP1p1/5p2/5B2 b - - 0 1",
     "openingMove": "d3e2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2693,6 +2917,7 @@
     "fen": "B7/P7/4p3/8/5P1k/1p5P/pb5K/8 b - - 0 1",
     "openingMove": "b2a1",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2705,6 +2930,7 @@
     "fen": "3b3k/1B4p1/1P1p2P1/4P3/3p4/8/8/2K5 b - - 0 1",
     "openingMove": "d4d3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2717,6 +2943,7 @@
     "fen": "8/1p1p4/p2P4/1Pk5/5B2/2K5/2P5/2b5 b - - 0 1",
     "openingMove": "c1a3",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2729,6 +2956,7 @@
     "fen": "8/8/5P2/8/2k2p1p/2B1p2P/1b4P1/5K2 b - - 0 1",
     "openingMove": "b2c1",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2741,6 +2969,7 @@
     "fen": "8/3p4/8/2p5/P1pkB3/8/2P1P1K1/1b6 b - - 0 1",
     "openingMove": "b1a2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2753,6 +2982,7 @@
     "fen": "8/8/8/B1b4P/1p1p2p1/3P1k2/6P1/6K1 b - - 0 1",
     "openingMove": "f3g3",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2765,6 +2995,7 @@
     "fen": "8/4pb2/8/2Pp2Kp/4k3/8/2P2P2/5B2 b - - 0 1",
     "openingMove": "d5d4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2777,6 +3008,7 @@
     "fen": "8/k1B5/3P4/p7/8/1P4p1/1KP3bp/8 b - - 0 1",
     "openingMove": "g2h1",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2789,6 +3021,7 @@
     "fen": "4B3/7b/8/P2p2p1/8/3P4/5P1p/3k3K b - - 0 1",
     "openingMove": "d1e2",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2801,6 +3034,7 @@
     "fen": "8/p7/2p2p2/B1b4P/P7/4k3/2P4K/8 b - - 0 1",
     "openingMove": "e3f4",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2813,6 +3047,7 @@
     "fen": "8/1p3p2/8/1p2P1P1/B3k3/8/3P4/K2b4 b - - 0 1",
     "openingMove": "d1e2",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2825,6 +3060,7 @@
     "fen": "8/1k6/pb6/4p2P/1B5p/P7/5P2/2K5 b - - 0 1",
     "openingMove": "a6a5",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2837,6 +3073,7 @@
     "fen": "4k3/1b6/1P6/P1P2ppp/1B6/8/5K2/8 b - - 0 1",
     "openingMove": "g5g4",
     "goal": "win",
+    "difficulty": "Hard",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2849,6 +3086,7 @@
     "fen": "5b2/8/3P4/8/8/Bpp1k2p/1P5P/2K5 b - - 0 1",
     "openingMove": "c3c2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2861,6 +3099,7 @@
     "fen": "bK4kB/6P1/p4P2/1p6/8/1p6/2P5/8 b - - 0 1",
     "openingMove": "b5b4",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2873,6 +3112,7 @@
     "fen": "b1K5/7p/P1k4B/2P1p3/3p4/2P5/8/8 b - - 0 1",
     "openingMove": "d4d3",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2885,6 +3125,7 @@
     "fen": "b1K5/7p/P1k4B/2P2p2/3p4/2P5/8/8 b - - 0 1",
     "openingMove": "d4d3",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2897,6 +3138,7 @@
     "fen": "8/4k3/8/3p1PKp/1p6/3P2bB/6P1/8 b - - 0 1",
     "openingMove": "b4b3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2909,6 +3151,7 @@
     "fen": "7K/3p1k2/3P1P1P/1p6/4B1p1/8/8/3b4 b - - 0 1",
     "openingMove": "d1b3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2921,6 +3164,7 @@
     "fen": "8/4p3/8/3b1P2/1kp5/6pP/4K1P1/1B6 b - - 0 1",
     "openingMove": "c4c3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2933,6 +3177,7 @@
     "fen": "8/8/p7/P5p1/5b2/4p1BK/4P1P1/6k1 b - - 0 1",
     "openingMove": "g1h1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2945,6 +3190,7 @@
     "fen": "2k5/8/K1P1p3/1P2Pp2/2b2p2/8/2B5/8 b - - 0 1",
     "openingMove": "f4f3",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2957,6 +3203,7 @@
     "fen": "2k5/2p5/PB6/2P5/8/1p4p1/1b4P1/7K b - - 0 1",
     "openingMove": "b2a1",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -2969,6 +3216,7 @@
     "fen": "8/3pB1p1/6Pk/5P1P/1p6/8/P2pK3/b7 b - - 0 1",
     "openingMove": "a1c3",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2981,6 +3229,7 @@
     "fen": "B3b3/4Pp2/3KpP2/k2p4/3P4/3p4/3P4/8 b - - 0 1",
     "openingMove": "a5b6",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -2993,6 +3242,7 @@
     "fen": "1b6/3k3p/P1pp4/2P4p/K2P3P/8/8/6B1 b - - 0 1",
     "openingMove": "d6d5",
     "goal": "win",
+    "difficulty": "Extreme",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -3005,6 +3255,7 @@
     "fen": "8/3p3p/3B3k/P1Pp1p1P/8/8/b4P2/7K b - - 0 1",
     "openingMove": "a2b1",
     "goal": "win",
+    "difficulty": "Medium",
     "times": {
       "medium": 85,
       "hard": 60,
@@ -3017,6 +3268,7 @@
     "fen": "8/3pk3/6P1/P5Pp/5B2/pp5b/1P6/K7 b - - 0 1",
     "openingMove": "a3a2",
     "goal": "draw",
+    "difficulty": "Medium",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -3029,6 +3281,7 @@
     "fen": "8/5p2/3k4/5P2/2Bp1pP1/1p1P4/1KP5/6b1 b - - 0 1",
     "openingMove": "g1h2",
     "goal": "draw",
+    "difficulty": "Extreme",
     "times": {
       "medium": 75,
       "hard": 55,
@@ -3041,6 +3294,7 @@
     "fen": "b7/K1k5/2P5/1B4p1/1P3p1p/7p/5P1P/8 b - - 0 1",
     "openingMove": "f4f3",
     "goal": "draw",
+    "difficulty": "Hard",
     "times": {
       "medium": 75,
       "hard": 55,

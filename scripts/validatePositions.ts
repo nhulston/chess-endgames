@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
-import { positionError } from '../src/position'
+import { difficulties, positionError } from '../src/position'
 import type { Exercise } from '../src/positions'
 
 export function validatePositions() {
@@ -29,7 +29,7 @@ export function validatePositions() {
 }
 
 export function validateExercise(
-  { id, title, goal, times, fen, openingMove }: Exercise,
+  { id, title, difficulty, goal, times, fen, openingMove }: Exercise,
   ids: Set<string>,
 ) {
   if (typeof id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id))
@@ -37,6 +37,7 @@ export function validateExercise(
   if (ids.has(id)) throw Error('Duplicate ID')
   if (typeof title !== 'string' || !title.trim()) throw Error('Missing title')
   if (goal !== 'win' && goal !== 'draw') throw Error('Invalid goal')
+  if (!difficulties.includes(difficulty)) throw Error('Invalid difficulty')
   const { medium, hard, extreme } = times ?? {}
   if (
     ![medium, hard, extreme].every(Number.isSafeInteger) ||
