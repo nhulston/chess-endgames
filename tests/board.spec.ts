@@ -342,7 +342,7 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   expect(replay.fen()).toBe('7K/2P5/k7/7p/8/8/8/8 b - - 0 2')
   await page.getByRole('dialog').getByText('Random position').click()
   await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
-  await expect(page.getByText('Réti’s study')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/#play\/reti-study$/)
 })
 
 test('Hold draw passes after 20 moves each, including on the opponent reply', async ({
@@ -401,4 +401,25 @@ test('the standard 50-move draw and checkmate still take priority', async ({
   )
   const replay = await analysisGame(page.getByRole('dialog').getByRole('link'))
   expect(replay.isCheckmate()).toBe(true)
+})
+
+test('in-game settings keep the clock running and save move sounds', async ({
+  page,
+}) => {
+  const move = await board(page, ['e7e5'])
+  await move('e2e4')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.getByTitle('Settings').click()
+  const sound = page.getByRole('switch', { name: 'Move sounds' })
+  await expect(sound).toBeChecked()
+  await sound.uncheck()
+  const clock = page.locator('time')
+  const before = await clock.innerText()
+  await expect(clock).not.toHaveText(before)
+  await page.getByText('Save settings').click()
+  await expect(page.locator('.row')).toHaveText('1.e4e5')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.reload()
+  await page.getByTitle('Settings').click()
+  await expect(sound).not.toBeChecked()
 })

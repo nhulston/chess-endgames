@@ -8,6 +8,8 @@ Choose a position or start a random one. Each attempt shows the previous positio
 
 Enter your blitz rating on the homepage or change it in Settings. A one-year cookie stores the platform and the rating you entered. Maia uses Chess.com ratings directly and estimates a Chess.com equivalent for Lichess by subtracting 200 points. Changing the developer panel rating sets a Chess.com rating.
 
+Settings is available from the library and during play. The clock continues while Settings is open. Preferences are saved for one year. **Move sounds** defaults to on. **Show win/draw objective** defaults to on and controls the library badges, board objective and draw counter. Hiding these leaves the challenge rules unchanged. **Show evaluation bar** defaults to off. When enabled, a separate Stockfish worker evaluates the played moves for up to 350 ms per position. Positive scores favor you even when you play Black or flip the board. The Lichess link remains available with either setting.
+
 ### Adding exercises
 
 Each JSON file in `src/positions/` is an array of exercises. Vite discovers the files automatically. The filename sets the category heading and sort order. For example, `01-pawn-endgames.json` displays as **Pawn endgames**. Array order sets the card order.
@@ -44,7 +46,7 @@ The extra analysis targets a 680 ms total budget including the initial search. I
 
 ## Maia developer panel
 
-Press Cmd+D or Ctrl+D while the page has focus, or click the code icon. The first custom position, request for opponent analysis or panel activation loads Maia and ONNX Runtime in a worker. Closing the panel leaves it available for the opponent. WebGPU is preferred and WASM is the fallback.
+Press Cmd+D or Ctrl+D while the trainer has focus to toggle the developer panel. The first custom position, request for opponent analysis or panel activation loads Maia and ONNX Runtime in a worker. Closing the panel leaves it available for the opponent. WebGPU is preferred and WASM is the fallback.
 
 The panel shows up to five predicted legal moves. The badge measures model inference. Total time also includes session initialization on first use, board encoding and legal move decoding. The selected rating is stored locally and used for both model inputs. This is a testing assumption. The model sees the current position repeated across its history slots and has no time input. The probabilities are estimates of human play, not engine evaluations. The last defense table shows evaluation in pawns from the bot’s perspective, estimated mistake cost (Risk), flagging score (Flag) and sampling probability (Pick). Risk and Flag are scores from zero to one, not calibrated probabilities.
 

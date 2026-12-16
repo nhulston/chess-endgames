@@ -1,9 +1,11 @@
+import { EvaluationBar } from './EvaluationBar'
 import { analysisUrl } from './lichess'
 import { drawProgress, drawSuccess, drawTarget } from './verification'
 import { Home } from './Home'
 import { Result } from './Result'
 import { SettingsDialog } from './SettingsDialog'
 import { positions, randomPosition, type Position } from './positions'
+import { savedPreferences, type Preferences } from './preferences'
 import { savedRating } from './maiaClient'
 import { MaiaPanel } from './MaiaPanel'
 import { PositionDialog } from './PositionDialog'
@@ -13,10 +15,8 @@ import {
   ArrowLeft,
   ExternalLink,
   Bot,
-  CodeXml,
   UserRound,
-  Volume2,
-  VolumeX,
+  Settings,
   ArrowDownUp,
   RotateCcw,
   Timer,
@@ -62,7 +62,11 @@ function currentPosition(): Position | null {
 function App() {
   const [position, setPosition] = useState(currentPosition)
   const [pages, setPages] = useState<Record<string, number>>({})
-  const [editing, edit] = useState(() => !savedRating())
+  const [preferences, setPreferences] = useState(savedPreferences)
+  const [editing, edit] = useState<'setup' | 'settings' | null>(() =>
+    savedRating() ? null : 'setup',
+  )
+  const openSettings = () => edit('settings')
   useEffect(() => {
     function navigate() {
       setPosition(currentPosition())
@@ -83,28 +87,48 @@ function App() {
     setPosition(next)
     window.scrollTo(0, 0)
   }
-  if (position && !editing)
-    return <Trainer position={position} play={play} home={() => play(null)} />
   return (
     <>
-      <Home
-        play={play}
-        settings={() => edit(true)}
-        pages={pages}
-        changePage={(category, page) =>
-          setPages({ ...pages, [category]: page })
-        }
-      />
-      {editing && <SettingsDialog close={() => edit(false)} />}
+      {position && editing !== 'setup' ? (
+        <Trainer
+          preferences={preferences}
+          settings={openSettings}
+          position={position}
+          play={play}
+          home={() => play(null)}
+        />
+      ) : (
+        <Home
+          play={play}
+          settings={openSettings}
+          showObjective={preferences.showObjective}
+          pages={pages}
+          changePage={(category, page) =>
+            setPages({ ...pages, [category]: page })
+          }
+        />
+      )}
+      {editing && (
+        <SettingsDialog
+          close={() => {
+            setPreferences(savedPreferences())
+            edit(null)
+          }}
+        />
+      )}
     </>
   )
 }
 
 function Trainer({
+  settings,
+  preferences,
   position,
   play,
   home,
 }: {
+  settings: () => void
+  preferences: Preferences
   position: Position
   play: (next: Position) => void
   home: () => void
@@ -139,11 +163,13 @@ function Trainer({
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
-  const [muted, mute] = useState(false)
-  const silent = useRef(false)
+  const soundEnabled = useRef(preferences.sound)
+  useLayoutEffect(() => {
+    soundEnabled.current = preferences.sound
+  }, [preferences.sound])
   const audio = useRef<AudioContext | null>(null)
   function unlock() {
-    if (!window.AudioContext || silent.current) return
+    if (!window.AudioContext || !soundEnabled.current) return
     audio.current ??= new AudioContext()
     if (audio.current.state === 'suspended') void audio.current.resume()
   }
@@ -155,7 +181,7 @@ function Trainer({
       setState,
       (capture) => {
         const ctx = audio.current
-        if (!ctx || silent.current) return
+        if (!ctx || !soundEnabled.current) return
         const osc = ctx.createOscillator(),
           gain = ctx.createGain(),
           t = ctx.currentTime
@@ -177,6 +203,8 @@ function Trainer({
   const analysis = (
     <a
       className="analysis-link"
+      aria-label="Analyze on Lichess"
+      title="Analyze on Lichess"
       href={analysisUrl(
         startFen,
         moves,
@@ -186,7 +214,8 @@ function Trainer({
       target="_blank"
       rel="noopener noreferrer"
     >
-      <ExternalLink /> Analyze on Lichess
+      <ExternalLink />
+      <span>Analyze on Lichess</span>
     </a>
   )
   const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
@@ -219,7 +248,7 @@ function Trainer({
       Stockfish <span className="tag">19</span>
       {goal === 'free' ? (
         <Unlimited className="unlimited" />
-      ) : (
+      ) : preferences.showObjective ? (
         <span className="goal">
           {goal === 'win' ? (
             'Convert the win'
@@ -232,7 +261,7 @@ function Trainer({
             </>
           )}
         </span>
-      )}
+      ) : null}
     </div>
   )
   return (
@@ -242,23 +271,14 @@ function Trainer({
           <button className="back" onClick={home}>
             <ArrowLeft /> Library
           </button>
-          <span className="subtitle">{position.title ?? 'Blitz trainer'}</span>
           <PositionDialog
             startingFen={fen}
-            initialGoal={goal}
+            initialGoal={preferences.showObjective ? goal : 'free'}
             load={(value, next) => {
               play({ fen: value, goal: next })
               restart(id + 1)
             }}
           />
-          <button
-            aria-pressed={developer}
-            aria-keyshortcuts="Meta+D Control+D"
-            title="Developer panel (⌘D / Ctrl+D)"
-            onClick={() => setDeveloper((open) => !open)}
-          >
-            <CodeXml />
-          </button>
           <button
             title="Flip board"
             onClick={() => {
@@ -268,22 +288,25 @@ function Trainer({
           >
             <ArrowDownUp />
           </button>
-          <button
-            title={muted ? 'Enable sound' : 'Mute sound'}
-            onClick={() => {
-              silent.current = !muted
-              mute(!muted)
-              unlock()
-            }}
-          >
-            {muted ? <VolumeX /> : <Volume2 />}
+          <button title="Settings" aria-haspopup="dialog" onClick={settings}>
+            <Settings />
           </button>
         </nav>
       </header>
       <main>
         <section className="table">
           {flipped ? player : bot}
-          <div className="board" ref={node} onPointerDown={unlock} />
+          <div className="board-area">
+            {preferences.showAnalysis && state && (
+              <EvaluationBar
+                position={state.enginePosition}
+                playerWhite={fen.split(' ')[1] === 'w'}
+                playerTurn={state.fen.split(' ')[1] === fen.split(' ')[1]}
+                flipped={flipped}
+              />
+            )}
+            <div className="board" ref={node} onPointerDown={unlock} />
+          </div>
           {flipped ? bot : player}
         </section>
         <aside>
@@ -342,11 +365,13 @@ function Trainer({
               )}
             </section>
           )}
-          {analysis}
-          <button className="restart" onClick={() => restart(id + 1)}>
-            <RotateCcw />
-            Restart game
-          </button>
+          <div className="game-actions">
+            <button className="restart" onClick={() => restart(id + 1)}>
+              <RotateCcw />
+              Restart game
+            </button>
+            {analysis}
+          </div>
         </aside>
       </main>
       {state?.over &&

@@ -44,14 +44,6 @@ strong svg {
   color: var(--mint);
   transform: skew(-9deg);
 }
-.subtitle {
-  border-left: 1px solid #393d40;
-  padding: 2px 16px;
-  margin-left: 10px;
-  color: var(--faint);
-  margin-right: auto;
-  font-size: 14px;
-}
 button,
 .analysis-link {
   cursor: pointer;
@@ -319,11 +311,6 @@ h2 span {
   .options button {
     height: 32px;
   }
-  .subtitle {
-    font-size: 12px;
-    padding: 0 7px;
-    margin-left: 2px;
-  }
   strong {
     font-size: 19px;
   }
@@ -358,6 +345,7 @@ h2 span {
   text-shadow: 0 1px 2px #17382c;
 }
 nav .fen-open {
+  margin-left: auto;
   width: auto;
   padding: 0 12px;
 }
@@ -413,14 +401,6 @@ dialog p {
   height: 44px;
   font-size: 14px;
   padding: 0 6px;
-}
-@media (max-width: 540px) {
-  .subtitle {
-    display: none;
-  }
-  nav .fen-open {
-    margin-left: auto;
-  }
 }
 .maia {
   flex: 1;
@@ -733,12 +713,6 @@ nav .settings {
   nav .back {
     padding: 0 6px;
   }
-  nav .subtitle {
-    display: none;
-  }
-  nav .fen-open {
-    margin-left: auto;
-  }
 }
 .preferences {
   padding: clamp(18px, 5vw, 28px);
@@ -811,7 +785,7 @@ nav .settings {
   height: 16px;
   color-scheme: dark;
 }
-.preferences label:has(:checked) {
+.preferences fieldset label:has(:checked) {
   border-color: #70c59b;
   background: #213931;
   color: var(--mint);
@@ -873,6 +847,20 @@ nav .settings {
   font-variant-numeric: tabular-nums;
 }
 
+.game-actions {
+  display: flex;
+  gap: 10px;
+}
+.game-actions .restart {
+  flex: 1;
+}
+.game-actions .analysis-link {
+  width: 48px;
+  height: 48px;
+}
+.game-actions .analysis-link span {
+  display: none;
+}
 .analysis-link {
   display: flex;
   align-items: center;
@@ -880,8 +868,131 @@ nav .settings {
   flex-shrink: 0;
 }
 @media (max-width: 850px), (max-aspect-ratio: 11/10) {
-  aside .analysis-link {
+  .clock {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .clock time {
+    margin: 0;
+  }
+  .clock .options {
+    flex: 1;
+    max-width: 210px;
+  }
+  .game-actions {
     grid-column: span 2;
     grid-row: 2;
+  }
+}
+
+.play-settings {
+  margin-top: 22px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.play-settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 16px;
+  cursor: pointer;
+}
+.play-settings input {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 16px;
+  background: #464f54;
+  cursor: pointer;
+}
+.play-settings input::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.play-settings input:checked {
+  background: var(--mint);
+}
+.play-settings input:checked::before {
+  transform: translateX(16px);
+  background: #122e21;
+}
+.play-settings input:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.board-area {
+  position: relative;
+}
+.evaluation {
+  --light: #f1f4ef;
+  --dark: #343a3d;
+  position: absolute;
+  right: calc(100% + 7px);
+  width: 20px;
+  height: 100%;
+  background: var(--light);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.evaluation > div {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  background: var(--dark);
+  transition: height 0.18s ease-out;
+}
+.evaluation[data-white='true'] {
+  background: var(--dark);
+}
+.evaluation[data-white='true'] > div {
+  background: var(--light);
+}
+.evaluation[data-flipped='true'] > div {
+  top: 0;
+  bottom: auto;
+}
+.evaluation span {
+  position: absolute;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  bottom: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.evaluation span[data-top='true'] {
+  top: 6px;
+  bottom: auto;
+}
+.evaluation span[data-light='true'] {
+  color: #16191a;
+}
+@media (max-width: 850px), (max-aspect-ratio: 11/10) {
+  .board-area:has(.evaluation) {
+    margin-left: 22px;
+  }
+  .evaluation {
+    width: 17px;
+    right: calc(100% + 5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evaluation > div {
+    transition: none;
   }
 }

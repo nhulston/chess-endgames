@@ -16,13 +16,13 @@ import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
 import { samePiece } from '@lichess-org/chessground/util'
 import type { Dests, Key } from '@lichess-org/chessground/types'
-import engine from 'stockfish/bin/stockfish-19-lite-single.js?url'
-import wasm from 'stockfish/bin/stockfish-19-lite-single.wasm?url'
+import { createStockfish } from './engine'
 
 type Intent = [Key, Key]
 export type Snapshot = {
   decision?: Decision
   fen: string
+  enginePosition: string
   status: string
   history: string[]
   queue: Intent[]
@@ -46,9 +46,7 @@ export function createGame(
   let introducing = !!intro
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
-  const worker = new Worker(
-    engine + '#' + encodeURIComponent(new URL(wasm, location.href).href),
-  )
+  const worker = createStockfish()
   let remaining = seconds * 1000
   let since: number | null = null
   let ready = false
@@ -78,6 +76,12 @@ export function createGame(
     draggable: { showGhost: true },
     blockTouchScroll: true,
   })
+
+  function enginePosition() {
+    return (
+      'position fen ' + startFen + (uci.length ? ' moves ' + uci.join(' ') : '')
+    )
+  }
 
   function render() {
     if (disposed) return
@@ -134,6 +138,7 @@ export function createGame(
       movable: { color: active ? color : undefined, dests },
     })
     update({
+      enginePosition: enginePosition(),
       decision,
       fen: chess.fen(),
       remaining,
@@ -151,7 +156,7 @@ export function createGame(
             : thinking
               ? reviewing
                 ? 'Checking position…'
-                : 'Stockfish is thinking…'
+                : 'Opponent’s move'
               : !last
                 ? 'Make a move to start'
                 : chess.isCheck()
@@ -216,7 +221,7 @@ export function createGame(
     replyAt = now + 350 + Math.random() * 350
     turn = {
       fen: chess.fen(),
-      position: 'position fen ' + startFen + ' moves ' + uci.join(' '),
+      position: enginePosition(),
       remaining,
       rating: blitzRating(),
       deadline: now + 680,

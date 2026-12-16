@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { savedPreferences, savePreferences } from './preferences'
 import { Gauge, SlidersHorizontal, X } from 'lucide-react'
 import { savedRating, saveRating } from './maiaClient'
 
 export function SettingsDialog({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const [preferences] = useState(savedPreferences)
   const [rating] = useState(savedRating)
   const [platform, setPlatform] = useState(rating?.platform ?? 'chesscom')
   const lichess = platform === 'lichess'
@@ -28,6 +30,12 @@ export function SettingsDialog({ close }: { close: () => void }) {
         onSubmit={(event) => {
           event.preventDefault()
           saveRating({ platform, value: input.current!.valueAsNumber })
+          const form = new FormData(event.currentTarget)
+          savePreferences({
+            sound: form.has('sound'),
+            showObjective: form.has('showObjective'),
+            showAnalysis: form.has('showAnalysis'),
+          })
           dialog.current!.close()
         }}
       >
@@ -79,6 +87,35 @@ export function SettingsDialog({ close }: { close: () => void }) {
         {lichess && (
           <p>Maia estimates your Chess.com rating by subtracting 200 points.</p>
         )}
+        <div className="play-settings">
+          <label>
+            Move sounds
+            <input
+              type="checkbox"
+              role="switch"
+              name="sound"
+              defaultChecked={preferences.sound}
+            />
+          </label>
+          <label>
+            Show win/draw objective
+            <input
+              type="checkbox"
+              role="switch"
+              name="showObjective"
+              defaultChecked={preferences.showObjective}
+            />
+          </label>
+          <label>
+            Show evaluation bar
+            <input
+              type="checkbox"
+              role="switch"
+              name="showAnalysis"
+              defaultChecked={preferences.showAnalysis}
+            />
+          </label>
+        </div>
         <div className="dialog-actions">
           {rating && (
             <button type="button" onClick={() => dialog.current!.close()}>
@@ -86,7 +123,7 @@ export function SettingsDialog({ close }: { close: () => void }) {
             </button>
           )}
           <button className="restart" type="submit">
-            Save rating
+            {rating ? 'Save settings' : 'Save rating'}
           </button>
         </div>
       </form>

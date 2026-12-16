@@ -36,6 +36,7 @@ function Preview({ fen }: { fen: string }) {
 export function Home({
   play,
   settings,
+  showObjective,
   pages,
   changePage,
 }: {
@@ -43,6 +44,7 @@ export function Home({
   changePage: (category: string, page: number) => void
   play: (position: Position) => void
   settings: () => void
+  showObjective: boolean
 }) {
   return (
     <>
@@ -52,7 +54,6 @@ export function Home({
             <Zap fill="currentColor" />
             Endrush
           </strong>
-          <span className="subtitle">Blitz trainer</span>
           <PositionDialog
             startingFen={DEFAULT_POSITION}
             initialGoal="free"
@@ -80,6 +81,7 @@ export function Home({
         {categories.map(({ category, items }) => (
           <Category
             key={category}
+            showObjective={showObjective}
             category={category}
             items={items}
             page={pages[category] ?? 0}
@@ -100,12 +102,14 @@ const categories = [...new Set(positions.map((p) => p.category))].map(
 const pageSize = 6
 
 function Category({
+  showObjective,
   category,
   items,
   page,
   setPage,
 }: {
   category: string
+  showObjective: boolean
   items: typeof positions
   page: number
   setPage: (page: number) => void
@@ -153,19 +157,21 @@ function Category({
             <a key={position.id} href={`#play/${position.id}`}>
               <Preview fen={fen} />
               <span className="details">
-                <span className={'badge ' + goal}>
-                  {goal === 'win' ? (
-                    <>
-                      <Trophy />
-                      Win
-                    </>
-                  ) : (
-                    <>
-                      <Shield />
-                      Draw
-                    </>
-                  )}
-                </span>
+                {showObjective && (
+                  <span className={'badge ' + goal}>
+                    {goal === 'win' ? (
+                      <>
+                        <Trophy />
+                        Win
+                      </>
+                    ) : (
+                      <>
+                        <Shield />
+                        Draw
+                      </>
+                    )}
+                  </span>
+                )}
                 <b>{title}</b>
                 <span>
                   {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move ·{' '}
