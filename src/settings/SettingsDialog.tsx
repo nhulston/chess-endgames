@@ -7,6 +7,7 @@ import {
 } from './preferences'
 import {
   ChevronRight,
+  Trash2,
   Timer,
   Gauge,
   Info,
@@ -16,7 +17,13 @@ import {
 import { difficulties } from '../positions/position'
 import { savedRating, saveRating } from './rating'
 
-export function SettingsDialog({ close }: { close: () => void }) {
+export function SettingsDialog({
+  close,
+  resetProgress,
+}: {
+  close: () => void
+  resetProgress?: () => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [preferences] = useState(savedPreferences)
@@ -189,6 +196,23 @@ export function SettingsDialog({ close }: { close: () => void }) {
             >
               Auto-complete basic checkmates <ChevronRight />
             </button>
+            {rating && (
+              <button
+                type="button"
+                className="reset-progress"
+                disabled={!resetProgress}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Clear all completed positions in this browser? This cannot be undone.',
+                    )
+                  )
+                    resetProgress?.()
+                }}
+              >
+                Reset all progress <Trash2 />
+              </button>
+            )}
           </div>
           <div className="dialog-actions">
             {rating && (

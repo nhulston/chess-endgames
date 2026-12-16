@@ -1,3 +1,5 @@
+import { Completed } from './Completed'
+import type { Progress } from './progress'
 import { DifficultyBadge } from './DifficultyBadge'
 import { createElement } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
@@ -38,6 +40,7 @@ export function Home({
   play,
   shuffle,
   settings,
+  progress,
   showObjective,
   pages,
   changePage,
@@ -47,6 +50,7 @@ export function Home({
   shuffle: () => void
   play: (position: Position) => void
   settings: () => void
+  progress: Progress
   showObjective: boolean
 }) {
   return (
@@ -84,6 +88,7 @@ export function Home({
         {categories.map(({ category, items }) => (
           <Category
             key={category}
+            progress={progress}
             showObjective={showObjective}
             category={category}
             items={items}
@@ -105,6 +110,7 @@ const categories = [...new Set(positions.map((p) => p.category))].map(
 const pageSize = 6
 
 function Category({
+  progress,
   showObjective,
   category,
   items,
@@ -112,6 +118,7 @@ function Category({
   setPage,
 }: {
   category: string
+  progress: Progress
   showObjective: boolean
   items: typeof positions
   page: number
@@ -155,37 +162,39 @@ function Category({
       </div>
       <div className="choices">
         {items.slice(page * pageSize, (page + 1) * pageSize).map((position) => {
-          const { fen, title, goal } = position
+          const { id, fen, title, goal } = position
           return (
-            <a key={position.id} href={`#play/${position.id}`}>
-              <Preview fen={fen} />
-              <span className="details">
-                <span className="position-badges">
-                  {showObjective && (
-                    <span className={'badge ' + goal}>
-                      {goal === 'win' ? (
-                        <>
-                          <Trophy />
-                          Win
-                        </>
-                      ) : (
-                        <>
-                          <Shield />
-                          Draw
-                        </>
-                      )}
-                    </span>
-                  )}
-                  <DifficultyBadge difficulty={position.difficulty} />
+            <div className="choice" key={id}>
+              <a href={`#play/${id}`}>
+                <Preview fen={fen} />
+                <span className="details">
+                  <span className="position-badges">
+                    {showObjective && (
+                      <span className={'badge ' + goal}>
+                        {goal === 'win' ? (
+                          <>
+                            <Trophy />
+                            Win
+                          </>
+                        ) : (
+                          <>
+                            <Shield />
+                            Draw
+                          </>
+                        )}
+                      </span>
+                    )}
+                    <DifficultyBadge difficulty={position.difficulty} />
+                  </span>
+                  <b>{title}</b>
+                  <span>
+                    {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move ·{' '}
+                    {position.times.hard}s
+                  </span>
                 </span>
-                <b>{title}</b>
-                <span>
-                  {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move ·{' '}
-                  {position.times.hard}s
-                </span>
-              </span>
-              <ChevronRight />
-            </a>
+              </a>
+              <Completed id={id} title={title} progress={progress} />
+            </div>
           )
         })}
       </div>

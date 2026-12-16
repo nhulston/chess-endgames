@@ -851,3 +851,33 @@ test('a live solution follows the changing best move and stops on Escape or play
   await page.keyboard.press('s')
   await expect(page.locator('.cg-shapes line')).toHaveCount(0)
 })
+
+test('passed positions persist and can be unchecked in the trainer or library', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await page.getByText('Library').click()
+  const check = page.getByRole('checkbox', {
+    name: 'Ladder mate completed',
+  })
+  await page.getByText('Ladder mate').click()
+  await expect(check).not.toBeChecked()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('a1a6')
+  await expect(page.getByText('Challenge passed!')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(check).toBeChecked()
+  await page.reload()
+  await expect(check).toBeChecked()
+  await check.click()
+  await expect(check).not.toBeChecked()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('a1a6')
+  await expect(page.getByText('Challenge passed!')).toBeVisible()
+  await page.getByText('Back to library').click()
+  await expect(check).toBeChecked()
+  await check.click()
+  await expect(page.getByText('Endgame library')).toBeVisible()
+  await page.reload()
+  await expect(check).not.toBeChecked()
+})

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useProgress } from './positions/progress'
 import { Home } from './positions/Home'
 import { positions, randomPosition, type Position } from './positions'
 import { savedPreferences } from './settings/preferences'
@@ -13,6 +14,7 @@ function currentPosition(): Position | null {
 
 export function App() {
   const [position, setPosition] = useState(currentPosition)
+  const progress = useProgress()
   const [pages, setPages] = useState<Record<string, number>>({})
   const [preferences, setPreferences] = useState(savedPreferences)
   const [editing, edit] = useState<'setup' | 'settings' | null>(() =>
@@ -50,12 +52,14 @@ export function App() {
           settings={openSettings}
           position={position}
           play={play}
+          progress={progress}
           shuffle={shuffle}
           home={() => play(null)}
         />
       ) : (
         <Home
           play={play}
+          progress={progress}
           shuffle={shuffle}
           settings={openSettings}
           showObjective={preferences.showObjective}
@@ -67,6 +71,7 @@ export function App() {
       )}
       {editing && (
         <SettingsDialog
+          resetProgress={progress.completed.size ? progress.reset : undefined}
           close={() => {
             setPreferences(savedPreferences())
             edit(null)

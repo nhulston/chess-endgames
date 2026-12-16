@@ -45,6 +45,7 @@ export function createGame(
   { fen, goal, intro }: Position,
   update: (state: Snapshot) => void,
   sound: (capture: boolean) => void,
+  onPass: () => void,
 ) {
   const startFen = intro?.fen ?? fen
   const chess = new Chess(startFen)
@@ -206,6 +207,7 @@ export function createGame(
 
   function finish(final: GameResult) {
     result = final
+    if (final.challenge === 'passed') onPass()
     clearHint()
     clocks.stop()
     queue = []

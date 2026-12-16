@@ -209,6 +209,7 @@
   outline-offset: 3px;
 }
 
+.reset-progress,
 .mate-link {
   width: 100%;
   padding: 0;
@@ -297,4 +298,11 @@
   .play-settings label {
     min-height: 37px;
   }
+}
+.reset-progress {
+  color: #ffa196;
+}
+.reset-progress:disabled {
+  color: var(--faint);
+  opacity: 0.65;
 }

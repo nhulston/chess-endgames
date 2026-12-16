@@ -1,3 +1,5 @@
+import { Completed } from '../positions/Completed'
+import type { Progress } from '../positions/progress'
 import { DifficultyBadge } from '../positions/DifficultyBadge'
 import { Clock } from './Clock'
 import { EvaluationBar } from './EvaluationBar'
@@ -8,7 +10,13 @@ import { nextPosition, type Position } from '../positions'
 import type { Preferences } from '../settings/preferences'
 import { MaiaPanel } from './MaiaPanel'
 import { PositionDialog } from '../positions/PositionDialog'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   ArrowLeft,
   ExternalLink,
@@ -29,6 +37,7 @@ import { createGame, type Snapshot } from '../game/game'
 
 export function Trainer({
   settings,
+  progress,
   preferences,
   position,
   play,
@@ -36,13 +45,14 @@ export function Trainer({
   home,
 }: {
   settings: () => void
+  progress: Progress
   preferences: Preferences
   position: Position
   shuffle: () => void
   play: (next: Position) => void
   home: () => void
 }) {
-  const { fen, goal } = position
+  const { fen, goal, id: exerciseId } = position
   const startFen = position.intro?.fen ?? fen
   const [, firstSide, , , , fullMove] = startFen.split(' ')
   const node = useRef<HTMLDivElement>(null)
@@ -82,6 +92,7 @@ export function Trainer({
     audio.current ??= new AudioContext()
     if (audio.current.state === 'suspended') void audio.current.resume()
   }
+  const setComplete = useEffectEvent(progress.setComplete)
   useLayoutEffect(() => {
     const session = createGame(
       node.current!,
@@ -102,6 +113,9 @@ export function Trainer({
         osc.connect(gain).connect(ctx.destination)
         osc.start()
         osc.stop(t + 0.1)
+      },
+      () => {
+        if (exerciseId) setComplete(exerciseId, true)
       },
     )
     game.current = session
@@ -198,6 +212,13 @@ export function Trainer({
           </button>
           {position.difficulty && (
             <DifficultyBadge difficulty={position.difficulty} />
+          )}
+          {exerciseId && (
+            <Completed
+              id={exerciseId}
+              title={position.title}
+              progress={progress}
+            />
           )}
           <PositionDialog
             startingFen={fen}

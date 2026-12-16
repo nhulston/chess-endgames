@@ -338,3 +338,36 @@ test('shuffle honors saved difficulties without hiding library entries', async (
   await page.getByTitle('Random position').click()
   await expect(badge).toHaveText('Easy')
 })
+
+test('reset requires confirmation and clears only puzzle progress', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  await page.evaluate(() => localStorage.setItem('unrelated', 'keep'))
+  for (const title of ['The opposition', 'Réti’s study', 'Ladder mate'])
+    await page.getByRole('checkbox', { name: title + ' completed' }).check()
+  await page.reload()
+  const checked = page.locator('.completed input:checked')
+  await expect(checked).toHaveCount(3)
+  await page.getByRole('checkbox', { name: 'The opposition completed' }).uncheck()
+  await page.reload()
+  await expect(checked).toHaveCount(2)
+  await page.getByTitle('Settings').click()
+  const reset = page.getByText('Reset all progress')
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await reset.click()
+  await expect(checked).toHaveCount(2)
+  page.once('dialog', (dialog) => dialog.accept())
+  await reset.click()
+  await expect(reset).toBeDisabled()
+  await page.reload()
+  await expect(page.getByText('Endgame library')).toBeVisible()
+  await expect(checked).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('unrelated'))).toBe(
+    'keep',
+  )
+  await page.getByTitle('Settings').click()
+  await expect(page.getByRole('spinbutton')).toHaveValue('1600')
+})
