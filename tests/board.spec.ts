@@ -597,7 +597,7 @@ test('pawn moves and captures reset the draw target, which only applies to Hold 
   }
   for (const fen of [
     '7k/8/8/8/8/8/P7/7K w - - 39 20',
-    '7k/8/8/8/8/n7/R7/7K w - - 39 20',
+    '7k/1p6/8/8/8/n7/R7/7K w - - 39 20',
   ]) {
     await loadFen(page, fen, 'Hold draw')
     await expect(page.getByRole('status')).toHaveText('Your move')

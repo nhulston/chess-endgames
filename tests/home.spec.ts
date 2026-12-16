@@ -190,6 +190,9 @@ test('Next follows category order across pages and stops at the last exercise', 
   await page.clock.fastForward(71000)
   await expect(dialog).toBeVisible()
   await expect(next).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('button', { name: 'Next position' })).toHaveCount(0)
+  await expect(page.getByText('Restart game')).toBeVisible()
 })
 
 test('browse the imported library, play a position and return to the same page', async ({
@@ -411,6 +414,8 @@ test('merged positions share completion and Next follows the opened category', a
   const advance = async () => {
     await expect(page.getByRole('status')).toHaveText('Your move')
     await page.clock.fastForward(41000)
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('button', { name: 'Restart game' })).toBeVisible()
     await page.getByRole('button', { name: 'Next position' }).click()
   }
   await advance()

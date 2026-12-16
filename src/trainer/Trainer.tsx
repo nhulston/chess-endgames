@@ -19,6 +19,7 @@ import {
 } from 'react'
 import {
   ArrowLeft,
+  ArrowRight,
   ExternalLink,
   Bot,
   UserRound,
@@ -131,6 +132,7 @@ export function Trainer({
     state?.result?.challenge && position.id
       ? nextPosition(position)
       : undefined
+  const advance = next ? () => play(next) : undefined
   const analysis = (
     <a
       className="analysis-link"
@@ -318,13 +320,24 @@ export function Trainer({
             </section>
           )}
           <div className="game-actions">
-            <button className="restart" onClick={() => restart(id + 1)}>
+            {advance && (
+              <button className="restart" onClick={advance}>
+                <ArrowRight />
+                Next position
+              </button>
+            )}
+            <button
+              className={advance ? 'action-icon' : 'restart'}
+              onClick={() => restart(id + 1)}
+              title="Restart game"
+              aria-label="Restart game"
+            >
               <RotateCcw />
-              Restart game
+              {!advance && 'Restart game'}
             </button>
             {undo && (
               <button
-                className="undo"
+                className="action-icon"
                 onClick={undo}
                 title="Undo last move"
                 aria-label="Undo last move"
@@ -343,7 +356,7 @@ export function Trainer({
           analysis={analysis}
           retry={() => restart(id + 1)}
           shuffle={shuffle}
-          next={next ? () => play(next) : undefined}
+          next={advance}
           home={home}
         />
       )}
