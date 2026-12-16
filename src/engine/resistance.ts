@@ -51,6 +51,26 @@ function conversionDelay(fen: string, pv: string[]) {
   return 1
 }
 
+function freeCaptureChance(
+  fen: string,
+  candidate: Candidate,
+  replies: Prediction[],
+  wins: Set<string>,
+) {
+  const board = new Chess(fen)
+  if (board.move(candidate.move).captured) return 0
+
+  let chance = 0
+  for (const { lan, probability } of replies) {
+    if (!wins.has(lan) && lan !== candidate.pv[1]) continue
+    const reply = board.move(lan)
+    if (reply.captured && !board.isAttacked(reply.to, board.turn()))
+      chance += probability
+    board.undo()
+  }
+  return chance
+}
+
 export function rankDefenses(
   fen: string,
   remaining: number,
@@ -72,18 +92,31 @@ export function rankDefenses(
     )
     const delay = conversionDelay(fen, candidate.pv)
     const analyzed = scores[i]
-    const wins = analyzed.filter((reply) => reply.cp >= winThreshold).length
-    // Count winning choices, so extra legal king moves don't inflate difficulty.
+    const wins = new Set(
+      analyzed
+        .filter((line) => line.cp >= winThreshold)
+        .map((line) => line.move),
+    )
+    const winChance = replies.reduce(
+      (sum, reply) => (wins.has(reply.lan) ? sum + reply.probability : sum),
+      0,
+    )
+    // A narrow path still matters, but less when Maia expects the winning move.
     const precision =
-      wins < analyzed.length && analyzed[0].cp >= winningScore
-        ? Math.max(0, (multiPv - wins) / (multiPv - 1))
+      wins.size < analyzed.length && analyzed[0].cp >= winningScore
+        ? Math.max(0, (multiPv - wins.size) / (multiPv - 1)) *
+          (1 - 0.4 * winChance)
         : 0
+    const giveaway = losing
+      ? freeCaptureChance(fen, candidate, replies, wins)
+      : 0
     const flag = 0.55 * Math.min(1, entropy / 3) + 0.45 * delay
     const resistance = losing
       ? 0.5 * mistakes + 0.35 * precision + 0.15 * delay
       : mistakes
     const bonus = (1 - pressure) * resistance + pressure * flag
-    const weight = candidate.weight * Math.exp((losing ? 16 : 4) * bonus)
+    const weight =
+      candidate.weight * Math.exp((losing ? 16 : 4) * bonus - 6 * giveaway)
     return { move: candidate.move, cp: candidate.cp, mistakes, flag, weight }
   })
 }

@@ -98,3 +98,52 @@ test('delaying promotion breaks a tie between losing defenses', () => {
   const [early, late] = rankDefenses(fen, 30000, candidates, [[], []], [[], []])
   expect(late.weight).toBeGreaterThan(early.weight)
 })
+
+test('an obvious only move earns less precision credit than a surprising one', () => {
+  const fen = '8/5k2/3K4/8/4P3/8/8/8 b - - 2 3'
+  const candidates = [{ ...line('f7e8', -630), weight: 1 }]
+  const scores = [[line('e4e5', 600), line('d6c5', 0)]]
+  const weight = (chance: number) =>
+    rankDefenses(
+      fen,
+      30000,
+      candidates,
+      [[prediction('e4e5', chance), prediction('d6e6', 1 - chance)]],
+      scores,
+    )[0].weight
+  expect(weight(0.05)).toBeGreaterThan(weight(0.95))
+})
+
+test('after Qe3, protect the pawn instead of giving away a promoted queen', () => {
+  const fen = '1K6/8/8/8/8/4Q3/4p1k1/8 b - - 8 5'
+  const candidates = [
+    ['g2f1', 'e3f3', 'f1e1'],
+    ['e2e1q', 'e3e1'],
+  ].map((pv) => ({ ...line(pv[0], -600), pv, weight: 1 }))
+  const forecasts = [
+    [prediction('e3f3', 0.96), prediction('e3e2', 0.04)],
+    [prediction('e3e1', 0.96), prediction('e3f3', 0.04)],
+  ]
+  const scores = [
+    [
+      line('e3f3', 600),
+      line('e3e2', 0),
+      line('e3d3', 600),
+      line('e3h3', 600),
+      line('e3f4', 600),
+    ],
+    [line('e3e1', 600), line('e3f3', 0)],
+  ]
+  for (const ms of [30000, 500]) {
+    for (const replies of [scores, [[], []]]) {
+      const [protect, promote] = rankDefenses(
+        fen,
+        ms,
+        candidates,
+        forecasts,
+        replies,
+      )
+      expect(protect.weight).toBeGreaterThan(20 * promote.weight)
+    }
+  }
+})
