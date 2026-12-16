@@ -94,6 +94,7 @@
 }
 .rating-label [role='tooltip'] {
   visibility: hidden;
+  pointer-events: none;
   position: absolute;
   bottom: calc(100% + 5px);
   width: min(260px, 100%);

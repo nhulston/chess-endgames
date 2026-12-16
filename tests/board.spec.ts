@@ -72,7 +72,7 @@ for (const action of ['click', 'drag']) {
       action === 'drag' ? 'piece.dragging' : 'square.selected:visible',
     )
     await expect(active).toHaveCount(1)
-    await page.clock.runFor(750)
+    await page.clock.runFor(2500)
     await expect(page.getByText('d5', { exact: true })).toBeVisible()
     await page.clock.runFor(40)
     await expect(active).toHaveCount(1, { timeout: 500 })
@@ -90,7 +90,7 @@ test('clear the selection when the opponent captures the selected piece', async 
   const move = await board(page, ['d7d5', 'd5e4'])
   await page.clock.pauseAt(new Date(Date.now() + 1000))
   await move('e2e4')
-  await page.clock.runFor(750)
+  await page.clock.runFor(2500)
   await expect(page.getByText('d5', { exact: true })).toBeVisible()
   await page.clock.runFor(40)
   await move('g1f3')
@@ -98,7 +98,7 @@ test('clear the selection when the opponent captures the selected piece', async 
   await page.mouse.click(...(await square(page, 'e4')))
   await page.clock.runFor(30)
   await expect(page.locator('square.selected:visible')).toHaveCount(1)
-  await page.clock.runFor(750)
+  await page.clock.runFor(2500)
   await expect(page.getByText('dxe4')).toBeVisible()
   await page.clock.runFor(40)
   await expect(page.locator('square.selected:visible')).toHaveCount(0)
@@ -149,7 +149,7 @@ test('right-click marks squares and right-drag draws arrows until either side mo
   await check(0)
   await draw()
   await check(1)
-  await page.clock.runFor(750)
+  await page.clock.runFor(2500)
   await expect(page.getByText('e5', { exact: true })).toBeVisible()
   await check(0)
 })
@@ -167,9 +167,9 @@ test('two legal premoves take a tenth each', async ({ page }) => {
   await expect(page.locator('.queue')).toHaveText('Premoves (2)')
   const analysis = page.getByRole('link', { name: 'Analyze on Lichess' })
   expect((await analysisGame(analysis)).history()).toEqual(['e4'])
-  await page.clock.runFor(750)
+  await page.clock.runFor(2500)
   await expect(page.getByText('Nf3')).toBeVisible()
-  await page.clock.runFor(750)
+  await page.clock.runFor(2500)
   await expect(page.getByText('Bc4')).toBeVisible()
   await expect(page.getByLabel('Your time')).toHaveText('00:39.8')
   expect((await analysisGame(analysis)).history()).toEqual([
@@ -191,7 +191,7 @@ for (const left of [100, 150]) {
     await move('e2e4')
     await page.clock.runFor(30)
     await expect(page.getByRole('status')).toHaveText('Opponent’s move')
-    await page.clock.fastForward(750)
+    await page.clock.fastForward(2500)
     await expect(page.getByRole('status')).toHaveText('Your move')
     // Chessground delivers the move one millisecond after the click.
     await page.clock.fastForward(40000 - left - 1)
@@ -200,7 +200,7 @@ for (const left of [100, 150]) {
     await move('f1c4')
     await page.clock.runFor(30)
     await expect(page.locator('.queue')).toHaveText('Premoves (1)')
-    await page.clock.runFor(750)
+    await page.clock.runFor(2500)
     const game = await analysisGame(
       page.getByRole('link', { name: 'Analyze on Lichess' }),
     )
@@ -259,6 +259,25 @@ async function loadFen(page: Page, fen: string, goal?: 'Win' | 'Hold draw') {
   if (goal) await page.getByRole('button', { name: goal, exact: true }).click()
   await page.getByRole('button', { name: 'Load position' }).click()
 }
+
+test('a forced reply takes a short beat and charges the opponent clock', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, ['h8h7'])
+  await loadFen(page, '7k/8/5K2/8/8/8/R7/8 w - - 0 1')
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('Make a move to start')
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 1000)),
+  )
+  await move('a2a8')
+  await page.clock.runFor(100)
+  await expect(status).toHaveText('Opponent’s move')
+  await page.clock.runFor(240)
+  await expect(status).toHaveText('Your move')
+  await expect(page.getByLabel('Opponent time')).not.toHaveText('00:40.0')
+})
 
 test('black plays first, promotes, gets a real engine reply and restarts from the FEN', async ({
   page,
@@ -631,6 +650,6 @@ test('undo after flagging restores both clocks, removes the reply and locks the 
   await page.clock.runFor(200)
   await expect(clock).toHaveText('00:39.8')
   await move('d2d4')
-  await page.clock.runFor(750)
+  await page.clock.runFor(2500)
   await expect(page.locator('.row')).toHaveText('1.d4e5')
 })

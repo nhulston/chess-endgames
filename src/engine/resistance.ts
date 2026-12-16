@@ -90,6 +90,8 @@ export function rankDefenses(
 
 export type Decision = {
   chosen: string
+  continuation?: string[]
+  forecast?: Prediction[]
   lines: ReturnType<typeof rankDefenses>
   pressure: number
 }

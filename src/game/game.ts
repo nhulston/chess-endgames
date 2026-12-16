@@ -10,7 +10,7 @@ import {
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating } from '../settings/rating'
 import { warmMaia } from '../engine/maia/client'
-import { defend, analyzeReplies } from '../engine/opponent'
+import { startTurn, defend, analyzeReplies } from '../engine/opponent'
 import type { Decision } from '../engine/resistance'
 import { MoveSearch, multiPv } from '../engine/stockfish'
 import { cancel as cancelDrawing } from '@lichess-org/chessground/draw'
@@ -67,8 +67,7 @@ export function createGame(
   let search: MoveSearch | undefined
   let reviewing = false
   let decision: Decision | undefined
-  let turn: Parameters<typeof defend>[0]
-  let replyAt = 0
+  let turn: ReturnType<typeof startTurn>
   const uci: string[] = []
   const board = Chessground(element, {
     orientation: color,
@@ -225,20 +224,22 @@ export function createGame(
     clocks.playerMoved(premove)
     if (result) return
     lastTurn = { ply: uci.length, times }
-    record(
-      chess.move({ from: from as Square, to: to as Square, promotion: 'q' }),
-    )
+    const played = chess.move({
+      from: from as Square,
+      to: to as Square,
+      promotion: 'q',
+    })
+    record(played)
     if (result) return
-    const now = performance.now()
     clocks.startOpponent()
-    replyAt = now + 350 + Math.random() * 350
-    turn = {
-      fen: chess.fen(),
-      position: enginePosition(),
-      remaining: clocks.player.remaining,
-      rating: blitzRating(),
-      deadline: now + 680,
-    }
+    turn = startTurn(
+      chess,
+      played,
+      decision,
+      enginePosition(),
+      clocks.player.remaining,
+      blitzRating(),
+    )
     search = new MoveSearch()
     worker.postMessage(turn.position)
     worker.postMessage('go movetime 250')
@@ -415,7 +416,7 @@ export function createGame(
           : best
       replyTimer = window.setTimeout(
         () => reply(move),
-        Math.max(0, replyAt - performance.now()),
+        Math.max(0, turn.replyAt(move) - performance.now()),
       )
     }
   }

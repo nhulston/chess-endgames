@@ -1,4 +1,6 @@
-import { Chess } from 'chess.js'
+import { Chess, type Move } from 'chess.js'
+import { replyDelay, type Timing } from './timing'
+import type { Prediction } from './maia/model'
 import { predict } from './maia/client'
 import {
   flagWeight,
@@ -8,16 +10,39 @@ import {
 } from './resistance'
 import { MoveSearch, multiPv, sample, type Line } from './stockfish'
 
-type Turn = {
-  position: string
-  fen: string
-  remaining: number
-  rating: number
-  deadline: number
+export function startTurn(
+  chess: Chess,
+  played: Move,
+  previous: Decision | undefined,
+  position: string,
+  remaining: number,
+  rating: number,
+) {
+  const startedAt = performance.now()
+  const fen = chess.fen()
+  const timing: Timing = {
+    played,
+    forced: chess.moves().length === 1,
+    previous,
+  }
+  if (!timing.forced) {
+    // Estimate difficulty for a strong player in parallel with Stockfish.
+    predict([fen], 2400).then((response) => {
+      timing.predictions = response?.predictions[0]
+    })
+  }
+  return {
+    position,
+    fen,
+    remaining,
+    rating,
+    deadline: startedAt + 680,
+    replyAt: (move: string) => startedAt + replyDelay(move, timing),
+  }
 }
 
 export async function defend(
-  turn: Turn,
+  turn: ReturnType<typeof startTurn>,
   search: MoveSearch,
   best: string,
   evaluate: (position: string, replies: string[]) => Promise<Line[]>,
@@ -26,11 +51,21 @@ export async function defend(
   const { fen, remaining, rating, deadline, position } = turn
   const pressure = flagWeight(remaining)
   const candidates = search.candidates(best, { includeLost: true })
-  const fallback = () => ({
-    chosen: search.choose(best),
-    lines: [],
-    pressure,
-  })
+  function decision(
+    chosen: string,
+    lines: Decision['lines'] = [],
+    forecasts?: Prediction[][],
+  ) {
+    const index = candidates.findIndex((c) => c.move === chosen)
+    return {
+      chosen,
+      lines,
+      pressure,
+      continuation: candidates[index]?.pv.slice(1, 3),
+      forecast: forecasts?.[index],
+    }
+  }
+  const fallback = () => decision(search.choose(best))
   if (candidates.length < 2) return fallback()
   const fens = candidates.map((c) => new Chess(fen).move(c.move).after)
   const budget = deadline - performance.now() - 45 * candidates.length
@@ -62,7 +97,7 @@ export async function defend(
     scores.push(lines)
   }
   const lines = rankDefenses(fen, remaining, candidates, forecasts, scores)
-  return { chosen: sample(lines), lines, pressure }
+  return decision(sample(lines), lines, prediction?.predictions)
 }
 
 export function analyzeReplies(
