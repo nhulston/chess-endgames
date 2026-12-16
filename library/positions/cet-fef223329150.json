@@ -1,0 +1,13 @@
+{
+  "id": "cet-fef223329150",
+  "title": "B+2P vs B · 04",
+  "fen": "5b2/8/5Pk1/8/6P1/5K1B/8/8 b - - 0 1",
+  "openingMove": "g6h7",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

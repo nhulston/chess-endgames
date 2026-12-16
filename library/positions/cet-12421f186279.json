@@ -1,0 +1,13 @@
+{
+  "id": "cet-12421f186279",
+  "title": "Q vs B+N · 17",
+  "fen": "8/8/8/8/2kn4/8/1Q6/1Kb5 b - - 0 1",
+  "openingMove": "c1e3",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 105,
+    "hard": 75,
+    "extreme": 45
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-d5ffca45f38d",
+  "title": "B+N vs K · 06",
+  "fen": "3N4/8/8/8/8/6B1/8/K2k4 b - - 0 1",
+  "openingMove": "d1c1",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

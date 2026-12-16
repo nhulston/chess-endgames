@@ -1,0 +1,13 @@
+{
+  "id": "cet-2b5f266613ca",
+  "title": "2P vs P · 86",
+  "fen": "K7/8/8/k5p1/2PP4/8/8/8 b - - 0 1",
+  "openingMove": "g5g4",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

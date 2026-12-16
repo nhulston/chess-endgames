@@ -1,0 +1,13 @@
+{
+  "id": "cet-fcf40c53a095",
+  "title": "Q vs R · 17",
+  "fen": "8/8/7Q/8/4k3/2K5/8/r7 b - - 0 1",
+  "openingMove": "a1f1",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-f88e32d56e52",
+  "title": "Q vs R+N · 46",
+  "fen": "8/7Q/1k6/8/1n6/2K5/8/r7 b - - 0 1",
+  "openingMove": "a1a4",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 100,
+    "hard": 70,
+    "extreme": 40
+  }
+}

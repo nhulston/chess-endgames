@@ -1,0 +1,13 @@
+{
+  "id": "cet-106e9217f1c2",
+  "title": "R vs B · 37",
+  "fen": "8/b7/8/8/7R/3K4/8/k7 b - - 0 1",
+  "openingMove": "a1b2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

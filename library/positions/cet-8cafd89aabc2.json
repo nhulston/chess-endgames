@@ -1,0 +1,13 @@
+{
+  "id": "cet-8cafd89aabc2",
+  "title": "R vs N · 20",
+  "fen": "8/1R6/8/8/k7/8/7n/1K6 b - - 0 1",
+  "openingMove": "h2f1",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 90,
+    "hard": 65,
+    "extreme": 40
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-9c52849e46a1",
+  "title": "Q+P vs B+2N+2P · 01",
+  "fen": "8/p7/1P1nk3/5n2/b7/2pQ4/K7/8 b - - 0 1",
+  "openingMove": "c3c2",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

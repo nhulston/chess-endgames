@@ -1,0 +1,13 @@
+{
+  "id": "cet-0f090be16c57",
+  "title": "4P vs 3P · 11",
+  "fen": "2k5/1p2p3/1P6/2KpP3/PP6/8/8/8 b - - 0 1",
+  "openingMove": "e7e6",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

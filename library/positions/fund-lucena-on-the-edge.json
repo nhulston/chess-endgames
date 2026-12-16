@@ -1,0 +1,13 @@
+{
+  "id": "fund-lucena-on-the-edge",
+  "title": "Lucena on the edge",
+  "fen": "K7/P7/6k1/2R5/8/8/8/1r6 b - - 0 1",
+  "openingMove": "g6f7",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

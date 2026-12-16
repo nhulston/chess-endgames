@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-long-way-home",
+  "title": "The long way home",
+  "fen": "8/7K/5k2/8/p7/8/P7/8 b - - 0 1",
+  "openingMove": "a4a3",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

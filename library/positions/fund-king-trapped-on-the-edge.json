@@ -1,0 +1,13 @@
+{
+  "id": "fund-king-trapped-on-the-edge",
+  "title": "King trapped on the edge",
+  "fen": "8/4k2K/8/8/8/8/7P/8 w - - 0 1",
+  "openingMove": "h2h4",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-bead1eb54380",
+  "title": "2R+2P vs 2R+P · 02",
+  "fen": "8/2R5/K2RP3/8/k7/1r2P3/1p6/r7 b - - 0 1",
+  "openingMove": "a1b1",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-bishop-diagonal",
+  "title": "The bishop’s long diagonal",
+  "fen": "3B3K/8/8/8/1p6/3k4/8/8 b - - 0 1",
+  "openingMove": "b4b3",
+  "goal": "draw",
+  "difficulty": "Beginner",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 12
+  }
+}

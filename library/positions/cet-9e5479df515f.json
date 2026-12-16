@@ -1,0 +1,13 @@
+{
+  "id": "cet-9e5479df515f",
+  "title": "4P vs 4P · 34",
+  "fen": "8/8/pp6/3pk2p/P7/2PK3P/2P5/8 b - - 0 1",
+  "openingMove": "h5h4",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

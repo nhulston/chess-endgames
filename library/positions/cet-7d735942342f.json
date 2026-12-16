@@ -1,0 +1,13 @@
+{
+  "id": "cet-7d735942342f",
+  "title": "R vs B · 45",
+  "fen": "8/8/8/3R4/8/8/8/k2K2b1 b - - 0 1",
+  "openingMove": "a1b1",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

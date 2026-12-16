@@ -1,0 +1,13 @@
+{
+  "id": "cet-9b4d0c291f22",
+  "title": "Q vs Q · 21",
+  "fen": "6q1/8/8/8/8/6k1/2Q5/K7 b - - 0 1",
+  "openingMove": "g3h4",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

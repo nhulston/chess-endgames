@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-exchange-on-e5",
+  "title": "The exchange on e5",
+  "fen": "8/6k1/8/4p3/4P1K1/8/8/8 w - - 0 1",
+  "openingMove": "g4f5",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

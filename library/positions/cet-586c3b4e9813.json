@@ -1,0 +1,13 @@
+{
+  "id": "cet-586c3b4e9813",
+  "title": "N+2P vs N+2P · 12",
+  "fen": "6N1/8/4P2p/3n3K/p4P2/8/8/6k1 b - - 0 1",
+  "openingMove": "g1h2",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

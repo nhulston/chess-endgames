@@ -1,0 +1,13 @@
+{
+  "id": "fund-an-outside-passer",
+  "title": "An outside passer",
+  "fen": "8/8/5p2/4k3/8/P3KP2/8/8 b - - 0 1",
+  "openingMove": "f6f5",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

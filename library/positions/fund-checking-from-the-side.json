@@ -1,0 +1,13 @@
+{
+  "id": "fund-checking-from-the-side",
+  "title": "Checking from the side",
+  "fen": "8/3k4/8/4K3/3P4/8/7r/2R5 w - - 0 1",
+  "openingMove": "d4d5",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

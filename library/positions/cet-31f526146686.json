@@ -1,0 +1,13 @@
+{
+  "id": "cet-31f526146686",
+  "title": "P vs N · 21",
+  "fen": "8/6k1/8/8/3K4/8/Pn6/8 b - - 0 1",
+  "openingMove": "b2d1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

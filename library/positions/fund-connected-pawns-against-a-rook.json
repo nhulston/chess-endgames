@@ -1,0 +1,13 @@
+{
+  "id": "fund-connected-pawns-against-a-rook",
+  "title": "Connected pawns against a rook",
+  "fen": "6k1/R7/7P/2r3PK/8/8/8/8 b - - 0 1",
+  "openingMove": "g8h8",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-queen-against-a-sixth-rank-pawn",
+  "title": "Queen against a sixth-rank pawn",
+  "fen": "1K6/Q7/8/8/8/4pk2/8/8 b - - 0 1",
+  "openingMove": "f3e4",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

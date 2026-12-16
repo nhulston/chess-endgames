@@ -14,7 +14,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { PositionDialog } from './PositionDialog'
-import { positions, type Position } from '.'
+import { categories, positionHash, type Position } from '.'
 
 function Preview({ fen }: { fen: string }) {
   const white = fen.split(' ')[1] === 'w'
@@ -85,15 +85,15 @@ export function Home({
             Random position
           </button>
         </div>
-        {categories.map(({ category, items }) => (
+        {categories.map(({ id, name, items }) => (
           <Category
-            key={category}
+            key={id}
             progress={progress}
             showObjective={showObjective}
-            category={category}
+            category={name}
             items={items}
-            page={pages[category] ?? 0}
-            setPage={(page) => changePage(category, page)}
+            page={pages[id] ?? 0}
+            setPage={(page) => changePage(id, page)}
           />
         ))}
       </main>
@@ -101,12 +101,6 @@ export function Home({
   )
 }
 
-const categories = [...new Set(positions.map((p) => p.category))].map(
-  (category) => ({
-    category,
-    items: positions.filter((p) => p.category === category),
-  }),
-)
 const pageSize = 6
 
 function Category({
@@ -120,7 +114,7 @@ function Category({
   category: string
   progress: Progress
   showObjective: boolean
-  items: typeof positions
+  items: (typeof categories)[number]['items']
   page: number
   setPage: (page: number) => void
 }) {
@@ -165,7 +159,7 @@ function Category({
           const { id, fen, title, goal } = position
           return (
             <div className="choice" key={id}>
-              <a href={`#play/${id}`}>
+              <a href={positionHash(position)}>
                 <Preview fen={fen} />
                 <span className="details">
                   <span className="position-badges">

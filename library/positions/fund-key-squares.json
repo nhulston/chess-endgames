@@ -1,0 +1,13 @@
+{
+  "id": "fund-key-squares",
+  "title": "Key squares",
+  "fen": "8/7k/8/8/8/3P4/8/4K3 b - - 0 1",
+  "openingMove": "h7h8",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

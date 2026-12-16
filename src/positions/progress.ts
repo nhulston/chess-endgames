@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { canonicalId } from '.'
 
 const key = 'endrush.completed'
 
@@ -6,7 +7,9 @@ function readProgress(): Set<string> {
   try {
     const ids = JSON.parse(localStorage.getItem(key) ?? '[]')
     if (Array.isArray(ids))
-      return new Set(ids.filter((id) => typeof id === 'string'))
+      return new Set(
+        ids.filter((id) => typeof id === 'string').map(canonicalId),
+      )
   } catch {
     // Storage may be unavailable or contain invalid data.
   }

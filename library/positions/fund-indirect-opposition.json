@@ -1,0 +1,13 @@
+{
+  "id": "fund-indirect-opposition",
+  "title": "Indirect opposition",
+  "fen": "8/8/8/6k1/8/8/1K1P4/8 b - - 0 1",
+  "openingMove": "g5f6",
+  "goal": "win",
+  "difficulty": "Beginner",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 12
+  }
+}

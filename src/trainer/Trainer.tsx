@@ -129,7 +129,7 @@ export function Trainer({
   const undo = state?.canUndo ? () => game.current?.undo() : undefined
   const next =
     state?.result?.challenge && position.id
-      ? nextPosition(position.id)
+      ? nextPosition(position)
       : undefined
   const analysis = (
     <a

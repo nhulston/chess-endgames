@@ -1,0 +1,13 @@
+{
+  "id": "cet-264cdb8dea5c",
+  "title": "4P vs R · 06",
+  "fen": "8/4kP2/1P6/8/K7/8/3PP3/5r2 b - - 0 1",
+  "openingMove": "f1f5",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-fda33cc38313",
+  "title": "Q vs N · 08",
+  "fen": "8/8/2k5/8/8/Q7/1n6/K7 b - - 0 1",
+  "openingMove": "b2c4",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

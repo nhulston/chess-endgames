@@ -1,0 +1,13 @@
+{
+  "id": "wrong-bishop",
+  "title": "Wrong bishop",
+  "fen": "8/2k5/8/PK6/8/8/8/2B5 w - - 0 1",
+  "openingMove": "a5a6",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

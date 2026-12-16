@@ -1,0 +1,13 @@
+{
+  "id": "cet-c9791de13cf6",
+  "title": "R+P vs R · 68",
+  "fen": "8/8/8/8/8/4k3/K1P3R1/1r6 b - - 0 1",
+  "openingMove": "b1h1",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 110,
+    "hard": 80,
+    "extreme": 50
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-ddfc4369613b",
+  "title": "N+P vs N · 22",
+  "fen": "8/8/8/K5P1/8/6N1/kn6/8 b - - 0 1",
+  "openingMove": "b2c4",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 125,
+    "hard": 90,
+    "extreme": 55
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-bd60ff43c09f",
+  "title": "R vs 5P · 01",
+  "fen": "1k6/8/p1K4p/8/R6p/1p6/6p1/8 b - - 0 1",
+  "openingMove": "b3b2",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

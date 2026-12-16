@@ -1,0 +1,13 @@
+{
+  "id": "cet-ed7dd895f304",
+  "title": "2N vs P · 09",
+  "fen": "8/8/8/8/4NN1p/4K3/8/4k3 b - - 0 1",
+  "openingMove": "e1f1",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 125,
+    "hard": 90,
+    "extreme": 55
+  }
+}

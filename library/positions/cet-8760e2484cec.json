@@ -1,0 +1,13 @@
+{
+  "id": "cet-8760e2484cec",
+  "title": "R+P vs R · 70",
+  "fen": "1R6/8/8/8/8/1p5r/K1k5/8 w - - 0 1",
+  "openingMove": "a2a3",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

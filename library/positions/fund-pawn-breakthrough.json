@@ -1,0 +1,13 @@
+{
+  "id": "fund-pawn-breakthrough",
+  "title": "Pawn breakthrough",
+  "fen": "8/ppp5/7k/PPP5/8/8/8/7K b - - 0 1",
+  "openingMove": "h6h7",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

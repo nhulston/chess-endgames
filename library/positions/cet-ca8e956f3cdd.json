@@ -1,0 +1,13 @@
+{
+  "id": "cet-ca8e956f3cdd",
+  "title": "B+N+2P vs 2B+2P · 04",
+  "fen": "7b/Nk3K1P/1P6/5B2/4p2p/8/8/1b6 b - - 0 1",
+  "openingMove": "b1d3",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

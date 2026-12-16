@@ -1,0 +1,13 @@
+{
+  "id": "cet-caafb479c114",
+  "title": "R+B+P vs Q+2P · 04",
+  "fen": "8/B7/1R6/q3k2p/6p1/8/5P2/5K2 b - - 0 1",
+  "openingMove": "g4g3",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-a-decoy-on-the-wing",
+  "title": "A decoy on the wing",
+  "fen": "1k6/8/1P3pp1/1K6/6P1/8/8/8 b - - 0 1",
+  "openingMove": "g6g5",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "bishop-and-knight",
+  "title": "Bishop and knight",
+  "fen": "8/8/3k4/4P3/8/8/8/K1BN4 b - - 0 1",
+  "openingMove": "d6e5",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 105,
+    "hard": 75,
+    "extreme": 45
+  }
+}

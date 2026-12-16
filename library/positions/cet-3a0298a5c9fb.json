@@ -1,0 +1,13 @@
+{
+  "id": "cet-3a0298a5c9fb",
+  "title": "2P vs Q · 03",
+  "fen": "8/8/1P6/PK6/8/8/8/q6k b - - 0 1",
+  "openingMove": "a1b1",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

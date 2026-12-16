@@ -1,0 +1,13 @@
+{
+  "id": "opposite-bishops",
+  "title": "Opposite bishops",
+  "fen": "8/4k3/8/4K3/3P4/7b/8/2B5 w - - 0 1",
+  "openingMove": "d4d5",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

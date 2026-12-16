@@ -1,0 +1,13 @@
+{
+  "id": "cet-11fd10fc073a",
+  "title": "Q vs 2N · 18",
+  "fen": "8/8/8/8/3k4/6n1/7Q/2K3n1 b - - 0 1",
+  "openingMove": "g1e2",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 125,
+    "hard": 90,
+    "extreme": 55
+  }
+}

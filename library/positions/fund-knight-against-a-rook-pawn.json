@@ -1,0 +1,13 @@
+{
+  "id": "fund-knight-against-a-rook-pawn",
+  "title": "Knight against a rook pawn",
+  "fen": "7K/8/3N4/8/p7/8/1k6/8 b - - 0 1",
+  "openingMove": "a4a3",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

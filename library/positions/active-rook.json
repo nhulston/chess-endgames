@@ -1,0 +1,13 @@
+{
+  "id": "active-rook",
+  "title": "Active rook",
+  "fen": "8/4k3/8/4K3/3P4/8/5R2/7r w - - 0 1",
+  "openingMove": "d4d5",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

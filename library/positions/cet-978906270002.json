@@ -1,0 +1,13 @@
+{
+  "id": "cet-978906270002",
+  "title": "R+B vs R · 08",
+  "fen": "8/8/R7/4B3/8/r7/8/3K2k1 b - - 0 1",
+  "openingMove": "a3d3",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-ed27e9c4244b",
+  "title": "P vs P · 99",
+  "fen": "8/8/8/1p6/8/P7/8/K2k4 b - - 0 1",
+  "openingMove": "d1c1",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-rook-against-a-fast-passer",
+  "title": "Rook against a fast passer",
+  "fen": "8/8/8/6PK/8/3k4/8/1r6 w - - 0 1",
+  "openingMove": "g5g6",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-queen-against-a-central-pawn",
+  "title": "Queen against a central pawn",
+  "fen": "2K5/6Q1/8/8/8/4p3/8/5k2 b - - 0 1",
+  "openingMove": "e3e2",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

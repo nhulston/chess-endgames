@@ -1,0 +1,13 @@
+{
+  "id": "cet-c9141d76ae3b",
+  "title": "Q+2P vs Q · 03",
+  "fen": "8/3q1PK1/5PQ1/8/8/8/8/1k6 b - - 0 1",
+  "openingMove": "b1a1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

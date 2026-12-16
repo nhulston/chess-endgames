@@ -1,0 +1,13 @@
+{
+  "id": "knight-blockade",
+  "title": "Knight blockade",
+  "fen": "8/8/8/4pk2/8/8/8/KN6 b - - 0 1",
+  "openingMove": "e5e4",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

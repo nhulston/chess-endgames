@@ -1,0 +1,13 @@
+{
+  "id": "bishop-pawn-trick",
+  "title": "Bishop pawn trick",
+  "fen": "8/8/8/7K/8/8/1kp1Q2p/8 w - - 0 1",
+  "openingMove": "e2h2",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

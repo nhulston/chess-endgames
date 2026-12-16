@@ -1,0 +1,13 @@
+{
+  "id": "cet-c4325a20101c",
+  "title": "4P vs 3P · 24",
+  "fen": "8/2p2p2/1p6/3P3K/P1P1kP2/8/8/8 b - - 0 1",
+  "openingMove": "e4f5",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

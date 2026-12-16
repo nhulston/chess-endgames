@@ -1,0 +1,13 @@
+{
+  "id": "fund-four-against-three-on-one-wing",
+  "title": "Four against three on one wing",
+  "fen": "8/2R2pkp/6p1/8/8/6P1/1r2PPKP/8 w - - 0 1",
+  "openingMove": "e2e3",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 95,
+    "hard": 70,
+    "extreme": 45
+  }
+}

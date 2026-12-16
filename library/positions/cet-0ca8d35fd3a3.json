@@ -1,0 +1,13 @@
+{
+  "id": "cet-0ca8d35fd3a3",
+  "title": "P vs R · 06",
+  "fen": "8/6k1/3PK3/8/8/8/8/6r1 b - - 0 1",
+  "openingMove": "g1g5",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 100,
+    "hard": 70,
+    "extreme": 40
+  }
+}

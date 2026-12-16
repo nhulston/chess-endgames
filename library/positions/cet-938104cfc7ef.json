@@ -1,0 +1,13 @@
+{
+  "id": "cet-938104cfc7ef",
+  "title": "Q vs 2N · 23",
+  "fen": "8/1kn4Q/8/8/n7/8/K7/8 b - - 0 1",
+  "openingMove": "a4b6",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-da94d90f3809",
+  "title": "R vs B · 59",
+  "fen": "k7/8/8/5R2/7K/8/8/6b1 b - - 0 1",
+  "openingMove": "g1h2",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

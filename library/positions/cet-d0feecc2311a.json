@@ -1,0 +1,13 @@
+{
+  "id": "cet-d0feecc2311a",
+  "title": "R+P vs 2B+P · 06",
+  "fen": "b7/8/8/1R1P4/k2p4/8/8/1Kb5 b - - 0 1",
+  "openingMove": "c1a3",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

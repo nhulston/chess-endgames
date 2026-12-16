@@ -1,0 +1,13 @@
+{
+  "id": "fund-separated-by-one-file",
+  "title": "Separated by one file",
+  "fen": "8/8/7k/8/5P1P/8/8/K7 b - - 0 1",
+  "openingMove": "h6h5",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

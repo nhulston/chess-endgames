@@ -1,0 +1,13 @@
+{
+  "id": "cet-57526c6520fc",
+  "title": "N+3P vs B+3P · 08",
+  "fen": "4b3/8/P3p3/1p2p3/P2P2k1/8/1N6/5K2 b - - 0 1",
+  "openingMove": "e5e4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

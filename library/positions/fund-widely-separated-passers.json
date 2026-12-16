@@ -1,0 +1,13 @@
+{
+  "id": "fund-widely-separated-passers",
+  "title": "Widely separated passers",
+  "fen": "8/8/4k3/8/3P3P/8/8/K7 b - - 0 1",
+  "openingMove": "e6d5",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

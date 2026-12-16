@@ -1,0 +1,13 @@
+{
+  "id": "cet-abba2167e098",
+  "title": "R vs P · 24",
+  "fen": "3KR3/8/8/6p1/8/5k2/8/8 b - - 0 1",
+  "openingMove": "f3g4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

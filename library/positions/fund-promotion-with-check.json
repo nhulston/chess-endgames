@@ -1,0 +1,13 @@
+{
+  "id": "fund-promotion-with-check",
+  "title": "Promotion with check",
+  "fen": "8/8/8/P3K2p/8/8/8/7k b - - 0 1",
+  "openingMove": "h5h4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

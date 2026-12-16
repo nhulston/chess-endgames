@@ -1,0 +1,13 @@
+{
+  "id": "cet-c3d334a81b11",
+  "title": "K vs P · 01",
+  "fen": "8/8/4k3/8/8/7K/5P2/8 w - - 0 1",
+  "openingMove": "f2f3",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

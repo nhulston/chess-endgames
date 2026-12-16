@@ -1,0 +1,13 @@
+{
+  "id": "cet-05d2383b50dd",
+  "title": "Q+P vs Q · 15",
+  "fen": "3Q4/8/1K1k3q/8/8/8/3P4/8 b - - 0 1",
+  "openingMove": "d6e5",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 125,
+    "hard": 90,
+    "extreme": 55
+  }
+}

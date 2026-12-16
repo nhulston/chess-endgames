@@ -1,0 +1,13 @@
+{
+  "id": "fund-king-in-the-square",
+  "title": "King in the square",
+  "fen": "8/p6k/8/8/8/5K2/8/8 b - - 0 1",
+  "openingMove": "a7a5",
+  "goal": "draw",
+  "difficulty": "Beginner",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 12
+  }
+}

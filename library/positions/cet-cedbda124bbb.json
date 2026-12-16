@@ -1,0 +1,13 @@
+{
+  "id": "cet-cedbda124bbb",
+  "title": "R+B vs R · 21",
+  "fen": "8/3B4/8/7r/8/6k1/6R1/3K4 b - - 0 1",
+  "openingMove": "g3h4",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 105,
+    "hard": 75,
+    "extreme": 45
+  }
+}

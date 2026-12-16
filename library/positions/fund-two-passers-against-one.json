@@ -1,0 +1,13 @@
+{
+  "id": "fund-two-passers-against-one",
+  "title": "Two passers against one",
+  "fen": "6R1/8/4k3/2K5/3P2p1/2P5/8/6r1 b - - 0 1",
+  "openingMove": "g4g3",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

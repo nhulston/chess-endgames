@@ -1,0 +1,13 @@
+{
+  "id": "cet-36e122f2e6c8",
+  "title": "B+P vs B+2P · 06",
+  "fen": "8/2p5/8/2p2P2/8/2k2K2/5b2/2B5 b - - 0 1",
+  "openingMove": "f2g1",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

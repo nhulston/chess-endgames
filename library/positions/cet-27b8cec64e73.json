@@ -1,0 +1,13 @@
+{
+  "id": "cet-27b8cec64e73",
+  "title": "4P vs R · 03",
+  "fen": "7K/8/2P5/k2P4/P7/P7/8/r7 b - - 0 1",
+  "openingMove": "a1d1",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

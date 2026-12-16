@@ -1,0 +1,13 @@
+{
+  "id": "cet-fab73f19031a",
+  "title": "R+P vs R · 59",
+  "fen": "7r/8/8/8/4R3/1K6/3Pk3/8 b - - 0 1",
+  "openingMove": "e2f3",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 110,
+    "hard": 80,
+    "extreme": 50
+  }
+}

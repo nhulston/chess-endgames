@@ -1,0 +1,13 @@
+{
+  "id": "race-to-the-edge",
+  "title": "Race to the edge",
+  "fen": "r7/8/6P1/5K2/8/8/1k6/R7 b - - 0 1",
+  "openingMove": "a8a1",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

@@ -10,15 +10,15 @@ import chess.engine
 
 SOURCE = "https://raw.githubusercontent.com/supertorpe/chessendgametraining/20f1136e65ef223964319de140a629a4cc20140c/code/src/static/endgamedatabase.json"
 DIGEST = "99fb7d70ee04b0006b15fa8a07e8e982020a4fbe24af44e6356d2b53942800d7"
-DIRECTORY = Path("src/positions")
-FILES = {
-    "Pawn": "01-pawn-endgames",
-    "Rook-Pawn": "02-rook-endgames",
-    "Knight-Bishop": "03-minor-pieces",
-    "Queen": "04-queen-endgames",
-    "Bishop": "06-bishop-endgames",
-    "Knight": "07-knight-endgames",
-    "Rook-Pieces": "08-rooks-and-pieces",
+DIRECTORY = Path("library")
+CATEGORY_IDS = {
+    "Pawn": "pawn-endgames",
+    "Rook-Pawn": "rook-endgames",
+    "Knight-Bishop": "minor-pieces",
+    "Queen": "queen-endgames",
+    "Bishop": "bishop-endgames",
+    "Knight": "knight-endgames",
+    "Rook-Pieces": "rooks-and-pieces",
 }
 
 
@@ -122,37 +122,54 @@ def limits(board, goal, mate):
     )
 
 
+def diagram(board):
+    if board.castling_rights:
+        return board.epd()
+    mirror = board.mirror()
+    return min(
+        board.epd(),
+        mirror.epd(),
+        board.transform(chess.flip_horizontal).epd(),
+        mirror.transform(chess.flip_horizontal).epd(),
+    )
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
 def build(catalog, engine):
-    seen = set()
-    groups = {}
-    ratings = {}
-    for file in DIRECTORY.glob("*.json"):
-        exercises = json.loads(file.read_text())
-        ratings.update({p["id"]: p["difficulty"] for p in exercises})
-        original = [p for p in exercises if not p["id"].startswith("cet-")]
-        groups[file.stem] = original
-        for p in original:
-            b = chess.Board(p["fen"])
-            b.push_uci(p["openingMove"])
-            seen.add(b.epd())
+    positions = DIRECTORY / "positions"
+    categories = json.loads((DIRECTORY / "categories.json").read_text())
+    groups = {group["id"]: group["positions"] for group in categories}
+    seen = {}
+    numbers = Counter()
+    for file in positions.glob("*.json"):
+        entry = json.loads(file.read_text())
+        board = chess.Board(entry["fen"])
+        board.push_uci(entry["openingMove"])
+        seen[diagram(board)] = entry["id"]
+        label, _, number = entry["title"].rpartition(" · ")
+        if number.isdecimal():
+            numbers[label] = max(numbers[label], int(number))
 
     counts = Counter()
-    numbers = Counter()
     for category in catalog["categories"]:
         name = category["name"]
+        if name == "Basic":
+            continue
+        group = groups[CATEGORY_IDS[name]]
         for section in category["subcategories"]:
             for item in section["games"]:
                 board = chess.Board(item["fen"])
                 goal = "draw" if item["target"] == "draw" else "win"
-                key = board.epd()
+                key = diagram(board)
                 if key in seen:
+                    if seen[key] not in group:
+                        group.append(seen[key])
                     counts["duplicate"] += 1
                     continue
-                if (
-                    name == "Basic"
-                    or item.get("mateIn", 99) <= 8
-                    or shortcut(board, goal)
-                ):
+                if item.get("mateIn", 99) <= 8 or shortcut(board, goal):
                     counts["elementary"] += 1
                     continue
                 intro = lead(board)
@@ -168,7 +185,6 @@ def build(catalog, engine):
                 ):
                     counts["engine disagreement"] += 1
                     continue
-                seen.add(key)
                 counts[goal] += 1
                 label = (
                     material(board, board.turn)
@@ -176,22 +192,21 @@ def build(catalog, engine):
                     + material(board, not board.turn)
                 )
                 numbers[label] += 1
-                exercise_id = "cet-" + hashlib.sha256(key.encode()).hexdigest()[:12]
+                exercise_id = "cet-" + hashlib.sha256(board.epd().encode()).hexdigest()[:12]
                 entry = dict(
                     id=exercise_id,
                     title=f"{label} · {numbers[label]:02}",
                     fen=intro[0],
                     openingMove=intro[1],
                     goal=goal,
-                    difficulty=ratings.get(exercise_id, "Hard"),
+                    difficulty="Hard",
                     times=limits(board, goal, item.get("mateIn") or mate),
                 )
-                groups.setdefault(FILES[name], []).append(entry)
+                write_json(positions / (exercise_id + ".json"), entry)
+                seen[key] = exercise_id
+                group.append(exercise_id)
     print(counts)
-    for stem in FILES.values():
-        (DIRECTORY / (stem + ".json")).write_text(
-            json.dumps(groups[stem], ensure_ascii=False, indent=2) + "\n"
-        )
+    write_json(DIRECTORY / "categories.json", categories)
 
 
 def main():

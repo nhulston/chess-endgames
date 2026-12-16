@@ -1,0 +1,13 @@
+{
+  "id": "corner-refuge",
+  "title": "Corner refuge",
+  "fen": "7q/P7/1K5R/8/8/8/8/6k1 b - - 0 1",
+  "openingMove": "h8h6",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

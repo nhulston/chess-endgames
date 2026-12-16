@@ -1,0 +1,13 @@
+{
+  "id": "cet-906a1bd44899",
+  "title": "R+B+2P vs Q+2P · 02",
+  "fen": "8/qkpp4/8/8/2P3B1/2PK4/7R/8 b - - 0 1",
+  "openingMove": "d7d6",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

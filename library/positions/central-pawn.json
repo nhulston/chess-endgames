@@ -1,0 +1,13 @@
+{
+  "id": "central-pawn",
+  "title": "Central pawn",
+  "fen": "8/8/7K/8/8/3p4/7Q/2k5 b - - 0 1",
+  "openingMove": "d3d2",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

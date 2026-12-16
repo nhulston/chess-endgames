@@ -1,12 +1,16 @@
 import { test, expect } from '@playwright/test'
 import {
+  validateCategories,
   validateExercise,
   validatePositions,
 } from '../scripts/validatePositions'
+import categories from '../library/categories.json' with { type: 'json' }
 import type { Exercise } from '../src/positions'
 
 test('library entries have unique IDs, playable moves and ordered clocks', () => {
-  validatePositions()
+  const library = validatePositions()
+  const listed = new Set(categories.flatMap((group) => group.positions))
+  expect(library.filter((p) => !listed.has(p.id))).toEqual([])
   const example: Exercise = {
     id: 'sample',
     title: 'Sample',
@@ -374,4 +378,49 @@ test('reset requires confirmation and clears only puzzle progress', async ({
   )
   await page.getByTitle('Settings').click()
   await expect(page.getByRole('spinbutton')).toHaveValue('1600')
+})
+
+test('categories may overlap or omit positions but cannot repeat or invent IDs', () => {
+  const ids = new Set(['shared', 'unlisted'])
+  const group = { id: 'first', name: 'First', positions: ['shared'] }
+  validateCategories([group, { ...group, id: 'second', name: 'Second' }], ids)
+  expect(() => validateCategories([group, group], ids)).toThrow(/category ID/)
+  for (const positions of [['shared', 'shared'], ['unknown']]) {
+    expect(() => validateCategories([{ ...group, positions }], ids)).toThrow()
+  }
+})
+
+test('merged positions share completion and Next follows the opened category', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/#play/fund-the-double-chase')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'endrush.completed',
+      JSON.stringify(['fund-the-double-chase']),
+    ),
+  )
+  await page.reload()
+  const completed = page.getByRole('checkbox', {
+    name: 'Réti’s study completed',
+  })
+  await expect(completed).toBeChecked()
+  const advance = async () => {
+    await expect(page.getByRole('status')).toHaveText('Your move')
+    await page.clock.fastForward(41000)
+    await page.getByRole('button', { name: 'Next position' }).click()
+  }
+  await advance()
+  await expect(page).toHaveURL(/#play\/fund-a-pawn-standoff$/)
+  await page.getByText('Library').click()
+  await expect(completed).toBeChecked()
+  await completed.uncheck()
+  await page.getByText('Réti’s study').click()
+  await page.reload()
+  await expect(completed).not.toBeChecked()
+  await advance()
+  await expect(page).toHaveURL(/#play\/pawn-avalanche$/)
 })

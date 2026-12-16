@@ -1,0 +1,13 @@
+{
+  "id": "fund-rook-against-distant-passers",
+  "title": "Rook against distant passers",
+  "fen": "8/R7/4k3/7p/1p6/8/6K1/8 b - - 0 1",
+  "openingMove": "h5h4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

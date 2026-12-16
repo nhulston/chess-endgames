@@ -1,0 +1,13 @@
+{
+  "id": "ladder-mate",
+  "title": "Ladder mate",
+  "fen": "8/8/3k4/4P3/8/8/8/RR5K b - - 0 1",
+  "openingMove": "d6e5",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 20,
+    "hard": 15,
+    "extreme": 10
+  }
+}

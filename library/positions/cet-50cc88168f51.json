@@ -1,0 +1,13 @@
+{
+  "id": "cet-50cc88168f51",
+  "title": "B+2N+2P vs Q+2P · 06",
+  "fen": "8/p5K1/8/2N3k1/N5p1/4P1B1/6P1/3q4 b - - 0 1",
+  "openingMove": "d1d5",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

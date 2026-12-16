@@ -1,0 +1,13 @@
+{
+  "id": "two-bishops",
+  "title": "Two bishops",
+  "fen": "8/8/4k3/4P3/8/8/8/2B1KB2 b - - 0 1",
+  "openingMove": "e6e5",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

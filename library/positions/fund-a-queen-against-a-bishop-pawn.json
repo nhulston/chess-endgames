@@ -1,0 +1,13 @@
+{
+  "id": "fund-a-queen-against-a-bishop-pawn",
+  "title": "A queen against a bishop pawn",
+  "fen": "8/8/8/8/5K2/5p2/7Q/4k3 b - - 0 1",
+  "openingMove": "f3f2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-ab3825dd1692",
+  "title": "P vs R · 04",
+  "fen": "8/6K1/4r3/8/8/8/k5P1/8 b - - 0 1",
+  "openingMove": "a2b3",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

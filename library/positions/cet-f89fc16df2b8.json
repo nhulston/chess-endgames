@@ -1,0 +1,13 @@
+{
+  "id": "cet-f89fc16df2b8",
+  "title": "Q vs N · 06",
+  "fen": "8/8/8/8/3k4/8/8/1KQn4 b - - 0 1",
+  "openingMove": "d1e3",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

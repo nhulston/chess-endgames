@@ -1,0 +1,13 @@
+{
+  "id": "connected-passers",
+  "title": "Connected passers",
+  "fen": "8/8/2pp4/2k5/8/r7/6pK/5R2 w - - 0 1",
+  "openingMove": "h2g2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 90,
+    "hard": 65,
+    "extreme": 40
+  }
+}

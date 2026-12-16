@@ -1,0 +1,13 @@
+{
+  "id": "cet-746edbaba71e",
+  "title": "Q vs R · 32",
+  "fen": "5Q2/8/8/8/3K4/5r2/8/5k2 b - - 0 1",
+  "openingMove": "f1g2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

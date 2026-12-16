@@ -1,0 +1,13 @@
+{
+  "id": "cet-0c5e5f9d277e",
+  "title": "Q+B vs Q · 07",
+  "fen": "8/4q2B/1Q6/8/8/1k6/8/3K4 b - - 0 1",
+  "openingMove": "b3c4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 35,
+    "hard": 25,
+    "extreme": 15
+  }
+}

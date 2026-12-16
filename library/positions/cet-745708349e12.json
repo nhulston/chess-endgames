@@ -1,0 +1,13 @@
+{
+  "id": "cet-745708349e12",
+  "title": "R vs N+P · 06",
+  "fen": "n7/8/8/8/2K5/8/p6R/k7 b - - 0 1",
+  "openingMove": "a1b1",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

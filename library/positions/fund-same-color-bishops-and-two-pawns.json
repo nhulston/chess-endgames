@@ -1,0 +1,13 @@
+{
+  "id": "fund-same-color-bishops-and-two-pawns",
+  "title": "Same-color bishops and two pawns",
+  "fen": "8/8/8/3k1b2/8/3PPK2/6B1/8 b - - 0 1",
+  "openingMove": "d5e5",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

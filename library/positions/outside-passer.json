@@ -1,0 +1,13 @@
+{
+  "id": "outside-passer",
+  "title": "Outside passer",
+  "fen": "8/6k1/5P2/5p2/P4P2/5K2/8/8 b - - 0 1",
+  "openingMove": "g7f6",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

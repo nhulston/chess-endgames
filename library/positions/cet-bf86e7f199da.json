@@ -1,0 +1,13 @@
+{
+  "id": "cet-bf86e7f199da",
+  "title": "Q vs 2P · 11",
+  "fen": "8/8/8/8/4K2Q/2p5/1p6/k7 b - - 0 1",
+  "openingMove": "a1b1",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

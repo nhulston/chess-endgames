@@ -1,0 +1,13 @@
+{
+  "id": "fund-wrong-bishop-wrong-corner",
+  "title": "Wrong bishop, wrong corner",
+  "fen": "8/5k2/8/5K2/7P/3B4/8/8 w - - 0 1",
+  "openingMove": "h4h5",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

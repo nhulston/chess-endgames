@@ -1,0 +1,13 @@
+{
+  "id": "cet-2ec9c0f53cf3",
+  "title": "R+4P vs R+4P · 13",
+  "fen": "k7/2p5/2P3Kp/2P4P/6pP/5R1r/5p2/8 b - - 0 1",
+  "openingMove": "g4g3",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

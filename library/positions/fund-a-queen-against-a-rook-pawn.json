@@ -1,0 +1,13 @@
+{
+  "id": "fund-a-queen-against-a-rook-pawn",
+  "title": "A queen against a rook pawn",
+  "fen": "8/8/8/5K2/8/7p/1Q6/6k1 b - - 0 1",
+  "openingMove": "h3h2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

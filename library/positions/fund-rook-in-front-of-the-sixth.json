@@ -1,0 +1,13 @@
+{
+  "id": "fund-rook-in-front-of-the-sixth",
+  "title": "Rook in front of the sixth",
+  "fen": "R7/8/P6k/8/8/8/r7/6K1 b - - 0 1",
+  "openingMove": "h6g7",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

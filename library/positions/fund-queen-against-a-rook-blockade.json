@@ -1,0 +1,13 @@
+{
+  "id": "fund-queen-against-a-rook-blockade",
+  "title": "Queen against a rook blockade",
+  "fen": "7Q/2p1k3/8/2r5/8/8/7K/8 w - - 0 1",
+  "openingMove": "h2h3",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 95,
+    "hard": 70,
+    "extreme": 45
+  }
+}

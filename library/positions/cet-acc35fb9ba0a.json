@@ -1,0 +1,13 @@
+{
+  "id": "cet-acc35fb9ba0a",
+  "title": "Q vs 3P · 04",
+  "fen": "8/Q7/8/8/5pk1/6pp/8/K7 b - - 0 1",
+  "openingMove": "f4f3",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

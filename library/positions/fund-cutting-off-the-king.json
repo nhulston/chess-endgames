@@ -1,0 +1,13 @@
+{
+  "id": "fund-cutting-off-the-king",
+  "title": "Cutting off the king",
+  "fen": "8/8/7k/3P1K2/7r/8/8/R7 b - - 0 1",
+  "openingMove": "h6g7",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

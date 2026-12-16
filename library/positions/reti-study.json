@@ -1,0 +1,13 @@
+{
+  "id": "reti-study",
+  "title": "Réti’s study",
+  "fen": "7K/8/k1P4p/8/8/8/8/8 b - - 0 1",
+  "openingMove": "h6h5",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

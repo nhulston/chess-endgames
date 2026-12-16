@@ -1,0 +1,13 @@
+{
+  "id": "cet-ecdc8a41bc54",
+  "title": "Q vs B · 36",
+  "fen": "8/8/8/8/4b3/8/Q1k5/K7 b - - 0 1",
+  "openingMove": "c2c3",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

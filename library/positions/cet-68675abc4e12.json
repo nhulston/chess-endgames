@@ -1,0 +1,13 @@
+{
+  "id": "cet-68675abc4e12",
+  "title": "N+4P vs N+4P · 03",
+  "fen": "5N2/p5p1/k7/P3pP2/2K3pP/6P1/8/2n5 b - - 0 1",
+  "openingMove": "c1e2",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

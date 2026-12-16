@@ -1,0 +1,13 @@
+{
+  "id": "cet-57a52154eba8",
+  "title": "2P vs P · 51",
+  "fen": "8/8/8/1k6/4p3/6P1/6P1/6K1 b - - 0 1",
+  "openingMove": "e4e3",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

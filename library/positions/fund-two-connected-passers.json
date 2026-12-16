@@ -1,0 +1,13 @@
+{
+  "id": "fund-two-connected-passers",
+  "title": "Two connected passers",
+  "fen": "8/K7/8/8/5P2/4Pk2/8/8 b - - 0 1",
+  "openingMove": "f3e4",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

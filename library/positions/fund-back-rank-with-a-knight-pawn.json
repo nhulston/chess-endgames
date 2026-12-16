@@ -1,0 +1,13 @@
+{
+  "id": "fund-back-rank-with-a-knight-pawn",
+  "title": "Back rank with a knight pawn",
+  "fen": "1k4r1/8/2K5/1P6/8/8/8/R7 w - - 0 1",
+  "openingMove": "b5b6",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

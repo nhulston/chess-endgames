@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-matching-bishop",
+  "title": "The matching bishop",
+  "fen": "7k/5K2/7P/8/3B4/8/8/8 b - - 0 1",
+  "openingMove": "h8h7",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

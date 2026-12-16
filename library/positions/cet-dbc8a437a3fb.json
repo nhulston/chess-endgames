@@ -1,0 +1,13 @@
+{
+  "id": "cet-dbc8a437a3fb",
+  "title": "N+2P vs R+P · 01",
+  "fen": "7K/5p2/P4k1P/8/8/8/N7/6r1 b - - 0 1",
+  "openingMove": "g1g2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

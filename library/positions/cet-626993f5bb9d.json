@@ -1,0 +1,13 @@
+{
+  "id": "cet-626993f5bb9d",
+  "title": "B+P vs R+P · 04",
+  "fen": "1k6/7p/6P1/8/1B6/8/4r3/7K b - - 0 1",
+  "openingMove": "e2e3",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-1248888eaab8",
+  "title": "R+2P vs R+2P · 18",
+  "fen": "8/8/5r2/K3p3/8/5P1p/3P4/k5R1 b - - 0 1",
+  "openingMove": "a1a2",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

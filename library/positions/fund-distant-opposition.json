@@ -1,0 +1,13 @@
+{
+  "id": "fund-distant-opposition",
+  "title": "Distant opposition",
+  "fen": "8/4k3/8/8/8/8/6P1/2K5 b - - 0 1",
+  "openingMove": "e7d8",
+  "goal": "win",
+  "difficulty": "Beginner",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 12
+  }
+}

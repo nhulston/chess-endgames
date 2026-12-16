@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-last-pawn-race",
+  "title": "The last pawn race",
+  "fen": "8/8/2k1P2p/6p1/8/5K2/8/8 b - - 0 1",
+  "openingMove": "h6h5",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 95,
+    "hard": 70,
+    "extreme": 45
+  }
+}

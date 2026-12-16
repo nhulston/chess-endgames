@@ -1,0 +1,13 @@
+{
+  "id": "cet-deaf59963699",
+  "title": "2P vs 2P · 144",
+  "fen": "1k6/8/Pp1K4/p7/1P6/8/8/8 b - - 0 1",
+  "openingMove": "b6b5",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-f55040a7cd80",
+  "title": "2P vs P · 100",
+  "fen": "8/8/4K3/8/5p2/7k/5P1P/8 b - - 0 1",
+  "openingMove": "f4f3",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

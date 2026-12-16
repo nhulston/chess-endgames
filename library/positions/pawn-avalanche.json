@@ -1,0 +1,13 @@
+{
+  "id": "pawn-avalanche",
+  "title": "Pawn avalanche",
+  "fen": "7k/8/8/8/pp6/8/1P4K1/7r w - - 0 1",
+  "openingMove": "g2h1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

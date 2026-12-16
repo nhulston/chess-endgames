@@ -1,0 +1,13 @@
+{
+  "id": "cet-f84c0afa0d0d",
+  "title": "P vs P · 46",
+  "fen": "8/1p6/4K3/8/8/8/7P/3k4 b - - 0 1",
+  "openingMove": "d1e2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

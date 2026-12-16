@@ -1,0 +1,13 @@
+{
+  "id": "cet-35a838b1ab0e",
+  "title": "R vs R+N · 02",
+  "fen": "4K3/R7/6k1/5n2/8/8/8/3r4 b - - 0 1",
+  "openingMove": "d1d4",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

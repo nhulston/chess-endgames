@@ -1,0 +1,13 @@
+{
+  "id": "cet-c570b3239456",
+  "title": "2P vs R · 03",
+  "fen": "K7/8/2P5/8/P7/8/1r6/k7 b - - 0 1",
+  "openingMove": "a1a2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 100,
+    "hard": 70,
+    "extreme": 40
+  }
+}

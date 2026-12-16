@@ -1,0 +1,13 @@
+{
+  "id": "bishop-escort",
+  "title": "Bishop escort",
+  "fen": "4k3/3P4/8/3PK3/8/8/7B/8 b - - 0 1",
+  "openingMove": "e8d7",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

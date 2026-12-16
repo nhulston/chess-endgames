@@ -1,0 +1,13 @@
+{
+  "id": "fund-two-against-one-on-one-wing",
+  "title": "Two against one on one wing",
+  "fen": "8/5p1k/1R6/4P3/5PK1/8/8/2r5 b - - 0 1",
+  "openingMove": "h7g7",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

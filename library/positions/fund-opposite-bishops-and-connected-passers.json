@@ -1,0 +1,13 @@
+{
+  "id": "fund-opposite-bishops-and-connected-passers",
+  "title": "Opposite bishops and connected passers",
+  "fen": "8/2bk4/8/3KPP2/4B3/8/8/8 b - - 0 1",
+  "openingMove": "d7e7",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

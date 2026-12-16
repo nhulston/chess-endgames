@@ -1,0 +1,13 @@
+{
+  "id": "catch-the-b-pawn",
+  "title": "Catch the b-pawn",
+  "fen": "8/8/8/8/4k3/8/1P5q/2rK4 w - - 0 1",
+  "openingMove": "d1c1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 10
+  }
+}

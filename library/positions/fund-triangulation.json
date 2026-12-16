@@ -1,0 +1,13 @@
+{
+  "id": "fund-triangulation",
+  "title": "Triangulation",
+  "fen": "8/1p2k3/1P6/2PK4/8/8/8/8 b - - 0 1",
+  "openingMove": "e7d7",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

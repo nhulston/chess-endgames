@@ -1,0 +1,13 @@
+{
+  "id": "cet-b227a1e79778",
+  "title": "R vs P · 18",
+  "fen": "3K4/3R4/8/6pk/8/8/8/8 b - - 0 1",
+  "openingMove": "g5g4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 65,
+    "hard": 45,
+    "extreme": 25
+  }
+}

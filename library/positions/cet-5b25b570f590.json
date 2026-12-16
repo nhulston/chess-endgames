@@ -1,0 +1,13 @@
+{
+  "id": "cet-5b25b570f590",
+  "title": "4P vs 4P · 31",
+  "fen": "8/1p3p2/5P2/p7/1k1p4/3P4/1P5P/3K4 b - - 0 1",
+  "openingMove": "a5a4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

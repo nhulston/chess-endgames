@@ -1,0 +1,13 @@
+{
+  "id": "fund-a-bishop-up-in-the-corner",
+  "title": "A bishop up in the corner",
+  "fen": "8/p1k5/8/P3K3/8/8/8/6B1 w - - 0 1",
+  "openingMove": "a5a6",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

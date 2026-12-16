@@ -1,0 +1,13 @@
+{
+  "id": "fund-rook-against-a-pawn-chain",
+  "title": "Rook against a pawn chain",
+  "fen": "8/R7/8/5kp1/5p1p/8/7K/8 b - - 0 1",
+  "openingMove": "g5g4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

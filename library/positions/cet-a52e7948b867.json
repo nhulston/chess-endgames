@@ -1,0 +1,13 @@
+{
+  "id": "cet-a52e7948b867",
+  "title": "R+P vs 2N+P · 13",
+  "fen": "4k3/3n4/6P1/7R/5n2/5p2/7K/8 b - - 0 1",
+  "openingMove": "f3f2",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

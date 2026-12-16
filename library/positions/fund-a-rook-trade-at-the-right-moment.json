@@ -1,0 +1,13 @@
+{
+  "id": "fund-a-rook-trade-at-the-right-moment",
+  "title": "A rook trade at the right moment",
+  "fen": "r7/4k3/8/6PK/8/8/8/5R2 w - - 0 1",
+  "openingMove": "h5g4",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

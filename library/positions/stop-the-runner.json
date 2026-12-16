@@ -1,0 +1,13 @@
+{
+  "id": "stop-the-runner",
+  "title": "Stop the runner",
+  "fen": "8/8/8/8/2K2kp1/8/8/R7 b - - 0 1",
+  "openingMove": "g4g3",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-bishop-pawn-exception",
+  "title": "The bishop pawn exception",
+  "fen": "8/K7/8/8/3Q4/8/5p2/6k1 w - - 0 1",
+  "openingMove": "a7a8",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

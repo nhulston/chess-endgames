@@ -1,0 +1,13 @@
+{
+  "id": "cet-dd1217d870a6",
+  "title": "2N+P vs R+P · 07",
+  "fen": "8/2K1N3/1P6/8/3r3p/8/7N/k7 b - - 0 1",
+  "openingMove": "a1b1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

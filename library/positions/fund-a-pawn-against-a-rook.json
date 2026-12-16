@@ -1,0 +1,13 @@
+{
+  "id": "fund-a-pawn-against-a-rook",
+  "title": "A pawn against a rook",
+  "fen": "8/8/8/6P1/5K2/8/3k4/1r6 b - - 0 1",
+  "openingMove": "d2c3",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

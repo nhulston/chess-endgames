@@ -1,0 +1,13 @@
+{
+  "id": "fund-same-color-bishops-and-a-passer",
+  "title": "Same-color bishops and a passer",
+  "fen": "8/8/3PK3/7k/5B2/8/8/b7 b - - 0 1",
+  "openingMove": "h5g6",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

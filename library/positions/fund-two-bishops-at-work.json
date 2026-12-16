@@ -1,0 +1,13 @@
+{
+  "id": "fund-two-bishops-at-work",
+  "title": "Two bishops at work",
+  "fen": "8/7B/2K5/8/8/2k5/8/2B5 b - - 0 1",
+  "openingMove": "c3d4",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 29,
+    "hard": 22,
+    "extreme": 15
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-177063b5d2cc",
+  "title": "N+P vs N+P · 13",
+  "fen": "8/8/3K4/4N2P/8/6pk/3n4/8 b - - 0 1",
+  "openingMove": "d2f1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

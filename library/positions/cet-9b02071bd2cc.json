@@ -1,0 +1,13 @@
+{
+  "id": "cet-9b02071bd2cc",
+  "title": "Q vs 3P · 02",
+  "fen": "8/8/6K1/8/4k3/p7/2p4p/5Q2 b - - 0 1",
+  "openingMove": "a3a2",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

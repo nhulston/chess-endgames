@@ -1,0 +1,13 @@
+{
+  "id": "fund-knight-and-the-sixth-rank",
+  "title": "Knight and the sixth rank",
+  "fen": "7k/8/6KP/8/6N1/8/8/8 b - - 0 1",
+  "openingMove": "h8g8",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

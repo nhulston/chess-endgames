@@ -1,0 +1,13 @@
+{
+  "id": "cet-ea78e6d19c54",
+  "title": "3P vs N+P · 09",
+  "fen": "8/8/n3K3/8/1Pp5/8/PkP5/8 b - - 0 1",
+  "openingMove": "b2a3",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

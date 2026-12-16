@@ -1,0 +1,13 @@
+{
+  "id": "fund-outflanking",
+  "title": "Outflanking",
+  "fen": "8/8/5k2/2K5/3P4/8/8/8 b - - 0 1",
+  "openingMove": "f6e7",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

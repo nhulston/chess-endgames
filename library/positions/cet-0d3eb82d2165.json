@@ -1,0 +1,13 @@
+{
+  "id": "cet-0d3eb82d2165",
+  "title": "4P vs 4P · 32",
+  "fen": "8/k1p2pKp/P7/1Pp5/2P5/8/P7/8 b - - 0 1",
+  "openingMove": "c7c6",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

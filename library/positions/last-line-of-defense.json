@@ -1,0 +1,13 @@
+{
+  "id": "last-line-of-defense",
+  "title": "Last line of defense",
+  "fen": "8/8/2k5/3P4/3p4/8/3K4/8 b - - 0 1",
+  "openingMove": "c6d5",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 50,
+    "hard": 35,
+    "extreme": 20
+  }
+}

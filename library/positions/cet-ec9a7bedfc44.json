@@ -1,0 +1,13 @@
+{
+  "id": "cet-ec9a7bedfc44",
+  "title": "B+3P vs B+3P · 21",
+  "fen": "8/8/p7/P5p1/5b2/4p1BK/4P1P1/6k1 b - - 0 1",
+  "openingMove": "g1h1",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

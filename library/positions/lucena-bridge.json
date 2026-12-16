@@ -1,0 +1,13 @@
+{
+  "id": "lucena-bridge",
+  "title": "Lucena bridge",
+  "fen": "1K6/1P3k2/r7/8/8/8/P7/3R4 b - - 0 1",
+  "openingMove": "a6a2",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

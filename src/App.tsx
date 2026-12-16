@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useProgress } from './positions/progress'
 import { Home } from './positions/Home'
-import { positions, randomPosition, type Position } from './positions'
+import {
+  findPosition,
+  positionHash,
+  randomPosition,
+  type Position,
+} from './positions'
 import { savedPreferences } from './settings/preferences'
 import { savedRating } from './settings/rating'
 import { SettingsDialog } from './settings/SettingsDialog'
@@ -9,7 +14,8 @@ import { Trainer } from './trainer/Trainer'
 
 function currentPosition(): Position | null {
   if (location.hash === '#play') return history.state
-  return positions.find((p) => location.hash === '#play/' + p.id) ?? null
+  const match = /^#play\/([^/]+)(?:\/([^/]+))?$/.exec(location.hash)
+  return match ? (findPosition(match[1], match[2]) ?? null) : null
 }
 
 export function App() {
@@ -30,11 +36,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   function play(next: Position | null) {
-    const url = next?.id
-      ? '#play/' + next.id
-      : next
-        ? '#play'
-        : location.pathname + location.search
+    const url = next ? positionHash(next) : location.pathname + location.search
     const state = next?.id ? null : next
     if (next && (next.id || !position)) history.pushState(state, '', url)
     else history.replaceState(state, '', url)

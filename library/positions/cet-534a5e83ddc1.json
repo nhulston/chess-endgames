@@ -1,0 +1,13 @@
+{
+  "id": "cet-534a5e83ddc1",
+  "title": "B+N+P vs R+2P · 09",
+  "fen": "8/7N/1B6/1P2k2K/8/7p/6p1/4r3 b - - 0 1",
+  "openingMove": "e1e2",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

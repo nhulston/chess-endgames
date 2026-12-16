@@ -1,0 +1,13 @@
+{
+  "id": "cet-b19753dc5d42",
+  "title": "P vs N · 09",
+  "fen": "8/8/8/KP2k3/8/8/3n4/8 b - - 0 1",
+  "openingMove": "d2b1",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

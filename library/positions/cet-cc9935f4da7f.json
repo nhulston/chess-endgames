@@ -1,0 +1,13 @@
+{
+  "id": "cet-cc9935f4da7f",
+  "title": "B vs B+P · 04",
+  "fen": "8/8/7b/8/8/2k2p2/8/2BK4 b - - 0 1",
+  "openingMove": "c3d3",
+  "goal": "draw",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

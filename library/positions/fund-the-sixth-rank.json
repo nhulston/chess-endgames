@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-sixth-rank",
+  "title": "The sixth rank",
+  "fen": "5k2/8/4K3/3P4/8/8/8/8 b - - 0 1",
+  "openingMove": "f8e8",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-rook-behind-the-outside-pawn",
+  "title": "The rook behind the outside pawn",
+  "fen": "8/R7/5k2/p4p2/8/6P1/6K1/r7 b - - 0 1",
+  "openingMove": "a5a4",
+  "goal": "draw",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

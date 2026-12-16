@@ -1,0 +1,13 @@
+{
+  "id": "fund-passive-rook-on-the-back-rank",
+  "title": "Passive rook on the back rank",
+  "fen": "3k2r1/7R/1KP5/8/8/8/8/8 b - - 0 1",
+  "openingMove": "d8c8",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

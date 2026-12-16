@@ -1,0 +1,13 @@
+{
+  "id": "fund-one-pawn-against-two",
+  "title": "One pawn against two",
+  "fen": "8/8/1p2k3/8/8/8/PP6/4K3 w - - 0 1",
+  "openingMove": "b2b3",
+  "goal": "draw",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 40,
+    "hard": 30,
+    "extreme": 20
+  }
+}

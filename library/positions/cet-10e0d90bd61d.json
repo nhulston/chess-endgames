@@ -1,0 +1,13 @@
+{
+  "id": "cet-10e0d90bd61d",
+  "title": "R vs 3P · 03",
+  "fen": "8/8/5R2/p7/1k1K2pp/8/8/8 b - - 0 1",
+  "openingMove": "a5a4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 70,
+    "hard": 50,
+    "extreme": 30
+  }
+}

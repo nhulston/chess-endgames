@@ -1,0 +1,13 @@
+{
+  "id": "the-queen-box",
+  "title": "The queen box",
+  "fen": "8/8/4K3/3p4/8/8/8/q6k w - - 0 1",
+  "openingMove": "e6d5",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 10
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fund-opposite-bishops-on-two-wings",
+  "title": "Opposite bishops on two wings",
+  "fen": "2k5/8/1P6/3B4/2K5/5P2/5b2/8 b - - 0 1",
+  "openingMove": "c8b8",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

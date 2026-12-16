@@ -1,0 +1,13 @@
+{
+  "id": "cet-63e894f1c480",
+  "title": "Q vs R+P · 20",
+  "fen": "8/8/8/2K3p1/3Q4/5k2/8/4r3 b - - 0 1",
+  "openingMove": "e1e3",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 125,
+    "hard": 90,
+    "extreme": 55
+  }
+}

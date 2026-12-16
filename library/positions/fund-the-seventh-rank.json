@@ -1,0 +1,13 @@
+{
+  "id": "fund-the-seventh-rank",
+  "title": "The seventh rank",
+  "fen": "2r5/1RP3k1/8/8/3K4/8/8/8 b - - 0 1",
+  "openingMove": "g7f8",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 75,
+    "hard": 55,
+    "extreme": 35
+  }
+}

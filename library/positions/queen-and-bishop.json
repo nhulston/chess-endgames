@@ -1,0 +1,13 @@
+{
+  "id": "queen-and-bishop",
+  "title": "Queen and bishop",
+  "fen": "8/2k5/3P4/8/8/4B3/8/Q5K1 b - - 0 1",
+  "openingMove": "c7d6",
+  "goal": "win",
+  "difficulty": "Easy",
+  "times": {
+    "medium": 30,
+    "hard": 20,
+    "extreme": 10
+  }
+}

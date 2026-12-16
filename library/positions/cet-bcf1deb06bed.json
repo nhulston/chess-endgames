@@ -1,0 +1,13 @@
+{
+  "id": "cet-bcf1deb06bed",
+  "title": "N+P vs R+P · 06",
+  "fen": "1K6/8/pN3Pr1/8/8/k7/8/8 b - - 0 1",
+  "openingMove": "a3b4",
+  "goal": "win",
+  "difficulty": "Extreme",
+  "times": {
+    "medium": 90,
+    "hard": 65,
+    "extreme": 40
+  }
+}

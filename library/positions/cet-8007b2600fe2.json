@@ -1,0 +1,13 @@
+{
+  "id": "cet-8007b2600fe2",
+  "title": "R+P vs 2N+P · 07",
+  "fen": "4n3/5R2/8/7p/8/k7/4KP2/4n3 b - - 0 1",
+  "openingMove": "e1g2",
+  "goal": "win",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cet-93fe170d7ed1",
+  "title": "K vs B+P · 03",
+  "fen": "8/8/3k4/8/p7/8/8/4Kb2 b - - 0 1",
+  "openingMove": "f1h3",
+  "goal": "draw",
+  "difficulty": "Medium",
+  "times": {
+    "medium": 55,
+    "hard": 40,
+    "extreme": 25
+  }
+}

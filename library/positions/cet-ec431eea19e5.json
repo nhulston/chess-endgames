@@ -1,0 +1,13 @@
+{
+  "id": "cet-ec431eea19e5",
+  "title": "B+2P vs N+2P · 06",
+  "fen": "6n1/4B2p/5P2/3K2p1/7k/8/7P/8 b - - 0 1",
+  "openingMove": "g5g4",
+  "goal": "win",
+  "difficulty": "Hard",
+  "times": {
+    "medium": 85,
+    "hard": 60,
+    "extreme": 35
+  }
+}
