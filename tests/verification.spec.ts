@@ -3,24 +3,38 @@ import { Chess } from 'chess.js'
 import { expect, test } from '@playwright/test'
 import { MoveSearch } from '../src/stockfish'
 import {
-  canAutoComplete,
-  needsReview,
-  failure,
-  verdict,
+  positionResult,
+  verifyEvaluation,
   timeoutVerdict,
+  type Goal,
 } from '../src/verification'
 
 test('only a confirmed evaluation below the goal threshold fails', () => {
-  expect(needsReview('win', 55)).toBe(true)
-  expect(failure('win', 55)).toBeUndefined()
-  expect(failure('win', 29)).toContain('Failed')
-  expect(failure('win', 30)).toBeUndefined()
-  expect(needsReview('draw', -150)).toBe(false)
-  expect(needsReview('draw', -151)).toBe(true)
-  expect(failure('draw', -150)).toBeUndefined()
-  expect(failure('draw', -151)).toContain('Failed')
-  expect(needsReview('free', -500)).toBe(false)
-  expect(failure('draw', undefined)).toBeUndefined()
+  const chess = new Chess()
+  const evaluate = (goal: Goal, score: number | undefined, reviewing = false) =>
+    verifyEvaluation(chess, goal, score, {
+      reviewing,
+      remaining: 30000,
+      mates: [],
+    })
+  expect(evaluate('win', 55)).toBe('review')
+  expect(evaluate('win', 55, true)).toBeUndefined()
+  expect(evaluate('win', 29, true)).toEqual({
+    outcome: 'unfinished',
+    challenge: 'failed',
+    reason: 'advantageLost',
+  })
+  expect(evaluate('win', 30, true)).toBeUndefined()
+  expect(evaluate('draw', -150)).toBeUndefined()
+  expect(evaluate('draw', -151)).toBe('review')
+  expect(evaluate('draw', -150, true)).toBeUndefined()
+  expect(evaluate('draw', -151, true)).toEqual({
+    outcome: 'unfinished',
+    challenge: 'failed',
+    reason: 'losingPosition',
+  })
+  expect(evaluate('free', -500)).toBeUndefined()
+  expect(evaluate('draw', undefined, true)).toBeUndefined()
 })
 
 test('verification uses the player perspective and ignores inconclusive lines', () => {
@@ -36,11 +50,42 @@ test('verification uses the player perspective and ignores inconclusive lines', 
   expect(score('cp 210', 4)).toBeUndefined()
 })
 
-test('winning also passes a draw challenge while a loss on time fails', () => {
-  expect(verdict('draw', 'win', 'Checkmate')).toMatch(/^Passed/)
-  expect(verdict('win', 'draw', 'Repetition')).toMatch(/^Failed/)
-  for (const goal of ['win', 'draw'] as const)
-    expect(verdict(goal, 'loss', 'Time’s up')).toMatch(/^Failed/)
+test('the same game outcome is graded against the selected goal', () => {
+  const stalemate = new Chess('7k/5K2/6Q1/8/8/8/8/8 b - - 0 1')
+  for (const [goal, challenge] of [
+    ['free', null],
+    ['win', 'failed'],
+    ['draw', 'passed'],
+  ] as const)
+    expect(positionResult(stalemate, goal, 'w')).toEqual({
+      outcome: 'draw',
+      challenge,
+      reason: 'stalemate',
+    })
+  const mate = new Chess('7k/8/5KQ1/8/8/8/8/8 w - - 99 1')
+  mate.move('Qg7#')
+  expect(positionResult(mate, 'draw', 'w')).toEqual({
+    outcome: 'win',
+    challenge: 'passed',
+    reason: 'checkmate',
+  })
+  expect(positionResult(mate, 'win', 'b')).toEqual({
+    outcome: 'loss',
+    challenge: 'failed',
+    reason: 'checkmate',
+  })
+})
+
+test('reaching the training draw target leaves the game unfinished', () => {
+  const chess = new Chess('7k/8/8/8/8/8/R7/7K w - - 39 20')
+  chess.move('Ra3')
+  expect(positionResult(chess, 'draw', 'w')).toEqual({
+    outcome: 'unfinished',
+    challenge: 'passed',
+    reason: 'drawTarget',
+  })
+  expect(positionResult(chess, 'win', 'w')).toBeUndefined()
+  expect(positionResult(chess, 'free', 'w')).toBeUndefined()
 })
 
 test('timeout checks the material of the side with time left', () => {
@@ -51,17 +96,54 @@ test('timeout checks the material of the side with time left', () => {
       false,
     )
   for (const white of ['K7', 'KB6', 'KN6', 'KNN5', 'KB1B4'])
-    expect(timeout(white)).toBe('Draw by insufficient material')
+    expect(timeout(white)).toEqual({
+      outcome: 'draw',
+      challenge: null,
+      reason: 'insufficientMaterial',
+    })
   for (const white of ['KP6', 'KR6', 'KBB5', 'KBN5', 'KNNN4'])
-    expect(timeout(white)).toBe('You won on time')
-  expect(timeout('KNN5', '6rk')).toBe('You won on time')
+    expect(timeout(white)).toEqual({
+      outcome: 'win',
+      challenge: null,
+      reason: 'timeout',
+    })
+  expect(timeout('KNN5', '6rk')).toEqual({
+    outcome: 'win',
+    challenge: null,
+    reason: 'timeout',
+  })
   const chess = new Chess('7k/8/8/8/8/8/8/KR6 w - - 0 1')
-  expect(timeoutVerdict('draw', chess, true)).toBe('Draw successful')
-  expect(timeoutVerdict('win', chess, true)).toMatch(/^Failed/)
+  expect(timeoutVerdict('draw', chess, true)).toMatchObject({
+    outcome: 'draw',
+    challenge: 'passed',
+  })
+  expect(timeoutVerdict('win', chess, true)).toMatchObject({
+    outcome: 'draw',
+    challenge: 'failed',
+  })
 })
 
 test('basic mate defaults require a lone king, winning evaluation and sufficient time', () => {
   const settings = basicMates.map((m) => ({ ...m, seconds: Number(m.seconds) }))
+  const canAutoComplete = (
+    chess: Chess,
+    goal: Goal,
+    remaining: number,
+    score: number | undefined,
+  ) => {
+    const result = verifyEvaluation(chess, goal, score, {
+      reviewing: false,
+      remaining,
+      mates: settings,
+    })
+    if (result === 'review' || !result) return false
+    expect(result).toEqual({
+      outcome: 'unfinished',
+      challenge: 'passed',
+      reason: 'basicMate',
+    })
+    return true
+  }
   const board = (rank: string) =>
     new Chess('7k/8/8/8/8/8/' + rank + '/K7 b - - 0 1')
   for (const [rank, seconds] of [
@@ -72,23 +154,17 @@ test('basic mate defaults require a lone king, winning evaluation and sufficient
     ['R7', 20],
     ['BB6', 30],
   ] as const) {
-    expect(
-      canAutoComplete(board(rank), 'win', seconds * 1000, 500, settings),
-    ).toBe(true)
-    expect(
-      canAutoComplete(board(rank), 'draw', seconds * 1000 - 1, 500, settings),
-    ).toBe(false)
-  }
-  for (const rank of ['Q5p1', 'BN6', 'B1B5', 'NN6', 'P7'])
-    expect(canAutoComplete(board(rank), 'win', 90000, 500, settings)).toBe(
+    expect(canAutoComplete(board(rank), 'win', seconds * 1000, 500)).toBe(true)
+    expect(canAutoComplete(board(rank), 'draw', seconds * 1000 - 1, 500)).toBe(
       false,
     )
+  }
+  for (const rank of ['Q5p1', 'BN6', 'B1B5', 'NN6', 'P7'])
+    expect(canAutoComplete(board(rank), 'win', 90000, 500)).toBe(false)
   const queen = board('Q7')
   for (const score of [undefined, 0, -500])
-    expect(canAutoComplete(queen, 'win', 20000, score, settings)).toBe(false)
-  expect(canAutoComplete(queen, 'free', 20000, 500, settings)).toBe(false)
+    expect(canAutoComplete(queen, 'win', 20000, score)).toBe(false)
+  expect(canAutoComplete(queen, 'free', 20000, 500)).toBe(false)
   settings.find((m) => m.id === 'bn')!.seconds = 60
-  expect(canAutoComplete(board('BN6'), 'draw', 60000, Infinity, settings)).toBe(
-    true,
-  )
+  expect(canAutoComplete(board('BN6'), 'draw', 60000, Infinity)).toBe(true)
 })

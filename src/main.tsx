@@ -1,8 +1,8 @@
 import { EvaluationBar } from './EvaluationBar'
 import { analysisUrl } from './lichess'
-import { drawProgress, drawSuccess, drawTarget } from './verification'
+import { drawProgress, drawTarget } from './verification'
 import { Home } from './Home'
-import { Result } from './Result'
+import { Result, resultStatus } from './Result'
 import { SettingsDialog } from './SettingsDialog'
 import { positions, randomPosition, type Position } from './positions'
 import { savedPreferences, type Preferences } from './preferences'
@@ -244,10 +244,10 @@ function Trainer({
       </span>
       <span
         className="status"
-        data-failed={state?.status.startsWith('Failed')}
+        data-failed={state?.result?.challenge === 'failed'}
         role="status"
       >
-        {state?.status}
+        {state?.result ? resultStatus(state.result) : state?.status}
       </span>
     </div>
   )
@@ -338,7 +338,7 @@ function Trainer({
               {times.map((s, index) => (
                 <button
                   key={s}
-                  disabled={!!moves.length && !state?.over}
+                  disabled={!!moves.length && !state?.result}
                   aria-pressed={seconds === s}
                   onClick={() => setLevel(index)}
                 >
@@ -392,17 +392,15 @@ function Trainer({
           </div>
         </aside>
       </main>
-      {state?.over &&
-        goal !== 'free' &&
-        (state.status === drawSuccess || state.status.includes(' · ')) && (
-          <Result
-            status={state.status}
-            analysis={analysis}
-            retry={() => restart(id + 1)}
-            next={() => play(randomPosition(position.id))}
-            home={home}
-          />
-        )}
+      {state?.result?.challenge && (
+        <Result
+          result={state.result}
+          analysis={analysis}
+          retry={() => restart(id + 1)}
+          next={() => play(randomPosition(position.id))}
+          home={home}
+        />
+      )}
     </>
   )
 }

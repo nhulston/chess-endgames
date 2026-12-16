@@ -4,30 +4,96 @@ import { winningScore } from './resistance'
 
 export type Goal = 'free' | 'win' | 'draw'
 type Outcome = 'win' | 'draw' | 'loss'
+type GameReason =
+  | 'checkmate'
+  | 'timeout'
+  | 'stalemate'
+  | 'repetition'
+  | 'fiftyMoves'
+  | 'insufficientMaterial'
+
+export type GameResult =
+  | {
+      outcome: Outcome
+      challenge: 'passed' | 'failed' | null
+      reason: GameReason
+    }
+  | {
+      outcome: 'unfinished'
+      challenge: 'passed'
+      reason: 'drawTarget' | 'basicMate'
+    }
+  | {
+      outcome: 'unfinished'
+      challenge: 'failed'
+      reason: 'losingPosition' | 'advantageLost'
+    }
+  | { outcome: 'unfinished'; challenge: null; reason: 'engineError' }
 
 export const drawTarget = 20
-export const drawSuccess = 'Draw successful'
 
 export function drawProgress(fen: string) {
   return Math.min(drawTarget, Math.floor(Number(fen.split(' ')[4]) / 2))
 }
 
-export function needsReview(goal: Goal, playerCp: number | undefined) {
-  if (playerCp === undefined || goal === 'free') return false
-  return goal === 'win' ? playerCp < 100 : playerCp < -150
+function verdict(goal: Goal, outcome: Outcome, reason: GameReason): GameResult {
+  const passed = outcome === 'win' || (goal === 'draw' && outcome === 'draw')
+  return {
+    outcome,
+    challenge: goal === 'free' ? null : passed ? 'passed' : 'failed',
+    reason,
+  }
 }
 
-export function failure(goal: Goal, playerCp: number | undefined) {
-  if (playerCp === undefined || goal === 'free') return
-  if (playerCp < -150) return 'Failed · Stockfish sees a loss'
-  if (goal === 'win' && playerCp < 30) return 'Failed · Winning advantage lost'
+export function positionResult(
+  chess: Chess,
+  goal: Goal,
+  player: string,
+): GameResult | undefined {
+  if (chess.isCheckmate())
+    return verdict(goal, chess.turn() === player ? 'loss' : 'win', 'checkmate')
+  if (chess.isStalemate()) return verdict(goal, 'draw', 'stalemate')
+  if (chess.isThreefoldRepetition()) return verdict(goal, 'draw', 'repetition')
+  if (chess.isDrawByFiftyMoves()) return verdict(goal, 'draw', 'fiftyMoves')
+  if (chess.isInsufficientMaterial())
+    return verdict(goal, 'draw', 'insufficientMaterial')
+  if (
+    goal === 'draw' &&
+    drawProgress(chess.fen()) === drawTarget &&
+    chess.history().length
+  )
+    return { outcome: 'unfinished', challenge: 'passed', reason: 'drawTarget' }
 }
 
-export function verdict(goal: Goal, outcome: Outcome, reason: string) {
-  if (goal === 'free') return reason
-  if (goal === 'draw' && outcome === 'draw') return drawSuccess
-  const success = outcome === 'win'
-  return (success ? 'Passed · ' : 'Failed · ') + reason
+export function verifyEvaluation(
+  chess: Chess,
+  goal: Goal,
+  score: number | undefined,
+  {
+    reviewing,
+    remaining,
+    mates,
+  }: { reviewing: boolean; remaining: number; mates: Preferences['mates'] },
+): GameResult | 'review' | undefined {
+  if (goal === 'free' || score === undefined) return
+  if (score >= winningScore && canAutoComplete(chess, remaining, mates))
+    return { outcome: 'unfinished', challenge: 'passed', reason: 'basicMate' }
+  if (!reviewing) {
+    if (score < (goal === 'win' ? 100 : -150)) return 'review'
+    return
+  }
+  if (score < -150)
+    return {
+      outcome: 'unfinished',
+      challenge: 'failed',
+      reason: 'losingPosition',
+    }
+  if (goal === 'win' && score < 30)
+    return {
+      outcome: 'unfinished',
+      challenge: 'failed',
+      reason: 'advantageLost',
+    }
 }
 
 export function timeoutVerdict(
@@ -53,23 +119,15 @@ export function timeoutVerdict(
           chess.squareColor(piece.square) ===
           chess.squareColor(bishops[0].square),
       ))
-  if (insufficient)
-    return verdict(goal, 'draw', 'Draw by insufficient material')
-  return playerFlagged
-    ? verdict(goal, 'loss', 'Time’s up')
-    : verdict(goal, 'win', 'You won on time')
+  if (insufficient) return verdict(goal, 'draw', 'insufficientMaterial')
+  return verdict(goal, playerFlagged ? 'loss' : 'win', 'timeout')
 }
 
-export function canAutoComplete(
+function canAutoComplete(
   chess: Chess,
-  goal: Goal,
   remaining: number,
-  score: number | undefined,
   mates: Preferences['mates'],
 ) {
-  if (goal === 'free' || score === undefined || score < winningScore)
-    return false
-
   const material = { q: 0, r: 0, n: 0, b: new Set<string>() }
   for (const piece of chess.board().flat()) {
     if (!piece || piece.type === 'k') continue

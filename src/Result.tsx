@@ -1,15 +1,51 @@
-import { drawSuccess } from './verification'
+import type { GameResult } from './verification'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { RotateCcw, Shuffle, Trophy, Flag, X } from 'lucide-react'
 
+const messages = {
+  stalemate: 'Draw by stalemate',
+  repetition: 'Draw by repetition',
+  fiftyMoves: 'Draw by 50-move rule',
+  insufficientMaterial: 'Draw by insufficient material',
+  basicMate: 'Basic checkmate auto-completed',
+  losingPosition: 'Stockfish sees a loss',
+  advantageLost: 'Winning advantage lost',
+  engineError: 'Engine failed to load',
+  drawTarget: 'Draw successful',
+}
+
+function resultReason({ outcome, reason }: GameResult) {
+  if (reason === 'checkmate')
+    return outcome === 'win'
+      ? 'You won by checkmate'
+      : 'Stockfish won by checkmate'
+  if (reason === 'timeout')
+    return outcome === 'win' ? 'You won on time' : 'Time’s up'
+  return messages[reason]
+}
+
+function successfulDraw(result: GameResult) {
+  return (
+    result.reason === 'drawTarget' ||
+    (result.outcome === 'draw' && result.challenge === 'passed')
+  )
+}
+
+export function resultStatus(result: GameResult) {
+  if (successfulDraw(result)) return messages.drawTarget
+  const reason = resultReason(result)
+  if (!result.challenge) return reason
+  return (result.challenge === 'passed' ? 'Passed · ' : 'Failed · ') + reason
+}
+
 export function Result({
-  status,
+  result,
   analysis,
   retry,
   next,
   home,
 }: {
-  status: string
+  result: GameResult
   analysis: ReactNode
   retry: () => void
   next: () => void
@@ -19,8 +55,8 @@ export function Result({
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
-  const [outcome, reason] = status.split(' · ')
-  const passed = outcome === 'Passed' || status === drawSuccess
+  const passed = result.challenge === 'passed'
+  const draw = successfulDraw(result)
   const randomButton = (
     <button className={passed ? 'restart' : ''} onClick={next}>
       <Shuffle />
@@ -48,13 +84,13 @@ export function Result({
       </button>
       {passed ? <Trophy /> : <Flag />}
       <h2 id="result-title">
-        {status === drawSuccess
-          ? drawSuccess
+        {draw
+          ? messages.drawTarget
           : passed
             ? 'Challenge passed!'
             : 'Challenge failed'}
       </h2>
-      {reason && <p>{reason}</p>}
+      {!draw && <p>{resultReason(result)}</p>}
       {passed && randomButton}
       <button className={passed ? '' : 'restart'} onClick={retry}>
         <RotateCcw />

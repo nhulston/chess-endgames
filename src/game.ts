@@ -1,14 +1,10 @@
 import type { Preferences } from './preferences'
 import type { Position } from './positions'
 import {
-  canAutoComplete,
-  drawProgress,
-  drawSuccess,
-  drawTarget,
-  failure,
-  needsReview,
-  verdict,
+  positionResult,
   timeoutVerdict,
+  verifyEvaluation,
+  type GameResult,
 } from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating, warmMaia } from './maiaClient'
@@ -33,7 +29,7 @@ export type Snapshot = {
   since: number | null
   opponentRemaining: number
   opponentSince: number | null
-  over: boolean
+  result?: GameResult
   thinking: boolean
 }
 
@@ -61,7 +57,7 @@ export function createGame(
   let turnStarted = 0
   let reviewStarted = 0
   let ready = false
-  let result = ''
+  let result: GameResult | undefined
   let disposed = false
   let queue: Intent[] = []
   let replyTimer: number, flagTimer: number
@@ -159,10 +155,10 @@ export function createGame(
       history: chess.history(),
       queue: [...queue],
       thinking: introducing || (thinking && active),
-      over: !!result,
-      status:
-        result ||
-        (!ready
+      result,
+      status: result
+        ? ''
+        : !ready
           ? 'Loading Stockfish…'
           : introducing
             ? 'Opponent moves first…'
@@ -174,12 +170,12 @@ export function createGame(
                 ? 'Make a move to start'
                 : chess.isCheck()
                   ? 'You’re in check'
-                  : 'Your move'),
+                  : 'Your move',
     })
   }
 
-  function finish(reason: string) {
-    result = reason
+  function finish(final: GameResult) {
+    result = final
     opponentSince = null
     since = null
     queue = []
@@ -194,26 +190,11 @@ export function createGame(
     uci.push(move.lan)
     sound(!!move.captured)
     checkResult()
-    if (!result && goal === 'draw' && drawProgress(move.after) === drawTarget)
-      finish(drawSuccess)
   }
 
   function checkResult() {
-    const draw = (reason: string) => finish(verdict(goal, 'draw', reason))
-    if (chess.isCheckmate()) {
-      const won = chess.turn() !== player
-      finish(
-        verdict(
-          goal,
-          won ? 'win' : 'loss',
-          won ? 'You won by checkmate' : 'Stockfish won by checkmate',
-        ),
-      )
-    } else if (chess.isStalemate()) draw('Draw by stalemate')
-    else if (chess.isThreefoldRepetition()) draw('Draw by repetition')
-    else if (chess.isDrawByFiftyMoves()) draw('Draw by 50-move rule')
-    else if (chess.isInsufficientMaterial())
-      draw('Draw by insufficient material')
+    const final = positionResult(chess, goal, player)
+    if (final) finish(final)
   }
 
   function flag() {
@@ -350,18 +331,20 @@ export function createGame(
       const root = search
       search = undefined
       const score = root.playerScore(best)
-      if (canAutoComplete(chess, goal, remaining, score, preferences.mates)) {
+      const evaluation = verifyEvaluation(chess, goal, score, {
+        reviewing,
+        remaining,
+        mates: preferences.mates,
+      })
+      if (evaluation && evaluation !== 'review') {
         stopOpponentClock()
-        if (!result)
-          finish(verdict(goal, 'win', 'Basic checkmate auto-completed'))
+        if (!result) finish(evaluation)
         return
       }
       if (reviewing) {
         const elapsed = reviewStarted - turnStarted
         reviewing = false
         worker.postMessage(`setoption name MultiPV value ${multiPv}`)
-        const reason = failure(goal, score)
-        if (reason) return finish(reason)
         decision = undefined
         startOpponentClock()
         replyTimer = window.setTimeout(
@@ -371,7 +354,7 @@ export function createGame(
         render()
         return
       }
-      if (needsReview(goal, score)) {
+      if (evaluation === 'review') {
         stopOpponentClock()
         if (result) return
         reviewStarted = performance.now()
@@ -409,7 +392,8 @@ export function createGame(
       )
     }
   }
-  worker.onerror = () => finish('Engine failed to load')
+  worker.onerror = () =>
+    finish({ outcome: 'unfinished', challenge: null, reason: 'engineError' })
   checkResult()
   if (!result) {
     worker.postMessage('uci')

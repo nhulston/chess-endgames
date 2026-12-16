@@ -16,7 +16,7 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
   const [result, setResult] = useState<Response>()
   const [error, setError] = useState(false)
   const [fallback, setFallback] = useState(false)
-  const fen = state.over || state.thinking ? null : state.fen
+  const fen = state.result || state.thinking ? null : state.fen
   const decision = state.decision
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
       {error ? (
         <p>Maia failed to load. Reopen the panel to retry.</p>
       ) : !fen ? (
-        <p>{state.over ? 'Game over' : 'Waiting for your turn…'}</p>
+        <p>{state.result ? 'Game over' : 'Waiting for your turn…'}</p>
       ) : !result ? (
         <p>Running Maia…</p>
       ) : (
