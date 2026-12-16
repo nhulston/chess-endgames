@@ -1,6 +1,9 @@
 import { Chess } from 'chess.js'
 import type { Prediction } from './maia'
-import type { Candidate, Line } from './stockfish'
+import { multiPv, pvLength, type Candidate, type Line } from './stockfish'
+
+export const winningScore = 150
+const winThreshold = 100
 
 export function flagWeight(ms: number) {
   const points = [
@@ -28,21 +31,24 @@ export function mistakeCost(predictions: Prediction[], scores: Line[]) {
   for (const { lan, probability } of predictions) {
     const reply = scores.find((s) => s.move === lan)
     if (!reply) continue
+    if (best >= winningScore) {
+      if (reply.cp < winThreshold) cost += probability
+      continue
+    }
     // Ignore small swings in the short reply searches. Cap a blunder at two pawns.
     cost += probability * Math.min(1, Math.max(0, (best - reply.cp - 25) / 175))
   }
   return cost
 }
 
-function complexity(fen: string, pv: string[]) {
+function conversionDelay(fen: string, pv: string[]) {
   const board = new Chess(fen)
-  let score = 1
   for (const [i, move] of pv.entries()) {
     const played = board.move(move)
-    if (board.isGameOver()) return 0
-    if (played.captured || played.promotion) score *= 0.4 + 0.08 * i
+    if (board.isCheckmate() || played.promotion || played.captured)
+      return i / pvLength
   }
-  return score
+  return 1
 }
 
 export function rankDefenses(
@@ -53,6 +59,7 @@ export function rankDefenses(
   scores: Line[][],
 ) {
   const pressure = flagWeight(remaining)
+  const losing = candidates[0].cp <= -winningScore
   return candidates.map((candidate, i) => {
     const replies = predictions[i]
     const mistakes = mistakeCost(replies, scores[i])
@@ -63,10 +70,20 @@ export function rankDefenses(
           : sum,
       0,
     )
-    const flag =
-      0.55 * Math.min(1, entropy / 3) + 0.45 * complexity(fen, candidate.pv)
-    const bonus = (1 - pressure) * mistakes + pressure * flag
-    const weight = candidate.weight * Math.exp(4 * bonus)
+    const delay = conversionDelay(fen, candidate.pv)
+    const analyzed = scores[i]
+    const wins = analyzed.filter((reply) => reply.cp >= winThreshold).length
+    // Count winning choices, so extra legal king moves don't inflate difficulty.
+    const precision =
+      wins < analyzed.length && analyzed[0].cp >= winningScore
+        ? Math.max(0, (multiPv - wins) / (multiPv - 1))
+        : 0
+    const flag = 0.55 * Math.min(1, entropy / 3) + 0.45 * delay
+    const resistance = losing
+      ? 0.5 * mistakes + 0.35 * precision + 0.15 * delay
+      : mistakes
+    const bonus = (1 - pressure) * resistance + pressure * flag
+    const weight = candidate.weight * Math.exp((losing ? 16 : 4) * bonus)
     return { move: candidate.move, cp: candidate.cp, mistakes, flag, weight }
   })
 }

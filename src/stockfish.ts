@@ -1,5 +1,7 @@
 export const multiPv = 5
+export const pvLength = 16
 const maxLoss = 20
+const clearlyLost = -350
 const minimumDepth = 8
 
 export type Line = { move: string; depth: number; cp: number; pv: string[] }
@@ -21,12 +23,14 @@ export function sample(
 // Stockfish starts each update with PV 1. At timeout the remaining lines
 // can be from a previous depth or carry only upper/lower bounds.
 export class MoveSearch {
+  constructor(private replyCount = 0) {}
+
   private top?: { move: string; cp: number }
   private lines = new Map<number, Line>()
 
   observe(message: string) {
     const rank = Number(message.match(/\bmultipv (\d+)/)?.[1])
-    if (!rank || rank > multiPv) return
+    if (!rank || rank > (this.replyCount || multiPv)) return
     if (rank === 1) this.lines.clear()
     this.lines.delete(rank)
     const depth = Number(message.match(/\bdepth (\d+)/)?.[1])
@@ -44,12 +48,12 @@ export class MoveSearch {
     if (rank === 1 && (mate || depth >= minimumDepth)) {
       this.top = { move, cp: mate ? Math.sign(cp) * Infinity : cp }
     }
-    if (mate) return
+    if (mate && !this.replyCount) return
     this.lines.set(rank, {
       move,
       depth,
-      cp,
-      pv: message.split(' pv ')[1].split(' ', 7),
+      cp: mate ? Math.sign(cp) * 10000 : cp,
+      pv: message.split(' pv ')[1].split(' ', pvLength),
     })
   }
 
@@ -63,7 +67,7 @@ export class MoveSearch {
     return [...this.lines.values()].filter((line) => line.depth === top.depth)
   }
 
-  candidates(bestMove: string): Candidate[] {
+  candidates(bestMove: string, { includeLost = false } = {}): Candidate[] {
     const lines = this.scores()
     const best = lines[0]
     if (
@@ -73,11 +77,15 @@ export class MoveSearch {
       lines.some((line) => line.cp > best.cp)
     )
       return []
+    const compareDefenses = includeLost && best.cp <= clearlyLost
     const candidates = new Map<string, Candidate>()
     for (const line of lines) {
       const loss = best.cp - line.cp
-      if (loss <= maxLoss && !candidates.has(line.move))
-        candidates.set(line.move, { ...line, weight: Math.exp(-loss / 10) })
+      if (candidates.has(line.move) || (!compareDefenses && loss > maxLoss))
+        continue
+      // In a lost position even large score gaps can reflect two easy wins.
+      const weight = compareDefenses ? 1 : Math.exp(-loss / 10)
+      candidates.set(line.move, { ...line, weight })
     }
     return [...candidates.values()]
   }

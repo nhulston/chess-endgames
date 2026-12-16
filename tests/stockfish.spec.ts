@@ -54,3 +54,29 @@ test('respects bestmove for mate, shallow, missing, or conflicting analysis', ()
     if (depth === 4) expect(search.choose('e7e5', () => 0.99)).toBe('e7e5')
   }
 })
+
+test('reply analysis retains forced wins and losses without dropping other replies', () => {
+  const search = new MoveSearch(7)
+  search.observe(line(1, 'e4e5', 'mate 11'))
+  search.observe(line(2, 'd6e6', 'cp 610'))
+  search.observe(line(6, 'd6c6', 'cp 0'))
+  search.observe(line(7, 'd6c7', 'mate -3'))
+  expect(search.scores().map((s) => s.cp)).toEqual([10000, 610, 0, -10000])
+})
+
+test('only practical defense compares clearly lost lines beyond the normal cutoff', () => {
+  for (const cp of [-349, -350, -6500]) {
+    const search = new MoveSearch()
+    search.observe(line(1, 'f7g7', 'cp ' + cp))
+    search.observe(line(2, 'f7e8', 'cp -8200'))
+    search.observe(line(3, 'f7g8', 'mate -9'))
+    const candidates = search.candidates('f7g7', { includeLost: true })
+    expect(candidates.map((c) => c.move)).toEqual(
+      cp <= -350 ? ['f7g7', 'f7e8'] : ['f7g7'],
+    )
+    expect(search.choose('f7g7', () => 0.99)).toBe('f7g7')
+    search.observe(line(1, 'f7g7', 'mate -15'))
+    search.observe(line(2, 'f7e8', 'mate -11'))
+    expect(search.candidates('f7g7', { includeLost: true })).toEqual([])
+  }
+})

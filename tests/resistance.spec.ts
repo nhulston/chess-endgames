@@ -61,3 +61,40 @@ test('flagging weight ramps up gradually and peaks in the last half-second', () 
     expect(flagWeight(ms)).toBeCloseTo(weight, 6)
   }
 })
+
+test('a slower win is not a blunder, but throwing away the win is', () => {
+  const replies = [prediction('d6e6', 0.7), prediction('d6c6', 0.3)]
+  expect(
+    mistakeCost(replies, [
+      line('e4e5', 9100),
+      line('d6e6', 600),
+      line('d6c6', 0),
+    ]),
+  ).toBeCloseTo(0.3)
+})
+
+test('the opposition favors Ke8 over Kg7 even when Maia expects the right reply', () => {
+  const fen = '8/5k2/3K4/8/4P3/8/8/8 b - - 2 3'
+  const candidates = ['f7e8', 'f7g7'].map((move) => ({
+    ...line(move, -630),
+    weight: 1,
+  }))
+  const forecasts = candidates.map(() => [prediction('e4e5', 1)])
+  const wins = [line('e4e5', 650), line('d6e6', 620)]
+  const others = ['d6c5', 'd6d5', 'd6e5', 'd6c6', 'd6c7']
+  const [block, retreat] = rankDefenses(fen, 30000, candidates, forecasts, [
+    [...wins, ...others.map((move) => line(move, 0))],
+    [...wins, ...others.map((move) => line(move, 600))],
+  ])
+  expect(block.weight).toBeGreaterThan(8 * retreat.weight)
+})
+
+test('delaying promotion breaks a tie between losing defenses', () => {
+  const fen = '8/4P3/8/3K4/8/8/8/7k b - - 0 1'
+  const candidates = [
+    ['h1h2', 'e7e8q'],
+    ['h1g2', 'd5e5', 'g2f3', 'e7e8q'],
+  ].map((pv) => ({ ...line(pv[0], -600), pv, weight: 1 }))
+  const [early, late] = rankDefenses(fen, 30000, candidates, [[], []], [[], []])
+  expect(late.weight).toBeGreaterThan(early.weight)
+})

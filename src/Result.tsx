@@ -21,6 +21,12 @@ export function Result({
   }, [])
   const [outcome, reason] = status.split(' · ')
   const passed = outcome === 'Passed' || status === drawSuccess
+  const randomButton = (
+    <button className={passed ? 'restart' : ''} onClick={next}>
+      <Shuffle />
+      Random position
+    </button>
+  )
   return (
     <dialog className="result" ref={dialog} aria-labelledby="result-title">
       {passed && (
@@ -49,14 +55,12 @@ export function Result({
             : 'Challenge failed'}
       </h2>
       {reason && <p>{reason}</p>}
-      <button className="restart" onClick={retry}>
+      {passed && randomButton}
+      <button className={passed ? '' : 'restart'} onClick={retry}>
         <RotateCcw />
         Retry
       </button>
-      <button onClick={next}>
-        <Shuffle />
-        Random position
-      </button>
+      {!passed && randomButton}
       {analysis}
       <button onClick={home}>Back to library</button>
     </dialog>

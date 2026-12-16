@@ -1,6 +1,11 @@
 import { Chess } from 'chess.js'
 import { predict } from './maiaClient'
-import { flagWeight, rankDefenses, type Decision } from './resistance'
+import {
+  flagWeight,
+  rankDefenses,
+  winningScore,
+  type Decision,
+} from './resistance'
 import { MoveSearch, multiPv, sample, type Line } from './stockfish'
 
 type Turn = {
@@ -20,9 +25,9 @@ export async function defend(
 ): Promise<Decision> {
   const { fen, remaining, rating, deadline, position } = turn
   const pressure = flagWeight(remaining)
-  const candidates = search.candidates(best)
+  const candidates = search.candidates(best, { includeLost: true })
   const fallback = () => ({
-    chosen: candidates.length ? sample(candidates) : best,
+    chosen: search.choose(best),
     lines: [],
     pressure,
   })
@@ -36,13 +41,19 @@ export async function defend(
   })
   const prediction = await Promise.race([predict(fens, rating), timeout])
   clearTimeout(timer)
-  if (!prediction || !active()) return fallback()
+  const losing = candidates[0].cp <= -winningScore
+  if (!active() || (!prediction && !losing)) return fallback()
 
+  const replyLimit = losing ? 9 : multiPv
+  const forecasts = prediction?.predictions ?? candidates.map(() => [])
   const scores: Line[][] = []
   for (const [i, candidate] of candidates.entries()) {
-    const replies = prediction.predictions[i]
+    const replies = prediction
+      ? forecasts[i]
+      : new Chess(fens[i]).moves({ verbose: true })
+    if (!prediction && replies.length > replyLimit) return fallback()
     const expected = [candidate.pv[1], ...replies.map((r) => r.lan)]
-    const moves = [...new Set(expected.filter(Boolean))].slice(0, multiPv)
+    const moves = [...new Set(expected.filter(Boolean))].slice(0, replyLimit)
     if (!active() || performance.now() + 35 > deadline) return fallback()
     const lines =
       moves.length > 1
@@ -50,13 +61,7 @@ export async function defend(
         : []
     scores.push(lines)
   }
-  const lines = rankDefenses(
-    fen,
-    remaining,
-    candidates,
-    prediction.predictions,
-    scores,
-  )
+  const lines = rankDefenses(fen, remaining, candidates, forecasts, scores)
   return { chosen: sample(lines), lines, pressure }
 }
 
@@ -65,7 +70,7 @@ export function analyzeReplies(
   position: string,
   moves: string[],
 ) {
-  const search = new MoveSearch()
+  const search = new MoveSearch(moves.length)
   let completed: Line[] = []
   return new Promise<Line[]>((resolve) => {
     function observe({ data }: MessageEvent<string>) {
@@ -77,10 +82,14 @@ export function analyzeReplies(
       }
       if (data.startsWith('bestmove ')) {
         worker.removeEventListener('message', observe)
+        if (moves.length > multiPv)
+          worker.postMessage(`setoption name MultiPV value ${multiPv}`)
         resolve(completed)
       }
     }
     worker.addEventListener('message', observe)
+    if (moves.length > multiPv)
+      worker.postMessage(`setoption name MultiPV value ${moves.length}`)
     worker.postMessage(position)
     worker.postMessage('go movetime 35 searchmoves ' + moves.join(' '))
   })

@@ -442,9 +442,10 @@ test('the opponent can flag and restart resets both clocks', async ({
   await expect(bot).toHaveText('00:00.0')
   await expect(page.getByLabel('Your time')).toHaveText('00:40.0')
   const primary = page.locator('.result button.restart')
-  await expect(primary).toHaveText('Retry')
-  await expect(page.getByRole('button', { name: 'Random position' })).toBeVisible()
-  await primary.click()
+  await expect(primary).toHaveText('Random position')
+  const retry = page.locator('.result button.restart + button')
+  await expect(retry).toHaveText('Retry')
+  await retry.click()
   await expect(bot).toHaveText('00:40.0')
 })
 
