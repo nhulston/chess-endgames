@@ -1,6 +1,13 @@
 export type Goal = 'free' | 'win' | 'draw'
 type Outcome = 'win' | 'draw' | 'loss'
 
+export const drawTarget = 20
+export const drawSuccess = 'Draw successful'
+
+export function drawProgress(fen: string) {
+  return Math.min(drawTarget, Math.floor(Number(fen.split(' ')[4]) / 2))
+}
+
 export function needsReview(goal: Goal, playerCp: number | undefined) {
   if (playerCp === undefined || goal === 'free') return false
   return goal === 'win' ? playerCp < 100 : playerCp < -150
@@ -14,6 +21,7 @@ export function failure(goal: Goal, playerCp: number | undefined) {
 
 export function verdict(goal: Goal, outcome: Outcome, reason: string) {
   if (goal === 'free') return reason
-  const success = outcome === 'win' || (goal === 'draw' && outcome === 'draw')
+  if (goal === 'draw' && outcome === 'draw') return drawSuccess
+  const success = outcome === 'win'
   return (success ? 'Passed · ' : 'Failed · ') + reason
 }

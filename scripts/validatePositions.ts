@@ -6,6 +6,7 @@ import type { Exercise } from '../src/positions'
 export function validatePositions() {
   const directory = 'src/positions'
   const ids = new Set<string>()
+  const library: Exercise[] = []
   for (const file of readdirSync(directory).filter((f) =>
     f.endsWith('.json'),
   )) {
@@ -15,6 +16,7 @@ export function validatePositions() {
     entries.forEach((entry, index) => {
       try {
         validateExercise(entry, ids)
+        library.push(entry)
       } catch (error) {
         throw Error(
           `${file} exercise ${index + 1} (${entry?.id ?? 'missing ID'}): ${error}`,
@@ -23,6 +25,7 @@ export function validatePositions() {
     })
   }
   if (!ids.size) throw Error('No exercises found')
+  return library
 }
 
 export function validateExercise(

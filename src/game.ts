@@ -1,5 +1,12 @@
 import type { Position } from './positions'
-import { failure, needsReview, verdict } from './verification'
+import {
+  drawProgress,
+  drawSuccess,
+  drawTarget,
+  failure,
+  needsReview,
+  verdict,
+} from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating, warmMaia } from './maiaClient'
 import { defend, analyzeReplies } from './opponent'
@@ -168,6 +175,8 @@ export function createGame(
     uci.push(move.lan)
     sound(!!move.captured)
     checkResult()
+    if (!result && goal === 'draw' && drawProgress(move.after) === drawTarget)
+      finish(drawSuccess)
   }
 
   function checkResult() {

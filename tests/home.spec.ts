@@ -138,3 +138,25 @@ test('the opening move lands before the clock starts, including on restart', asy
   await page.getByText('Retry').click()
   await expect(status).toHaveText('Opponent moves first…')
 })
+
+test('browse the imported library, play a position and return to the same page', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  const pawns = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Pawn endgames' }) })
+  await expect(pawns.getByRole('link')).toHaveCount(6)
+  await pawns.getByRole('button', { name: 'Next Pawn endgames' }).click()
+  const first = pawns.getByRole('link').first()
+  const url = await first.getAttribute('href')
+  expect(url).toMatch(/^#play\/cet-/)
+  await first.click()
+  await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
+  await page.getByText('Library').click()
+  await expect(first).toHaveAttribute('href', url!)
+  await pawns.getByRole('button', { name: 'Previous Pawn endgames' }).click()
+  await expect(pawns.getByText('Réti’s study')).toBeVisible()
+})

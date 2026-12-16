@@ -1,0 +1,3050 @@
+[
+  {
+    "id": "cet-c6511146c65c",
+    "title": "K vs B+P · 01",
+    "fen": "8/8/5K1p/8/3k4/8/5b2/8 b - - 0 1",
+    "openingMove": "f2g1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-177ef57c56e2",
+    "title": "K vs B+P · 02",
+    "fen": "4k3/p7/8/6K1/8/8/8/3b4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-93fe170d7ed1",
+    "title": "K vs B+P · 03",
+    "fen": "8/8/3k4/8/p7/8/8/4Kb2 b - - 0 1",
+    "openingMove": "f1h3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-1f52735356af",
+    "title": "K vs B+P · 04",
+    "fen": "7k/p4K2/8/8/8/8/8/3b4 b - - 0 1",
+    "openingMove": "d1h5",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-5e00ba31234e",
+    "title": "K vs B+P · 05",
+    "fen": "7k/p7/6K1/8/8/8/8/3b4 b - - 0 1",
+    "openingMove": "d1h5",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-28721c0763e1",
+    "title": "K vs B+P · 06",
+    "fen": "8/3K4/7p/8/2k5/8/5b2/8 b - - 0 1",
+    "openingMove": "f2g1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-ff123071ec9e",
+    "title": "2P vs B · 01",
+    "fen": "8/3k4/P7/2K1P3/8/8/8/3b4 b - - 0 1",
+    "openingMove": "d1a4",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-fce57a166adf",
+    "title": "2P vs B · 02",
+    "fen": "6k1/8/5PKP/8/8/8/8/3b4 b - - 0 1",
+    "openingMove": "d1f3",
+    "goal": "win",
+    "times": {
+      "medium": 35,
+      "hard": 25,
+      "extreme": 15
+    }
+  },
+  {
+    "id": "cet-e3381ba6308b",
+    "title": "2P vs B · 03",
+    "fen": "6k1/8/4P3/4KP2/8/8/8/2b5 b - - 0 1",
+    "openingMove": "c1h6",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-e9aef7cc98a0",
+    "title": "2P vs B · 04",
+    "fen": "8/8/8/2K2b2/1P6/5P2/1k6/8 b - - 0 1",
+    "openingMove": "b2c3",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-0e02a0fc688f",
+    "title": "2P vs B · 05",
+    "fen": "8/8/1P6/8/2K2k2/8/6P1/b7 b - - 0 1",
+    "openingMove": "a1b2",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-3b67bfed7499",
+    "title": "2P vs B · 06",
+    "fen": "8/7b/4K3/8/6P1/P7/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-2f635d1f086c",
+    "title": "2P vs B · 07",
+    "fen": "5b2/8/3P4/4P3/3K1k2/8/8/8 b - - 0 1",
+    "openingMove": "f4g5",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-6159dce01bdb",
+    "title": "2P vs B · 08",
+    "fen": "8/1b6/8/2PP4/8/8/8/1K1k4 b - - 0 1",
+    "openingMove": "d1e1",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-33f6cf8bd75e",
+    "title": "2P vs B · 09",
+    "fen": "8/8/2Pk4/1K6/4P3/8/8/2b5 b - - 0 1",
+    "openingMove": "c1a3",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-a00a89c78427",
+    "title": "B vs 2P · 01",
+    "fen": "7K/8/8/p5k1/8/p2B4/8/8 b - - 0 1",
+    "openingMove": "a5a4",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-e39a5be2161c",
+    "title": "B vs 2P · 02",
+    "fen": "8/K7/8/1B1p3p/8/8/k7/8 b - - 0 1",
+    "openingMove": "a2b3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-6c3f777f45b1",
+    "title": "B vs 2P · 03",
+    "fen": "K7/5p2/7B/8/p7/8/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-c98bd3ebeb84",
+    "title": "B vs 2P · 04",
+    "fen": "8/8/2p5/6K1/8/8/7p/5Bk1 b - - 0 1",
+    "openingMove": "g1h1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-a59e1b7390ab",
+    "title": "B vs 2P · 05",
+    "fen": "6k1/8/8/7K/8/pp3B2/8/8 b - - 0 1",
+    "openingMove": "b3b2",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-7f59907e53da",
+    "title": "B vs 2P · 06",
+    "fen": "8/8/B7/8/2K5/p1p5/4k3/8 b - - 0 1",
+    "openingMove": "c3c2",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-8daa04618d44",
+    "title": "B vs 2P · 07",
+    "fen": "8/8/3B4/2p5/6K1/2kp4/8/8 b - - 0 1",
+    "openingMove": "c3d4",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-eb3493ac3156",
+    "title": "B vs 2P · 08",
+    "fen": "8/8/8/8/k2pp2B/8/8/7K b - - 0 1",
+    "openingMove": "e4e3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-254e855d097c",
+    "title": "B vs 2P · 09",
+    "fen": "8/8/8/7B/4K3/7p/7p/5k2 b - - 0 1",
+    "openingMove": "f1g2",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-eb9ff86f3c6d",
+    "title": "B vs 2P · 10",
+    "fen": "8/8/8/5p2/6B1/5K2/7p/6k1 b - - 0 1",
+    "openingMove": "g1h1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-07df4bf73e50",
+    "title": "B vs 2P · 11",
+    "fen": "8/8/4B3/4K3/1p5p/8/3k4/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-1a4727ebac60",
+    "title": "B vs 2P · 12",
+    "fen": "8/p6K/8/k2p4/8/8/B7/8 b - - 0 1",
+    "openingMove": "d5d4",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-dec3ec1e2083",
+    "title": "B vs 2P · 13",
+    "fen": "1K6/4p3/8/8/2B2p2/8/3k4/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-c57bb5e547b7",
+    "title": "B vs 2P · 14",
+    "fen": "8/8/8/1pp5/8/5BK1/3k4/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-a0d3fcfd1942",
+    "title": "B vs 2P · 15",
+    "fen": "8/8/8/3p4/8/2p5/k3K3/5B2 b - - 0 1",
+    "openingMove": "a2b3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-59312d978d09",
+    "title": "B vs 2P · 16",
+    "fen": "8/8/8/4Bp2/6p1/1K6/3k4/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-44d4435335e3",
+    "title": "B vs 2P · 17",
+    "fen": "8/8/8/p7/2p2K2/7B/k7/8 b - - 0 1",
+    "openingMove": "a2b3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-26332c8ce9cc",
+    "title": "B vs 3P · 01",
+    "fen": "8/p3B3/8/8/1pp5/k7/8/1K6 b - - 0 1",
+    "openingMove": "a3b3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-189a65fd5247",
+    "title": "B vs 3P · 02",
+    "fen": "8/8/8/2B5/4pp2/8/3p1K2/1k6 b - - 0 1",
+    "openingMove": "b1a1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-31afe83dfc1a",
+    "title": "B vs 3P · 03",
+    "fen": "8/8/8/8/3p1B2/4p3/5p1k/5K2 b - - 0 1",
+    "openingMove": "h2h1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-97ce30b08c0c",
+    "title": "B vs 3P · 04",
+    "fen": "8/8/8/6B1/3p4/4pp2/7k/5K2 b - - 0 1",
+    "openingMove": "f3f2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-2cbe0a4298ed",
+    "title": "B vs 3P · 05",
+    "fen": "8/8/3B4/8/3p4/4p3/5p1k/5K2 b - - 0 1",
+    "openingMove": "h2h1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-d0137d40881b",
+    "title": "B vs 3P · 06",
+    "fen": "8/8/1B6/5k2/p7/2Kp4/2p5/8 b - - 0 1",
+    "openingMove": "a4a3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-cf8a7e79328a",
+    "title": "3P vs B · 01",
+    "fen": "4k2K/8/5P2/4P3/3P4/8/8/1b6 b - - 0 1",
+    "openingMove": "b1g6",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-9e095ed49ef9",
+    "title": "3P vs B · 02",
+    "fen": "8/8/8/2k4P/2P5/2K5/7P/2b5 b - - 0 1",
+    "openingMove": "c1a3",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-2c6abc14993f",
+    "title": "3P vs B · 03",
+    "fen": "b7/8/5k2/6PP/8/2P3K1/8/8 b - - 0 1",
+    "openingMove": "f6g7",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-8813bcc4497f",
+    "title": "3P vs B · 04",
+    "fen": "8/2b5/6K1/7P/2kP4/8/2P5/8 b - - 0 1",
+    "openingMove": "c4d5",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-8adf6be53a42",
+    "title": "3P vs B · 05",
+    "fen": "8/8/3b2K1/7P/2kP4/8/2P5/8 b - - 0 1",
+    "openingMove": "c4d5",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-0d8437c420db",
+    "title": "3P vs B · 06",
+    "fen": "K1b5/8/2P1P3/2kP4/8/8/8/8 b - - 0 1",
+    "openingMove": "c5d6",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-d0823388aa42",
+    "title": "3P vs B · 07",
+    "fen": "2K5/8/8/PP6/8/4b3/Pk6/8 b - - 0 1",
+    "openingMove": "b2c3",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-dc6b047e92a3",
+    "title": "3P vs B · 08",
+    "fen": "K7/8/kPP5/8/1P6/8/8/5b2 b - - 0 1",
+    "openingMove": "f1b5",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-89a0f2d408d1",
+    "title": "3P vs B · 09",
+    "fen": "8/7K/5kP1/7P/8/6P1/b7/8 b - - 0 1",
+    "openingMove": "a2e6",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-0604914b83e0",
+    "title": "B+P vs B · 01",
+    "fen": "8/8/1B6/6P1/1b6/8/2K5/6k1 b - - 0 1",
+    "openingMove": "g1h2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-5a6efd5c8afc",
+    "title": "B+P vs B · 02",
+    "fen": "2b5/k7/2K5/8/1P6/8/8/7B b - - 0 1",
+    "openingMove": "a7a8",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-483ae5bc6803",
+    "title": "B+P vs B · 03",
+    "fen": "4k3/4P3/8/5K2/8/8/8/5B1b b - - 0 1",
+    "openingMove": "h1c6",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-af6d0cdc5abb",
+    "title": "B+P vs B · 04",
+    "fen": "7k/8/8/4PK2/8/8/8/B1b5 b - - 0 1",
+    "openingMove": "c1h6",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-d05f5d915df0",
+    "title": "B+P vs B · 05",
+    "fen": "5k2/8/6PK/8/8/8/3B4/b7 b - - 0 1",
+    "openingMove": "a1b2",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-c00b13bafbde",
+    "title": "B+P vs B · 06",
+    "fen": "3k4/8/b2K4/5P2/6B1/8/8/8 b - - 0 1",
+    "openingMove": "a6c8",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-eb7ac09b2435",
+    "title": "B+P vs B · 07",
+    "fen": "6b1/8/7K/7B/8/4k3/6P1/8 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-85fae82f01c4",
+    "title": "B+P vs B · 08",
+    "fen": "3b4/8/2K5/2B5/k7/8/1P6/8 b - - 0 1",
+    "openingMove": "a4a5",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-6cfeb5c2f140",
+    "title": "B+P vs B · 09",
+    "fen": "7b/2B5/8/3K4/8/8/1P6/k7 b - - 0 1",
+    "openingMove": "a1a2",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-3525b288a291",
+    "title": "B+P vs B · 10",
+    "fen": "8/8/8/1P6/7b/6k1/7B/7K b - - 0 1",
+    "openingMove": "g3h3",
+    "goal": "win",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-7973afa82a22",
+    "title": "B+P vs B · 11",
+    "fen": "8/8/2B5/8/1P5k/2K5/8/3b4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-cfe440a69ee5",
+    "title": "B+P vs B · 12",
+    "fen": "8/8/2B5/8/7k/2K5/1P6/5b2 b - - 0 1",
+    "openingMove": "f1h3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-dab841988611",
+    "title": "B+P vs B · 13",
+    "fen": "2b5/8/k7/8/1K5P/3B4/8/8 b - - 0 1",
+    "openingMove": "a6b6",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-be7ab9a145da",
+    "title": "B+P vs B · 14",
+    "fen": "8/7k/P7/6B1/7K/8/8/6b1 b - - 0 1",
+    "openingMove": "g1a7",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-88412b0be07a",
+    "title": "B+P vs B · 15",
+    "fen": "8/k7/8/K4B1P/8/8/8/1b6 b - - 0 1",
+    "openingMove": "b1a2",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-1eed9ce85da1",
+    "title": "B+P vs B · 16",
+    "fen": "4k3/6B1/2P1K3/8/8/8/8/2b5 b - - 0 1",
+    "openingMove": "c1g5",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-4d4cb444b852",
+    "title": "B+P vs B · 17",
+    "fen": "3B4/3P4/8/4K3/8/8/3bk3/8 b - - 0 1",
+    "openingMove": "d2e1",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-f75703e7099f",
+    "title": "B+P vs B · 18",
+    "fen": "5k2/8/3P1K2/8/2B5/8/8/3b4 b - - 0 1",
+    "openingMove": "d1h5",
+    "goal": "win",
+    "times": {
+      "medium": 35,
+      "hard": 25,
+      "extreme": 15
+    }
+  },
+  {
+    "id": "cet-e84b9710be0e",
+    "title": "B+P vs B · 19",
+    "fen": "8/2KB4/1P6/3b4/1k6/8/8/8 b - - 0 1",
+    "openingMove": "b4c5",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-a0f84e66b77f",
+    "title": "B+P vs B · 20",
+    "fen": "b7/8/8/8/B7/3K4/2P5/2k5 b - - 0 1",
+    "openingMove": "c1d1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-f3d3daf1cd8b",
+    "title": "B+P vs B · 21",
+    "fen": "b7/8/8/8/2P3B1/1K6/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-835de3dafa8a",
+    "title": "B+P vs B · 22",
+    "fen": "b7/8/8/2P5/8/K7/4B3/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-21472be12eb9",
+    "title": "B+P vs B · 23",
+    "fen": "b7/8/4B3/8/8/1KP5/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-dd55b721f2e6",
+    "title": "B+P vs B · 24",
+    "fen": "b7/3B4/8/8/8/1KP5/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-ebe2cc826d27",
+    "title": "B+P vs B · 25",
+    "fen": "b3B3/8/8/8/8/3K4/2P5/2k5 b - - 0 1",
+    "openingMove": "c1d1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-c71ec65cbac3",
+    "title": "B+P vs B · 26",
+    "fen": "8/8/B7/8/2P5/1K6/8/k6b b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-5ceffadf3726",
+    "title": "B+P vs B · 27",
+    "fen": "8/8/B7/7b/2P5/K7/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-9b92fabc7878",
+    "title": "B+P vs B · 28",
+    "fen": "8/8/B7/2P5/8/1K6/8/k6b b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-710528811650",
+    "title": "B+P vs B · 29",
+    "fen": "8/8/8/8/B1P5/1K6/4b3/2k5 b - - 0 1",
+    "openingMove": "e2d1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-446ce3191c58",
+    "title": "B+P vs B · 30",
+    "fen": "8/8/8/8/8/K1P5/6B1/k2b4 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-9768a19425e7",
+    "title": "B+P vs B · 31",
+    "fen": "8/8/8/8/2P5/K7/8/k2b1B2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-14af549c4c85",
+    "title": "B+P vs B · 32",
+    "fen": "8/8/8/8/2P5/K6B/2b5/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-509c70aac364",
+    "title": "B+P vs B · 33",
+    "fen": "8/8/8/8/2P5/1K6/8/k2B1b2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-fb2223100289",
+    "title": "B+P vs B · 34",
+    "fen": "8/8/8/8/2P5/1K3b1B/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-70bdea49dbeb",
+    "title": "B+P vs B · 35",
+    "fen": "8/8/8/8/2P3B1/K7/2b5/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-61dbc410751f",
+    "title": "B+P vs B · 36",
+    "fen": "8/8/8/8/2P1b3/1K6/4B3/1k6 b - - 0 1",
+    "openingMove": "b1c1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-a5a3acc0eff3",
+    "title": "B+P vs B · 37",
+    "fen": "8/8/8/7B/2P5/1K6/8/k6b b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-220227d71818",
+    "title": "B+P vs B · 38",
+    "fen": "8/8/8/5b2/2P5/1K6/8/k4B2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-88f8565f0de7",
+    "title": "B+P vs B · 39",
+    "fen": "8/8/8/5B2/8/1K6/2P5/k6b b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-93d7cb5d1973",
+    "title": "B+P vs B · 40",
+    "fen": "8/8/8/2P5/K3b3/8/8/k4B2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-bf5c0c45146c",
+    "title": "B+P vs B · 41",
+    "fen": "8/8/8/2P5/K1B1b3/8/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-cccc0977e7af",
+    "title": "B+P vs B · 42",
+    "fen": "8/8/8/2P5/8/K7/4B3/k6b b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-882a7d6a1679",
+    "title": "B+P vs B · 43",
+    "fen": "8/8/8/2P5/4b3/1K6/8/k4B2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-9944b6e35d10",
+    "title": "B+P vs B · 44",
+    "fen": "8/8/8/2P5/1K6/8/8/k4B1b b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-bffb9d539bdc",
+    "title": "B+P vs B · 45",
+    "fen": "8/8/8/1BP5/4b3/1K6/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-b070c3818879",
+    "title": "B+P vs B · 46",
+    "fen": "8/8/8/1BP5/1K2b3/8/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-fa434473b49b",
+    "title": "B+P vs B · 47",
+    "fen": "8/8/8/1B6/2P5/1K6/6b1/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-b694593363f8",
+    "title": "B+P vs B · 48",
+    "fen": "8/8/8/1B6/1KP5/7b/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-ab001800fb10",
+    "title": "B+P vs B · 49",
+    "fen": "8/8/6b1/8/2P5/K7/4B3/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-e6f5a4516f1a",
+    "title": "B+P vs B · 50",
+    "fen": "8/8/6b1/8/1KP5/8/4B3/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-be12eb978766",
+    "title": "B+P vs B · 51",
+    "fen": "8/8/4B3/7b/8/1K6/2P5/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-65af2b8b302d",
+    "title": "B+P vs B · 52",
+    "fen": "8/8/2b5/2P5/8/3K4/8/1k3B2 b - - 0 1",
+    "openingMove": "b1c1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-d30b39067ce7",
+    "title": "B+P vs B · 53",
+    "fen": "8/7b/8/3B4/8/K1P5/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-cfc5c9605c21",
+    "title": "B+P vs B · 54",
+    "fen": "8/7B/8/8/8/1K6/2P5/k4b2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-2e7115e9e709",
+    "title": "B+P vs B · 55",
+    "fen": "8/5B2/8/8/2P1b3/K7/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-ac5d4afd4fd1",
+    "title": "B+P vs B · 56",
+    "fen": "6B1/8/8/8/8/K7/b1P5/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 120,
+      "hard": 85,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-12857d152564",
+    "title": "B+P vs B · 57",
+    "fen": "4b3/8/8/8/2P5/1K6/8/k6B b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-53d4e2e57966",
+    "title": "B+P vs B · 58",
+    "fen": "4B3/8/8/8/2P1b3/1K6/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-07a4abc0ed83",
+    "title": "B+P vs B · 59",
+    "fen": "2b5/8/8/8/2P5/1K6/8/k4B2 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-c4b0e2b965b0",
+    "title": "B+P vs B · 60",
+    "fen": "2K5/4b3/8/8/k4P2/8/8/4B3 b - - 0 1",
+    "openingMove": "a4b5",
+    "goal": "win",
+    "times": {
+      "medium": 120,
+      "hard": 85,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-d40f12d79a03",
+    "title": "B+P vs B · 61",
+    "fen": "2B5/8/8/8/2P1b3/1K6/8/k7 b - - 0 1",
+    "openingMove": "a1b1",
+    "goal": "win",
+    "times": {
+      "medium": 110,
+      "hard": 80,
+      "extreme": 50
+    }
+  },
+  {
+    "id": "cet-e7b4161e5605",
+    "title": "B vs B+P · 01",
+    "fen": "8/8/4B3/7b/8/1k1p4/8/K7 b - - 0 1",
+    "openingMove": "b3a3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-6710b05c0d56",
+    "title": "B vs B+P · 02",
+    "fen": "8/8/8/3B4/8/k2p4/2b5/K7 b - - 0 1",
+    "openingMove": "c2d1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-6f98e35cf43c",
+    "title": "B vs B+P · 03",
+    "fen": "6B1/8/8/8/8/k2p4/2b5/K7 b - - 0 1",
+    "openingMove": "c2d1",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-cc9935f4da7f",
+    "title": "B vs B+P · 04",
+    "fen": "8/8/7b/8/8/2k2p2/8/2BK4 b - - 0 1",
+    "openingMove": "c3d3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-12ced1554190",
+    "title": "B vs B+P · 05",
+    "fen": "8/7b/8/8/8/1k2p3/8/1BK5 b - - 0 1",
+    "openingMove": "b3c3",
+    "goal": "draw",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-9ef89cc83bbb",
+    "title": "B+2P vs B · 01",
+    "fen": "8/4B2b/4K3/k2P4/8/1P6/8/8 b - - 0 1",
+    "openingMove": "a5b6",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-c49f268be105",
+    "title": "B+2P vs B · 02",
+    "fen": "8/8/P7/7b/8/4k3/3P2K1/4B3 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-2002dc3951dc",
+    "title": "B+2P vs B · 03",
+    "fen": "8/1b6/8/8/1kP5/8/2BPK3/8 b - - 0 1",
+    "openingMove": "b4c5",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-fef223329150",
+    "title": "B+2P vs B · 04",
+    "fen": "5b2/8/5Pk1/8/6P1/5K1B/8/8 b - - 0 1",
+    "openingMove": "g6h7",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-e990e90eca4b",
+    "title": "B+2P vs B · 05",
+    "fen": "8/8/8/5k2/8/8/3B1PP1/b4K2 b - - 0 1",
+    "openingMove": "a1e5",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-7687d7285365",
+    "title": "B+2P vs B · 06",
+    "fen": "8/3P4/1b6/4B3/3P4/2k5/8/3K4 b - - 0 1",
+    "openingMove": "c3d3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-669331e0c919",
+    "title": "B+2P vs B · 07",
+    "fen": "5b2/1B6/1P6/4Pk2/8/8/8/K7 b - - 0 1",
+    "openingMove": "f5g6",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-1a283874a077",
+    "title": "B+2P vs B · 08",
+    "fen": "8/8/4Bk2/1P3P1K/8/8/8/2b5 b - - 0 1",
+    "openingMove": "c1e3",
+    "goal": "win",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-23946a7fdc5c",
+    "title": "B+2P vs B · 09",
+    "fen": "8/8/4B3/1P3P2/3b4/8/5k2/7K b - - 0 1",
+    "openingMove": "f2g3",
+    "goal": "win",
+    "times": {
+      "medium": 105,
+      "hard": 75,
+      "extreme": 45
+    }
+  },
+  {
+    "id": "cet-c4f3b76069b8",
+    "title": "B+2P vs B · 10",
+    "fen": "8/8/4k3/2K1B3/1P3P2/8/8/1b6 b - - 0 1",
+    "openingMove": "b1e4",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-fd208082d485",
+    "title": "B+2P vs B · 11",
+    "fen": "8/8/8/4Bk1K/1P3P2/8/8/5b2 b - - 0 1",
+    "openingMove": "f1b5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-1c9c21d26b7e",
+    "title": "B+2P vs B · 12",
+    "fen": "2b5/8/8/2B5/1Pk2P2/4K3/8/8 b - - 0 1",
+    "openingMove": "c4d5",
+    "goal": "win",
+    "times": {
+      "medium": 100,
+      "hard": 70,
+      "extreme": 40
+    }
+  },
+  {
+    "id": "cet-7030b3124355",
+    "title": "B+2P vs B · 13",
+    "fen": "8/6k1/6P1/1K6/1B6/1P6/8/2b5 b - - 0 1",
+    "openingMove": "c1e3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-d819aa1b42f7",
+    "title": "B+2P vs B · 14",
+    "fen": "8/4k3/8/4PP2/4K3/8/3B4/3b4 b - - 0 1",
+    "openingMove": "d1b3",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-a78adc1a9864",
+    "title": "B+2P vs B · 15",
+    "fen": "8/8/5b2/8/2PP2k1/4KB2/8/8 b - - 0 1",
+    "openingMove": "g4f5",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-3c54081c890a",
+    "title": "B+2P vs B · 16",
+    "fen": "3b4/8/4k3/1P3P2/5K2/3B4/8/8 b - - 0 1",
+    "openingMove": "e6f6",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-cc90d32f6aaf",
+    "title": "B+2P vs B · 17",
+    "fen": "8/5K2/8/3P4/5kB1/P7/8/1b6 b - - 0 1",
+    "openingMove": "b1a2",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-886aeb755b3f",
+    "title": "B+2P vs B · 18",
+    "fen": "8/K7/8/7P/B7/3k4/3P4/1b6 b - - 0 1",
+    "openingMove": "b1a2",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-636f5b8884e7",
+    "title": "B+2P vs B · 19",
+    "fen": "8/3b4/8/1P2P3/2k5/8/4B3/4K3 b - - 0 1",
+    "openingMove": "c4d5",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-e49cdc32aa0c",
+    "title": "B+2P vs B · 20",
+    "fen": "2b5/8/1P6/4P3/2k5/3B4/8/4K3 b - - 0 1",
+    "openingMove": "c4d5",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-4229a5f60135",
+    "title": "B+2P vs B · 21",
+    "fen": "4b3/4P3/8/1Pk5/2B5/8/8/4K3 b - - 0 1",
+    "openingMove": "c5d6",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-9819325521fc",
+    "title": "B+2P vs B · 22",
+    "fen": "4b3/4P3/8/8/2B5/4k3/1P6/6K1 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 55,
+      "hard": 40,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-95558c424472",
+    "title": "B+2P vs B · 23",
+    "fen": "4b3/4P3/8/1Pk5/2B5/8/8/6K1 b - - 0 1",
+    "openingMove": "c5d6",
+    "goal": "win",
+    "times": {
+      "medium": 50,
+      "hard": 35,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-8644ea24838c",
+    "title": "B+2P vs B · 24",
+    "fen": "8/8/7B/2K3Pb/8/4P3/1k6/8 b - - 0 1",
+    "openingMove": "b2c3",
+    "goal": "win",
+    "times": {
+      "medium": 70,
+      "hard": 50,
+      "extreme": 30
+    }
+  },
+  {
+    "id": "cet-b50d14d577f7",
+    "title": "B+2P vs B · 25",
+    "fen": "6k1/8/8/2P5/2P5/8/7K/1b5B b - - 0 1",
+    "openingMove": "b1f5",
+    "goal": "win",
+    "times": {
+      "medium": 65,
+      "hard": 45,
+      "extreme": 25
+    }
+  },
+  {
+    "id": "cet-ffe945f93be3",
+    "title": "B+2P vs B · 26",
+    "fen": "8/6Pk/8/7P/B4K2/8/b7/8 b - - 0 1",
+    "openingMove": "a2b1",
+    "goal": "win",
+    "times": {
+      "medium": 40,
+      "hard": 30,
+      "extreme": 20
+    }
+  },
+  {
+    "id": "cet-ac64bcd66a1f",
+    "title": "B+2P vs B · 27",
+    "fen": "B3K3/2k5/8/8/P7/8/2P5/3b4 b - - 0 1",
+    "openingMove": "d1g4",
+    "goal": "win",
+    "times": {
+      "medium": 90,
+      "hard": 65,
+      "extreme": 40
+    }
+  },
+  {
+    "id": "cet-13d2fe6c56b1",
+    "title": "B vs B+2P · 01",
+    "fen": "8/4p3/8/8/2b1p1K1/8/3k2B1/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-08448228b23d",
+    "title": "B vs B+2P · 02",
+    "fen": "3B4/b7/8/4k3/3p2p1/8/8/6K1 b - - 0 1",
+    "openingMove": "g4g3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-5351463c008c",
+    "title": "B vs B+2P · 03",
+    "fen": "3b4/8/8/p7/8/1p6/1B6/K2k4 b - - 0 1",
+    "openingMove": "d1e1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-1eeb4233fe51",
+    "title": "B+P vs P · 01",
+    "fen": "3K4/8/4k2p/8/8/8/6BP/8 b - - 0 1",
+    "openingMove": "h6h5",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-50efd8d13a92",
+    "title": "B+P vs P · 02",
+    "fen": "3K4/7p/8/8/6k1/8/6BP/8 b - - 0 1",
+    "openingMove": "g4h5",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-1e47649fe9f8",
+    "title": "B+P vs P · 03",
+    "fen": "B1K5/8/7p/2k5/8/8/7P/8 b - - 0 1",
+    "openingMove": "c5d6",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-ad92eb7a4f1c",
+    "title": "B+P vs P · 04",
+    "fen": "2K5/8/3k4/7p/B7/8/7P/8 b - - 0 1",
+    "openingMove": "h5h4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-6901b0bf9ec9",
+    "title": "B+P vs P · 05",
+    "fen": "1K6/7p/8/1k6/8/3B4/7P/8 b - - 0 1",
+    "openingMove": "b5c6",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-da921bf83c76",
+    "title": "B+P vs P · 06",
+    "fen": "1K6/8/2k4p/8/8/8/7P/5B2 b - - 0 1",
+    "openingMove": "h6h5",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-da07621a9b64",
+    "title": "B+P vs P · 07",
+    "fen": "1K4B1/7p/8/8/8/8/7P/3k4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-4aa2a7ec2b8e",
+    "title": "B+P vs P · 08",
+    "fen": "1K6/7p/8/8/6B1/8/7P/2k5 b - - 0 1",
+    "openingMove": "c1d2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-7c9d12206874",
+    "title": "B+P vs P · 09",
+    "fen": "K7/5B2/8/7p/8/8/7P/1k6 b - - 0 1",
+    "openingMove": "b1c2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-cecfe0f654db",
+    "title": "B+P vs P · 10",
+    "fen": "K7/5B1p/8/8/8/8/7P/2k5 b - - 0 1",
+    "openingMove": "c1d1",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-233b46537833",
+    "title": "B+P vs P · 11",
+    "fen": "8/1B1K3p/8/8/4k3/8/7P/8 b - - 0 1",
+    "openingMove": "e4f5",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-a97e782504d5",
+    "title": "B+P vs P · 12",
+    "fen": "8/3K3p/8/1B6/8/6k1/7P/8 b - - 0 1",
+    "openingMove": "g3h4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-4ac5bb19c4f4",
+    "title": "B+P vs P · 13",
+    "fen": "8/2K4p/8/8/B7/4k3/7P/8 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-d517f2c796ec",
+    "title": "B+P vs P · 14",
+    "fen": "8/2K4p/8/8/6B1/3k4/7P/8 b - - 0 1",
+    "openingMove": "d3e4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-c1c1bb286ed6",
+    "title": "B+P vs P · 15",
+    "fen": "8/1K5p/4B3/8/8/8/3k3P/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-72a00f3ca6de",
+    "title": "B+P vs P · 16",
+    "fen": "8/1K5p/8/8/8/8/3k3P/7B b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-275e231bffd6",
+    "title": "B+P vs P · 17",
+    "fen": "2B5/K6p/8/8/8/8/7P/3k4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-00df47195d72",
+    "title": "B+P vs P · 18",
+    "fen": "8/K4B1p/8/8/8/8/7P/2k5 b - - 0 1",
+    "openingMove": "c1d2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-fcc093003ab8",
+    "title": "B+P vs P · 19",
+    "fen": "8/K6p/8/8/8/8/2B4P/1k6 b - - 0 1",
+    "openingMove": "b1c1",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-e753a66d1423",
+    "title": "B+P vs P · 20",
+    "fen": "2B5/7p/3K4/8/5k2/8/7P/8 b - - 0 1",
+    "openingMove": "f4g5",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-62dab2556207",
+    "title": "B+P vs P · 21",
+    "fen": "8/7p/3K2B1/8/8/4k3/7P/8 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-b062e1c28f6b",
+    "title": "B+P vs P · 22",
+    "fen": "8/7p/2K5/8/8/5k2/7P/5B2 b - - 0 1",
+    "openingMove": "f3g4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-368c68b461a5",
+    "title": "B+P vs P · 23",
+    "fen": "8/7p/1K6/8/8/8/2k4P/3B4 b - - 0 1",
+    "openingMove": "c2d3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-7c0638448a22",
+    "title": "B+P vs P · 24",
+    "fen": "8/7p/1K4B1/8/8/8/7P/2k5 b - - 0 1",
+    "openingMove": "c1d2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-988cd9c114c0",
+    "title": "B+P vs P · 25",
+    "fen": "8/7p/4B3/2K5/8/6k1/7P/8 b - - 0 1",
+    "openingMove": "g3h4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-f615cadc9a5b",
+    "title": "B+P vs P · 26",
+    "fen": "8/3B3p/8/2K5/8/4k3/7P/8 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-3bb09d0ae2ff",
+    "title": "B+P vs P · 27",
+    "fen": "8/7p/8/2K5/8/5B2/3k3P/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-7acdb0e9d751",
+    "title": "B+P vs P · 28",
+    "fen": "6B1/8/7p/1K6/8/8/7P/2k5 b - - 0 1",
+    "openingMove": "c1d2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-cc07945e0ba4",
+    "title": "B+P vs P · 29",
+    "fen": "8/7p/8/1K6/8/8/7P/2k2B2 b - - 0 1",
+    "openingMove": "c1d2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-b233c203c326",
+    "title": "B+P vs P · 30",
+    "fen": "8/3B3p/8/8/8/K7/7P/3k4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-1994c3b87932",
+    "title": "B+P vs P · 31",
+    "fen": "8/7p/8/8/1K6/7B/3k3P/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-3f0db81e0ee3",
+    "title": "B+P vs P · 32",
+    "fen": "8/7p/4B3/8/1K6/8/3k3P/8 b - - 0 1",
+    "openingMove": "d2e3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-9dc9d2a9cc37",
+    "title": "B+P vs P · 33",
+    "fen": "8/8/1B6/p7/5k2/8/P2K4/8 b - - 0 1",
+    "openingMove": "a5a4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-053750df3ffb",
+    "title": "B+P vs P · 34",
+    "fen": "8/8/8/5B1p/8/k7/7P/3K4 b - - 0 1",
+    "openingMove": "a3a4",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-777e0c321183",
+    "title": "B+P vs P · 35",
+    "fen": "8/8/4B3/8/7p/1k6/7P/K7 b - - 0 1",
+    "openingMove": "b3a3",
+    "goal": "win",
+    "times": {
+      "medium": 125,
+      "hard": 90,
+      "extreme": 55
+    }
+  },
+  {
+    "id": "cet-0da46a6968c2",
+    "title": "B+2P vs B+P · 01",
+    "fen": "1b6/7p/5k2/P3P3/K7/8/8/7B b - - 0 1",
+    "openingMove": "f6g7",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-015323b88166",
+    "title": "B+2P vs B+P · 02",
+    "fen": "1K6/8/8/2PB4/P4p1b/2k5/8/8 b - - 0 1",
+    "openingMove": "c3d4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-1e17f34cafbc",
+    "title": "B+2P vs B+P · 03",
+    "fen": "k7/1p2B3/P7/3P4/K7/8/8/b7 b - - 0 1",
+    "openingMove": "a1g7",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-fd8382853ae8",
+    "title": "B+2P vs B+P · 04",
+    "fen": "8/bPB5/P7/3p4/K1k5/8/8/8 b - - 0 1",
+    "openingMove": "c4c5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-968a1e41f947",
+    "title": "B+2P vs B+P · 05",
+    "fen": "1b6/1P6/P7/B2p4/K1k5/8/8/8 b - - 0 1",
+    "openingMove": "c4c5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-417b2ff0a967",
+    "title": "B+2P vs B+P · 06",
+    "fen": "8/8/8/4p2B/2K1k3/8/2b1PP2/8 b - - 0 1",
+    "openingMove": "c2d1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-e3d11d9423d4",
+    "title": "B+2P vs B+P · 07",
+    "fen": "6k1/4b3/4K1PP/7B/8/4p3/8/8 b - - 0 1",
+    "openingMove": "e3e2",
+    "goal": "win",
+    "times": {
+      "medium": 35,
+      "hard": 25,
+      "extreme": 15
+    }
+  },
+  {
+    "id": "cet-0dcb4ddc5119",
+    "title": "B+2P vs B+P · 08",
+    "fen": "8/5kP1/1b2p3/6K1/3P4/8/8/B7 b - - 0 1",
+    "openingMove": "e6e5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-56da556491fe",
+    "title": "B+2P vs B+P · 09",
+    "fen": "8/8/P1k5/8/8/2P3p1/7B/6Kb b - - 0 1",
+    "openingMove": "g3g2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-d5c3017ceedb",
+    "title": "B+2P vs B+P · 10",
+    "fen": "2b5/7B/4p3/6P1/3P4/2k5/K7/8 b - - 0 1",
+    "openingMove": "c3c4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-a443fba27ddb",
+    "title": "B+2P vs B+P · 11",
+    "fen": "8/pB4Pb/8/3k4/K2P4/8/8/8 b - - 0 1",
+    "openingMove": "d5e6",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-8410481ca47a",
+    "title": "B+2P vs B+P · 12",
+    "fen": "3k4/8/1p1P4/1B6/8/5K2/7P/4b3 b - - 0 1",
+    "openingMove": "e1h4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-81169707da44",
+    "title": "B+2P vs B+P · 13",
+    "fen": "8/2p1b3/4P1k1/4B3/K3P3/8/8/8 b - - 0 1",
+    "openingMove": "c7c6",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-13e89ec9aa09",
+    "title": "B+2P vs B+P · 14",
+    "fen": "8/b7/p2P4/6B1/3P4/K1k5/8/8 b - - 0 1",
+    "openingMove": "c3c4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-367319d6f987",
+    "title": "B+2P vs B+P · 15",
+    "fen": "8/p7/P7/2k4P/2B5/2K5/8/2b5 b - - 0 1",
+    "openingMove": "c1a3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-6311e42404dc",
+    "title": "B+2P vs B+P · 16",
+    "fen": "8/6P1/8/8/2b4K/p7/P7/1B2k3 b - - 0 1",
+    "openingMove": "e1f2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-774fb669308a",
+    "title": "B+2P vs B+P · 17",
+    "fen": "8/8/8/1P5B/4b2p/6k1/7P/6K1 b - - 0 1",
+    "openingMove": "g3h3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-a04d5126256f",
+    "title": "B+2P vs B+P · 18",
+    "fen": "4B3/8/4k3/P5p1/1PK5/8/3b4/8 b - - 0 1",
+    "openingMove": "d2e1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-ada298aa85ec",
+    "title": "B+2P vs B+P · 19",
+    "fen": "2bB4/2P5/8/8/8/5kp1/6P1/K7 b - - 0 1",
+    "openingMove": "f3g4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-75fcacb5a079",
+    "title": "B+2P vs B+P · 20",
+    "fen": "5b2/8/8/2pK4/2P2Pk1/8/7B/8 b - - 0 1",
+    "openingMove": "g4f5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-7b959002bcd4",
+    "title": "B+2P vs B+P · 21",
+    "fen": "4b3/4P3/8/B3p1k1/P1K5/8/8/8 b - - 0 1",
+    "openingMove": "e5e4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-b8a0e15bb97b",
+    "title": "B+2P vs B+P · 22",
+    "fen": "8/pkP3P1/3B4/8/3K4/8/8/3b4 b - - 0 1",
+    "openingMove": "d1b3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-5814dab88ae8",
+    "title": "B+2P vs B+P · 23",
+    "fen": "6k1/8/6P1/2p5/2P1K3/4B3/8/2b5 b - - 0 1",
+    "openingMove": "c1a3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-de2130aa9aa1",
+    "title": "B+2P vs B+P · 24",
+    "fen": "3B4/8/k7/3P1bP1/K2p4/8/8/8 b - - 0 1",
+    "openingMove": "d4d3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-62181946fae6",
+    "title": "B+2P vs B+P · 25",
+    "fen": "8/3B4/6k1/1P6/7K/4p2P/8/b7 b - - 0 1",
+    "openingMove": "a1c3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-6333c2c4fa75",
+    "title": "B+2P vs B+P · 26",
+    "fen": "3B4/1P6/4P1k1/4b3/7p/3K4/8/8 b - - 0 1",
+    "openingMove": "h4h3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-560f894a8313",
+    "title": "B+P vs B+2P · 01",
+    "fen": "7B/7P/8/1b6/1p3K2/7p/8/5k2 b - - 0 1",
+    "openingMove": "f1g2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-7b2cd8050b13",
+    "title": "B+P vs B+2P · 02",
+    "fen": "7B/7P/8/2K2p2/8/3p4/3b4/1k6 b - - 0 1",
+    "openingMove": "b1c2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-a3d18f321b79",
+    "title": "B+P vs B+2P · 03",
+    "fen": "8/5b2/4p3/1p4KP/8/8/8/2k3B1 b - - 0 1",
+    "openingMove": "c1d1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-3bc4f113ff49",
+    "title": "B+P vs B+2P · 04",
+    "fen": "8/5b2/6p1/2K4p/P7/8/5k2/3B4 b - - 0 1",
+    "openingMove": "f2g3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-ddf251bda65d",
+    "title": "B+P vs B+2P · 05",
+    "fen": "b7/3B4/4P3/k7/1p6/3p4/3K4/8 b - - 0 1",
+    "openingMove": "b4b3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-36e122f2e6c8",
+    "title": "B+P vs B+2P · 06",
+    "fen": "8/2p5/8/2p2P2/8/2k2K2/5b2/2B5 b - - 0 1",
+    "openingMove": "f2g1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-4244ecd9ae9c",
+    "title": "B+P vs B+2P · 07",
+    "fen": "k3K3/7b/8/1pP5/1p6/7B/8/8 b - - 0 1",
+    "openingMove": "b4b3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-fcce18c528ae",
+    "title": "B+P vs B+2P · 08",
+    "fen": "8/B1p4b/2p2K2/P7/8/3k4/8/8 b - - 0 1",
+    "openingMove": "d3e4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-28cef3c77697",
+    "title": "B+P vs B+2P · 09",
+    "fen": "8/6p1/2P5/1b6/p7/7B/8/2K2k2 b - - 0 1",
+    "openingMove": "f1e1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-15e9811edcc4",
+    "title": "B+P vs B+2P · 10",
+    "fen": "k7/8/8/1p2P1p1/1K6/8/B7/3b4 b - - 0 1",
+    "openingMove": "d1a4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-643b02a7d928",
+    "title": "B+P vs B+2P · 11",
+    "fen": "3B4/PK6/3k4/8/b7/6pp/8/8 b - - 0 1",
+    "openingMove": "g3g2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-d31fdbcd7f6c",
+    "title": "B+P vs B+2P · 12",
+    "fen": "1K6/1B1p4/3P4/8/k7/1p6/b7/8 b - - 0 1",
+    "openingMove": "a2b1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-913752daeca4",
+    "title": "B+P vs B+2P · 13",
+    "fen": "k7/b7/2K5/7B/pP6/6p1/8/8 b - - 0 1",
+    "openingMove": "g3g2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-c8f51bc1f6a9",
+    "title": "B+P vs B+2P · 14",
+    "fen": "8/8/8/8/8/kp2p3/2BP4/1K1b4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-44185ab1bf9d",
+    "title": "B+P vs B+2P · 15",
+    "fen": "3K4/8/5p2/3p1P2/1k6/6B1/8/2b5 b - - 0 1",
+    "openingMove": "c1d2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-95f260e3d6d2",
+    "title": "B+P vs B+2P · 16",
+    "fen": "3K4/6B1/8/5Pp1/1k1p4/8/1b6/8 b - - 0 1",
+    "openingMove": "b2a1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-aea5168ce712",
+    "title": "B+P vs B+2P · 17",
+    "fen": "4K3/8/8/1p6/B1P1p1k1/8/8/3b4 b - - 0 1",
+    "openingMove": "d1f3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-870bf0dd708b",
+    "title": "B+P vs B+2P · 18",
+    "fen": "1K6/3p4/3P4/8/k7/1p6/b7/7B b - - 0 1",
+    "openingMove": "a2b1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-566a5ea894b0",
+    "title": "B+P vs B+2P · 19",
+    "fen": "6b1/1pp3k1/8/8/2B5/1P6/3K4/8 b - - 0 1",
+    "openingMove": "b7b6",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-e87f1fdb4d3f",
+    "title": "B+P vs B+2P · 20",
+    "fen": "8/8/8/7K/8/2kbP1p1/5p2/5B2 b - - 0 1",
+    "openingMove": "d3e2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-04e4144b9210",
+    "title": "B+3P vs B+3P · 01",
+    "fen": "B7/P7/4p3/8/5P1k/1p5P/pb5K/8 b - - 0 1",
+    "openingMove": "b2a1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-e051cbdea5d6",
+    "title": "B+3P vs B+3P · 02",
+    "fen": "3b3k/1B4p1/1P1p2P1/4P3/3p4/8/8/2K5 b - - 0 1",
+    "openingMove": "d4d3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-9cb8bee2fb61",
+    "title": "B+3P vs B+3P · 03",
+    "fen": "8/1p1p4/p2P4/1Pk5/5B2/2K5/2P5/2b5 b - - 0 1",
+    "openingMove": "c1a3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-0f5a4524c040",
+    "title": "B+3P vs B+3P · 04",
+    "fen": "8/8/5P2/8/2k2p1p/2B1p2P/1b4P1/5K2 b - - 0 1",
+    "openingMove": "b2c1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-dffc902b79eb",
+    "title": "B+3P vs B+3P · 05",
+    "fen": "8/3p4/8/2p5/P1pkB3/8/2P1P1K1/1b6 b - - 0 1",
+    "openingMove": "b1a2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-72f44ce19635",
+    "title": "B+3P vs B+3P · 06",
+    "fen": "8/8/8/B1b4P/1p1p2p1/3P1k2/6P1/6K1 b - - 0 1",
+    "openingMove": "f3g3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-7510c7d89440",
+    "title": "B+3P vs B+3P · 07",
+    "fen": "8/4pb2/8/2Pp2Kp/4k3/8/2P2P2/5B2 b - - 0 1",
+    "openingMove": "d5d4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-20eaf80c854b",
+    "title": "B+3P vs B+3P · 08",
+    "fen": "8/k1B5/3P4/p7/8/1P4p1/1KP3bp/8 b - - 0 1",
+    "openingMove": "g2h1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-71be5bc990c5",
+    "title": "B+3P vs B+3P · 09",
+    "fen": "4B3/7b/8/P2p2p1/8/3P4/5P1p/3k3K b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-12a3bbe23902",
+    "title": "B+3P vs B+3P · 10",
+    "fen": "8/p7/2p2p2/B1b4P/P7/4k3/2P4K/8 b - - 0 1",
+    "openingMove": "e3f4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-a0985261e135",
+    "title": "B+3P vs B+3P · 11",
+    "fen": "8/1p3p2/8/1p2P1P1/B3k3/8/3P4/K2b4 b - - 0 1",
+    "openingMove": "d1e2",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-88b7e96c3bea",
+    "title": "B+3P vs B+3P · 12",
+    "fen": "8/1k6/pb6/4p2P/1B5p/P7/5P2/2K5 b - - 0 1",
+    "openingMove": "a6a5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-e359cc72c0e4",
+    "title": "B+3P vs B+3P · 13",
+    "fen": "4k3/1b6/1P6/P1P2ppp/1B6/8/5K2/8 b - - 0 1",
+    "openingMove": "g5g4",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-0cc0c6966269",
+    "title": "B+3P vs B+3P · 14",
+    "fen": "5b2/8/3P4/8/8/Bpp1k2p/1P5P/2K5 b - - 0 1",
+    "openingMove": "c3c2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-e8b61423e79b",
+    "title": "B+3P vs B+3P · 15",
+    "fen": "bK4kB/6P1/p4P2/1p6/8/1p6/2P5/8 b - - 0 1",
+    "openingMove": "b5b4",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-c198defec262",
+    "title": "B+3P vs B+3P · 16",
+    "fen": "b1K5/7p/P1k4B/2P1p3/3p4/2P5/8/8 b - - 0 1",
+    "openingMove": "d4d3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-aee3333b02dd",
+    "title": "B+3P vs B+3P · 17",
+    "fen": "b1K5/7p/P1k4B/2P2p2/3p4/2P5/8/8 b - - 0 1",
+    "openingMove": "d4d3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-f800949fb397",
+    "title": "B+3P vs B+3P · 18",
+    "fen": "8/4k3/8/3p1PKp/1p6/3P2bB/6P1/8 b - - 0 1",
+    "openingMove": "b4b3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-66744f798878",
+    "title": "B+3P vs B+3P · 19",
+    "fen": "7K/3p1k2/3P1P1P/1p6/4B1p1/8/8/3b4 b - - 0 1",
+    "openingMove": "d1b3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-891030c160ec",
+    "title": "B+3P vs B+3P · 20",
+    "fen": "8/4p3/8/3b1P2/1kp5/6pP/4K1P1/1B6 b - - 0 1",
+    "openingMove": "c4c3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-ec9a7bedfc44",
+    "title": "B+3P vs B+3P · 21",
+    "fen": "8/8/p7/P5p1/5b2/4p1BK/4P1P1/6k1 b - - 0 1",
+    "openingMove": "g1h1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-ef3f8b8079c8",
+    "title": "B+3P vs B+3P · 22",
+    "fen": "2k5/8/K1P1p3/1P2Pp2/2b2p2/8/2B5/8 b - - 0 1",
+    "openingMove": "f4f3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-9eb55ba6a761",
+    "title": "B+3P vs B+3P · 23",
+    "fen": "2k5/2p5/PB6/2P5/8/1p4p1/1b4P1/7K b - - 0 1",
+    "openingMove": "b2a1",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-811387793f60",
+    "title": "B+4P vs B+4P · 01",
+    "fen": "8/3pB1p1/6Pk/5P1P/1p6/8/P2pK3/b7 b - - 0 1",
+    "openingMove": "a1c3",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-7cbb764b59d7",
+    "title": "B+4P vs B+4P · 02",
+    "fen": "B3b3/4Pp2/3KpP2/k2p4/3P4/3p4/3P4/8 b - - 0 1",
+    "openingMove": "a5b6",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-29d071e32612",
+    "title": "B+4P vs B+4P · 03",
+    "fen": "1b6/3k3p/P1pp4/2P4p/K2P3P/8/8/6B1 b - - 0 1",
+    "openingMove": "d6d5",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-927a62cb703b",
+    "title": "B+4P vs B+4P · 04",
+    "fen": "8/3p3p/3B3k/P1Pp1p1P/8/8/b4P2/7K b - - 0 1",
+    "openingMove": "a2b1",
+    "goal": "win",
+    "times": {
+      "medium": 85,
+      "hard": 60,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-b2be644cbc4a",
+    "title": "B+4P vs B+4P · 05",
+    "fen": "8/3pk3/6P1/P5Pp/5B2/pp5b/1P6/K7 b - - 0 1",
+    "openingMove": "a3a2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-ce1c30c77887",
+    "title": "B+4P vs B+4P · 06",
+    "fen": "8/5p2/3k4/5P2/2Bp1pP1/1p1P4/1KP5/6b1 b - - 0 1",
+    "openingMove": "g1h2",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  },
+  {
+    "id": "cet-606bd0243c3a",
+    "title": "B+4P vs B+4P · 07",
+    "fen": "b7/K1k5/2P5/1B4p1/1P3p1p/7p/5P1P/8 b - - 0 1",
+    "openingMove": "f4f3",
+    "goal": "draw",
+    "times": {
+      "medium": 75,
+      "hard": 55,
+      "extreme": 35
+    }
+  }
+]

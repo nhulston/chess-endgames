@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { DEFAULT_POSITION } from 'chess.js'
 import { read } from '@lichess-org/chessground/fen'
 import {
+  ChevronLeft,
   ChevronRight,
   Settings,
   Shuffle,
@@ -35,7 +36,11 @@ function Preview({ fen }: { fen: string }) {
 export function Home({
   play,
   settings,
+  pages,
+  changePage,
 }: {
+  pages: Record<string, number>
+  changePage: (category: string, page: number) => void
   play: (position: Position) => void
   settings: () => void
 }) {
@@ -66,57 +71,112 @@ export function Home({
       </header>
       <main className="library">
         <div className="library-heading">
-          <div>
-            <h1>Endgame library</h1>
-            <p>
-              Stockfish moves after two seconds. Your clock starts when the move
-              lands.
-            </p>
-          </div>
+          <h1>Endgame library</h1>
           <button className="restart" onClick={() => play(randomPosition())}>
             <Shuffle />
             Random position
           </button>
         </div>
-        {[...new Set(positions.map((p) => p.category))].map((category) => (
-          <section key={category}>
-            <h2>{category}</h2>
-            <div className="choices">
-              {positions
-                .filter((p) => p.category === category)
-                .map((position) => {
-                  const { fen, title, goal } = position
-                  return (
-                    <a key={position.id} href={`#play/${position.id}`}>
-                      <Preview fen={fen} />
-                      <span className="details">
-                        <span className={'badge ' + goal}>
-                          {goal === 'win' ? (
-                            <>
-                              <Trophy />
-                              Win
-                            </>
-                          ) : (
-                            <>
-                              <Shield />
-                              Draw
-                            </>
-                          )}
-                        </span>
-                        <b>{title}</b>
-                        <span>
-                          {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to
-                          move · {position.times.hard}s
-                        </span>
-                      </span>
-                      <ChevronRight />
-                    </a>
-                  )
-                })}
-            </div>
-          </section>
+        {categories.map(({ category, items }) => (
+          <Category
+            key={category}
+            category={category}
+            items={items}
+            page={pages[category] ?? 0}
+            setPage={(page) => changePage(category, page)}
+          />
         ))}
       </main>
     </>
+  )
+}
+
+const categories = [...new Set(positions.map((p) => p.category))].map(
+  (category) => ({
+    category,
+    items: positions.filter((p) => p.category === category),
+  }),
+)
+const pageSize = 6
+
+function Category({
+  category,
+  items,
+  page,
+  setPage,
+}: {
+  category: string
+  items: typeof positions
+  page: number
+  setPage: (page: number) => void
+}) {
+  const pages = Math.ceil(items.length / pageSize)
+  return (
+    <section>
+      <div className="category-header">
+        <h2>{category}</h2>
+        {pages > 1 && (
+          <div className="pagination">
+            <button
+              aria-label={'Previous ' + category}
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft />
+            </button>
+            <select
+              aria-label={category + ' positions'}
+              value={page}
+              onChange={(e) => setPage(Number(e.target.value))}
+            >
+              {Array.from({ length: pages }, (_, i) => (
+                <option key={i} value={i}>
+                  {i * pageSize + 1}–
+                  {Math.min((i + 1) * pageSize, items.length)} of {items.length}
+                </option>
+              ))}
+            </select>
+            <button
+              aria-label={'Next ' + category}
+              disabled={page === pages - 1}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="choices">
+        {items.slice(page * pageSize, (page + 1) * pageSize).map((position) => {
+          const { fen, title, goal } = position
+          return (
+            <a key={position.id} href={`#play/${position.id}`}>
+              <Preview fen={fen} />
+              <span className="details">
+                <span className={'badge ' + goal}>
+                  {goal === 'win' ? (
+                    <>
+                      <Trophy />
+                      Win
+                    </>
+                  ) : (
+                    <>
+                      <Shield />
+                      Draw
+                    </>
+                  )}
+                </span>
+                <b>{title}</b>
+                <span>
+                  {fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move ·{' '}
+                  {position.times.hard}s
+                </span>
+              </span>
+              <ChevronRight />
+            </a>
+          )
+        })}
+      </div>
+    </section>
   )
 }

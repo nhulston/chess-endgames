@@ -52,7 +52,8 @@ strong svg {
   margin-right: auto;
   font-size: 14px;
 }
-button {
+button,
+.analysis-link {
   cursor: pointer;
   background: #212629;
   border: 1px solid var(--edge);
@@ -65,7 +66,8 @@ button {
   font-size: 14px;
   height: 38px;
 }
-button:hover:enabled {
+button:hover:enabled,
+.analysis-link:hover {
   filter: brightness(1.2);
 }
 button:disabled {
@@ -311,7 +313,7 @@ h2 span {
   }
   .moves {
     grid-column: span 2;
-    grid-row: 2;
+    grid-row: 3;
     height: 160px;
   }
   .options button {
@@ -473,7 +475,7 @@ dialog p {
 @media (max-width: 850px), (max-aspect-ratio: 11/10) {
   .maia {
     grid-column: span 2;
-    grid-row: 2;
+    grid-row: 3;
   }
 }
 @media (max-width: 380px) {
@@ -550,12 +552,6 @@ nav .settings {
   font-size: clamp(30px, 4vw, 40px);
   letter-spacing: -0.045em;
   margin: 0;
-}
-.library p {
-  color: #aab2b6;
-  font-size: 15px;
-  line-height: 1.5;
-  margin: 7px 0 0;
 }
 .library .restart {
   padding: 0 21px;
@@ -659,7 +655,8 @@ nav .settings {
   font-size: 24px;
   font-weight: 660;
 }
-.result button {
+.result button,
+.result .analysis-link {
   height: 44px;
   width: 100%;
   margin-top: 10px;
@@ -842,4 +839,49 @@ nav .settings {
 }
 .preferences .dialog-actions {
   margin-top: 26px;
+}
+.category-header,
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.category-header {
+  justify-content: space-between;
+  margin: 32px 0 14px;
+  flex-wrap: wrap;
+}
+.library .category-header h2 {
+  margin: 0;
+}
+.pagination button {
+  width: 32px;
+  height: 32px;
+}
+.pagination button:disabled {
+  opacity: 0.4;
+}
+.pagination select {
+  font: inherit;
+  color: #cfd4d6;
+  background: #1b1f22;
+  font-size: 13px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 6px;
+  height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analysis-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+@media (max-width: 850px), (max-aspect-ratio: 11/10) {
+  aside .analysis-link {
+    grid-column: span 2;
+    grid-row: 2;
+  }
 }

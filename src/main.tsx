@@ -1,3 +1,5 @@
+import { analysisUrl } from './lichess'
+import { drawProgress, drawSuccess, drawTarget } from './verification'
 import { Home } from './Home'
 import { Result } from './Result'
 import { SettingsDialog } from './SettingsDialog'
@@ -9,6 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft,
+  ExternalLink,
   Bot,
   CodeXml,
   UserRound,
@@ -58,6 +61,7 @@ function currentPosition(): Position | null {
 
 function App() {
   const [position, setPosition] = useState(currentPosition)
+  const [pages, setPages] = useState<Record<string, number>>({})
   const [editing, edit] = useState(() => !savedRating())
   useEffect(() => {
     function navigate() {
@@ -83,7 +87,14 @@ function App() {
     return <Trainer position={position} play={play} home={() => play(null)} />
   return (
     <>
-      <Home play={play} settings={() => edit(true)} />
+      <Home
+        play={play}
+        settings={() => edit(true)}
+        pages={pages}
+        changePage={(category, page) =>
+          setPages({ ...pages, [category]: page })
+        }
+      />
       {editing && <SettingsDialog close={() => edit(false)} />}
     </>
   )
@@ -99,7 +110,8 @@ function Trainer({
   home: () => void
 }) {
   const { fen, goal } = position
-  const [, firstSide, , , , fullMove] = (position.intro?.fen ?? fen).split(' ')
+  const startFen = position.intro?.fen ?? fen
+  const [, firstSide, , , , fullMove] = startFen.split(' ')
   const node = useRef<HTMLDivElement>(null)
   const game = useRef<ReturnType<typeof createGame> | null>(null)
   const log = useRef<HTMLDivElement>(null)
@@ -162,6 +174,21 @@ function Trainer({
     return session.destroy
   }, [seconds, id, position])
   const moves = state?.history ?? []
+  const analysis = (
+    <a
+      className="analysis-link"
+      href={analysisUrl(
+        startFen,
+        moves,
+        state?.fen ?? startFen,
+        (fen.split(' ')[1] === 'b') !== flipped,
+      )}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <ExternalLink /> Analyze on Lichess
+    </a>
+  )
   const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
@@ -194,7 +221,16 @@ function Trainer({
         <Unlimited className="unlimited" />
       ) : (
         <span className="goal">
-          {goal === 'win' ? 'Convert the win' : 'Hold the draw'}
+          {goal === 'win' ? (
+            'Convert the win'
+          ) : (
+            <>
+              <span>Hold the draw</span>{' '}
+              <span title="A pawn move or capture resets the count">
+                {drawProgress(state?.fen ?? fen)}/{drawTarget}
+              </span>
+            </>
+          )}
         </span>
       )}
     </div>
@@ -306,20 +342,24 @@ function Trainer({
               )}
             </section>
           )}
+          {analysis}
           <button className="restart" onClick={() => restart(id + 1)}>
             <RotateCcw />
             Restart game
           </button>
         </aside>
       </main>
-      {state?.over && goal !== 'free' && state.status.includes(' · ') && (
-        <Result
-          status={state.status}
-          retry={() => restart(id + 1)}
-          next={() => play(randomPosition(fen))}
-          home={home}
-        />
-      )}
+      {state?.over &&
+        goal !== 'free' &&
+        (state.status === drawSuccess || state.status.includes(' · ')) && (
+          <Result
+            status={state.status}
+            analysis={analysis}
+            retry={() => restart(id + 1)}
+            next={() => play(randomPosition(position.id))}
+            home={home}
+          />
+        )}
     </>
   )
 }

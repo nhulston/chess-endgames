@@ -36,11 +36,13 @@ export const positions = Object.keys(files)
       ...exercise,
       category,
       intro: { fen, move: openingMove },
-      fen: new Chess(fen).move(openingMove).after,
+      get fen() {
+        return new Chess(fen).move(openingMove).after
+      },
     }))
   })
 
 export function randomPosition(current?: string) {
-  const pool = positions.filter((p) => p.fen !== current)
+  const pool = positions.filter((p) => p.id !== current)
   return pool[Math.floor(Math.random() * pool.length)]
 }

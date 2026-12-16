@@ -1,13 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { drawSuccess } from './verification'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { RotateCcw, Shuffle, Trophy, Flag, X } from 'lucide-react'
 
 export function Result({
   status,
+  analysis,
   retry,
   next,
   home,
 }: {
   status: string
+  analysis: ReactNode
   retry: () => void
   next: () => void
   home: () => void
@@ -17,7 +20,7 @@ export function Result({
     dialog.current?.showModal()
   }, [])
   const [outcome, reason] = status.split(' · ')
-  const passed = outcome === 'Passed'
+  const passed = outcome === 'Passed' || status === drawSuccess
   return (
     <dialog className="result" ref={dialog} aria-labelledby="result-title">
       {passed && (
@@ -39,9 +42,13 @@ export function Result({
       </button>
       {passed ? <Trophy /> : <Flag />}
       <h2 id="result-title">
-        {passed ? 'Challenge passed!' : 'Challenge failed'}
+        {status === drawSuccess
+          ? drawSuccess
+          : passed
+            ? 'Challenge passed!'
+            : 'Challenge failed'}
       </h2>
-      <p>{reason}</p>
+      {reason && <p>{reason}</p>}
       {!passed && (
         <button className="restart" onClick={retry}>
           <RotateCcw />
@@ -52,6 +59,7 @@ export function Result({
         <Shuffle />
         Random position
       </button>
+      {analysis}
       <button onClick={home}>Back to library</button>
     </dialog>
   )

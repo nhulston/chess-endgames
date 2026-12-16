@@ -16,9 +16,19 @@ Copy an existing entry and give it a unique lowercase, hyphenated ID. Keep that 
 
 `npm run build` checks IDs, titles, goals, clocks, FENs and opening moves. Verify the theoretical result separately.
 
+### Imported endgames
+
+The library includes 3,212 exercises adapted from [Chess Endgame Training](https://github.com/supertorpe/chessendgametraining/tree/20f1136e65ef223964319de140a629a4cc20140c). The original diagrams specify a goal. The importer constructs a legal preceding move and checks that replaying it restores the same board, turn, castling rights and en passant state. Titles show the player's material first, with kings omitted unless alone. For example, `R+2P vs R+P` means a rook and two pawns against a rook and one pawn.
+
+After `npm ci`, run `uv run --with chess==1.11.2 scripts/import_endgames.py` from the repository root to regenerate the `cet-` entries. It downloads a pinned catalog and uses local Stockfish 19 Lite. Entries with other IDs are preserved. IDs are derived from the exercise position, so title and ordering changes keep existing links.
+
+The import skips elementary finishes, known mates in eight or fewer, immediate draws, routine promotions and simple material conversions. Stockfish screens for incompatible goals at 35,000 nodes and rechecks questionable evaluations at 350,000 nodes. The filters and clocks are estimates for blitz training. There are no measured player ratings or exact tablebase guarantees for this collection.
+
+See [the source notice](public/endgames-NOTICE.txt) and [GPLv3 license](public/endgames-LICENSE.txt). The production build includes the edited data in `endgames-source.json` alongside the importer and notices. No external database is queried during play.
+
 ## Win and draw challenges
 
-Open **Load FEN** and choose **Free play**, **Win** or **Hold draw**. A win requires checkmate. Holding a draw requires a drawn result or checkmate in your favor. Running out of time fails either challenge. Restart keeps the goal and initial position.
+Open **Load FEN** and choose **Free play**, **Win** or **Hold draw**. A win requires checkmate. Hold draw passes after 20 moves by each side without a pawn move or capture. The counter uses the FEN halfmove clock and resets on a pawn move or capture by either side. An actual draw or checkmate in your favor still passes immediately. Win and Free play keep the standard 50-move rule. Running out of time fails either challenge. Restart keeps the goal and initial position.
 
 Stockfish checks the position after each player move, including premoves. In Win, a score below +1.00 triggers a one-second single-line search and a score below +0.30 on that search fails the challenge. In Hold draw, both searches must score below -1.50. Scores are from the player’s perspective. Unclear results allow play to continue. These estimates can miss mistakes or end a theoretically playable game. Choose a starting position suited to the goal. The FEN dialog checks legality and game-over status, without grading the starting advantage.
 

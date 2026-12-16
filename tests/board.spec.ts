@@ -1,4 +1,20 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type Locator } from '@playwright/test'
+import { Chess } from 'chess.js'
+
+async function analysisGame(link: Locator) {
+  await expect(link).toHaveAttribute('target', '_blank')
+  const url = new URL((await link.getAttribute('href'))!)
+  expect(url.origin).toBe('https://lichess.org')
+  expect(url.pathname).toMatch(/^\/analysis\/pgn\//)
+  expect(url.hash).toBe('#last')
+  const game = new Chess()
+  game.loadPgn(
+    decodeURIComponent(url.pathname.slice('/analysis/pgn/'.length))
+      .replaceAll('_', ' ')
+      .replaceAll('+', ' '),
+  )
+  return game
+}
 
 async function board(page: Page, replies?: string[]) {
   if (replies)
@@ -111,11 +127,20 @@ test('two legal premoves take a tenth each', async ({ page }) => {
   await move('f1c4')
   await page.clock.runFor(20)
   await expect(page.locator('.queue')).toHaveText('Premoves (2)')
+  const analysis = page.getByRole('link', { name: 'Analyze on Lichess' })
+  expect((await analysisGame(analysis)).history()).toEqual(['e4'])
   await page.clock.runFor(750)
   await expect(page.getByText('Nf3')).toBeVisible()
   await page.clock.runFor(750)
   await expect(page.getByText('Bc4')).toBeVisible()
   await expect(page.locator('time')).toHaveText('00:39.8')
+  expect((await analysisGame(analysis)).history()).toEqual([
+    'e4',
+    'e5',
+    'Nf3',
+    'Nc6',
+    'Bc4',
+  ])
 })
 
 test('invalid premove clears the queue and starts the clock', async ({
@@ -309,12 +334,52 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   await expect(page.getByRole('status')).toHaveText(
     'Failed · Stockfish sees a loss',
   )
+  const analysis = page
+    .getByRole('dialog')
+    .getByRole('link', { name: 'Analyze on Lichess' })
+  const replay = await analysisGame(analysis)
+  expect(replay.history()).toEqual(['h5', 'c7'])
+  expect(replay.fen()).toBe('7K/2P5/k7/7p/8/8/8/8 b - - 0 2')
   await page.getByRole('dialog').getByText('Random position').click()
   await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
   await expect(page.getByText('Réti’s study')).toHaveCount(0)
 })
 
-test('a draw requires reaching the actual 50-move rule, checkmate passes a win', async ({
+test('Hold draw passes after 20 moves each, including on the opponent reply', async ({
+  page,
+}) => {
+  const move = await board(page, ['h8g8'])
+  await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 38 20', 'Hold draw')
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.locator('.goal')).toContainText('19/20')
+  await move('a2a3')
+  await expect(page.getByRole('status')).toHaveText('Draw successful')
+  await expect(page.locator('.row')).toHaveText('20.Ra3Kg8')
+})
+
+test('pawn moves and captures reset the draw target, which only applies to Hold draw', async ({
+  page,
+}) => {
+  const move = await board(page, ['h8g8', 'h8g8', 'h8g8', 'h8g8'])
+  for (const goal of [undefined, 'Win'] as const) {
+    await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 39 20', goal)
+    await expect(page.getByRole('status')).toHaveText('Make a move to start')
+    await move('a2a3')
+    await expect(page.getByRole('status')).toHaveText('Your move')
+  }
+  for (const fen of [
+    '7k/8/8/8/8/8/P7/7K w - - 39 20',
+    '7k/8/8/8/8/n7/R7/7K w - - 39 20',
+  ]) {
+    await loadFen(page, fen, 'Hold draw')
+    await expect(page.getByRole('status')).toHaveText('Make a move to start')
+    await move('a2a3')
+    await expect(page.getByRole('status')).toHaveText('Your move')
+    await expect(page.locator('.goal')).toContainText('0/20')
+  }
+})
+
+test('the standard 50-move draw and checkmate still take priority', async ({
   page,
 }) => {
   const move = await board(page)
@@ -322,10 +387,10 @@ test('a draw requires reaching the actual 50-move rule, checkmate passes a win',
   await expect(page.getByText('Hold the draw')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
   await move('a2a3')
-  await expect(page.getByRole('status')).toHaveText(
-    'Passed · Draw by 50-move rule',
-  )
-  await expect(page.getByText('Challenge passed!')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Draw successful')
+  await expect(
+    page.getByRole('heading', { name: 'Draw successful' }),
+  ).toBeVisible()
   await expect(page.locator('.celebrate')).toBeVisible()
   await page.keyboard.press('Escape')
   await loadFen(page, '7k/8/5KQ1/8/8/8/8/8 w - - 0 1', 'Win')
@@ -334,4 +399,6 @@ test('a draw requires reaching the actual 50-move rule, checkmate passes a win',
   await expect(page.getByRole('status')).toHaveText(
     'Passed · You won by checkmate',
   )
+  const replay = await analysisGame(page.getByRole('dialog').getByRole('link'))
+  expect(replay.isCheckmate()).toBe(true)
 })

@@ -1,0 +1,21 @@
+Endrush endgame library
+
+Exercises with IDs starting with cet- are adapted from Chess Endgame Training
+by supertorpe and contributors, distributed here under GNU GPL version 3.
+https://github.com/supertorpe/chessendgametraining
+Revision 20f1136e65ef223964319de140a629a4cc20140c
+File code/src/static/endgamedatabase.json
+
+The upstream project credits the ECO Chess Opening Codes endgame database.
+https://ecochessopeningcodes.blogspot.com/2016/01/play-chess-endgame-positions-with.html
+
+Modified by Endrush on 2026-12-14. The import selected and regrouped diagrams,
+reconstructed legal opening moves, and added IDs, titles and time presets.
+The opening moves are generated examples, not historical game records.
+
+Files included in the static build
+/endgames-LICENSE.txt   GNU General Public License version 3
+/endgames-source.json   Editable imported exercises
+/import_endgames.py     Conversion script and original database URL
+
+This material is provided without warranty.
