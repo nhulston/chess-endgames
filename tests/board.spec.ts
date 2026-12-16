@@ -25,7 +25,11 @@ async function board(page: Page, replies?: string[]) {
       onmessage=({data})=>{
         if(data==='uci')postMessage('uciok')
         if(data==='isready')postMessage('readyok')
-        if(data.startsWith('go') && replies.length)postMessage('bestmove '+replies.shift())
+        if(data.startsWith('go') && replies.length){
+          const move=replies.shift()
+          postMessage('info depth 12 multipv 1 score cp -120 pv '+move)
+          postMessage('bestmove '+move)
+        }
       }`,
       }),
     )
@@ -412,6 +416,62 @@ test('a deeper search confirms a dropped win and restart preserves the goal', as
   await expect(page.getByText('Convert the win')).toBeVisible()
   await move('e5f5')
   await expect(page.getByRole('status')).toHaveText('Your move')
+})
+
+const fortress = 'k7/1p6/1P6/KP6/8/1P5q/P7/8 w - - 2 9'
+
+test('an interrupted search cannot let the opponent reply to a losing Ka4', async ({
+  page,
+}) => {
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+      onmessage=({data})=>{
+        if(data==='uci')postMessage('uciok')
+        if(data==='isready')postMessage('readyok')
+        if(data==='go movetime 250'){
+          postMessage('info depth 12 multipv 1 score cp 800 pv h3c3')
+          postMessage('info depth 13 multipv 1 score cp 900 lowerbound pv h3d3')
+          postMessage('bestmove h3d3')
+        }
+        if(data==='go movetime 1000'){
+          postMessage('info depth 20 multipv 1 score mate 6 pv h3c3')
+          postMessage('bestmove h3c3')
+        }
+      }`,
+    }),
+  )
+  const move = await board(page)
+  await loadFen(page, fortress, 'Hold draw')
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await move('a5a4')
+  await expect(page.getByRole('status')).toHaveText(
+    'Failed · Stockfish sees a loss',
+  )
+  const game = await analysisGame(page.getByRole('dialog').getByRole('link'))
+  expect(game.history()).toEqual(['Ka4'])
+})
+
+test('Stockfish catches 9.Ka4 and undo returns to the drawing move 9.a4', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, fortress, 'Hold draw')
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('Make a move to start')
+  await move('a5a4')
+  await expect(status).toHaveText('Failed · Stockfish sees a loss')
+  await page.getByRole('dialog').getByText('Undo last move').click()
+  await expect(status).toHaveText('Your move')
+  await expect(page.locator('.row')).toHaveCount(0)
+  await move('a2a4')
+  await expect(status).toHaveText(/Your move|You’re in check/)
+  const game = await analysisGame(
+    page.getByRole('link', { name: 'Analyze on Lichess' }),
+  )
+  expect(game.history()[0]).toBe('a4')
+  expect(game.history()).toHaveLength(2)
 })
 
 test('Stockfish catches a losing pawn push in the Réti draw', async ({

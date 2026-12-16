@@ -34,7 +34,11 @@ test('only a confirmed evaluation below the goal threshold fails', () => {
     reason: 'losingPosition',
   })
   expect(evaluate('free', -500)).toBeUndefined()
-  expect(evaluate('draw', undefined, true)).toBeUndefined()
+  for (const goal of ['win', 'draw'] as const) {
+    expect(evaluate(goal, undefined)).toBe('review')
+    expect(evaluate(goal, undefined, true)).toBeUndefined()
+  }
+  expect(evaluate('free', undefined)).toBeUndefined()
 })
 
 test('verification uses the player perspective and ignores inconclusive lines', () => {

@@ -75,7 +75,8 @@ export function verifyEvaluation(
     mates,
   }: { reviewing: boolean; remaining: number; mates: Preferences['mates'] },
 ): GameResult | 'review' | undefined {
-  if (goal === 'free' || score === undefined) return
+  if (goal === 'free') return
+  if (score === undefined) return reviewing ? undefined : 'review'
   if (score >= winningScore && canAutoComplete(chess, remaining, mates))
     return { outcome: 'unfinished', challenge: 'passed', reason: 'basicMate' }
   if (!reviewing) {
