@@ -1,3 +1,4 @@
+import { createHints } from './hints'
 import { createClocks, type ClockReading } from './clocks'
 import type { Preferences } from '../settings/preferences'
 import type { Position } from '../positions'
@@ -5,6 +6,7 @@ import {
   positionResult,
   timeoutVerdict,
   verifyEvaluation,
+  verifyOutcome,
   type GameResult,
 } from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
@@ -18,6 +20,7 @@ import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
 import { samePiece } from '@lichess-org/chessground/util'
 import type { Dests, Key } from '@lichess-org/chessground/types'
+import { playerOutcome, supported, warmTables } from '../engine/tablebase'
 import { createStockfish } from '../engine/stockfishWorker'
 
 type Intent = [Key, Key]
@@ -66,6 +69,7 @@ export function createGame(
   let replyTimer: number
   let search: MoveSearch | undefined
   let reviewing = false
+  let verified = false
   let decision: Decision | undefined
   let turn: ReturnType<typeof startTurn>
   const uci: string[] = []
@@ -88,6 +92,23 @@ export function createGame(
     blockTouchScroll: true,
   })
 
+  let hintSquare: Key | undefined
+  const hints = createHints(chess, enginePosition, (from, to) => {
+    hintSquare = to ? undefined : from
+    board.set({
+      highlight: { custom: highlights() },
+      drawable: {
+        autoShapes: to ? [{ orig: from, dest: to, brush: 'blue' }] : [],
+      },
+    })
+  })
+
+  function clearHint() {
+    hints.clear()
+    hintSquare = undefined
+    board.setAutoShapes([])
+  }
+
   function highlights() {
     const custom = new Map<Key, string>()
     for (const shape of board.state.drawable.shapes)
@@ -96,10 +117,12 @@ export function createGame(
       custom.set(from, 'queued')
       custom.set(to, 'queued')
     }
+    if (hintSquare) custom.set(hintSquare, 'hint')
     return custom
   }
 
   function clearDrawings() {
+    clearHint()
     cancelDrawing(board.state)
     board.setShapes([])
   }
@@ -176,12 +199,14 @@ export function createGame(
         (!!last || resumeAt !== undefined || clocks.player.since !== null),
       canUndo: result?.challenge === 'failed' && !!lastTurn,
       result,
-      status: !ready || result ? '' : thinking ? 'Opponent’s move' : 'Your move',
+      status:
+        !ready || result ? '' : thinking ? 'Opponent’s move' : 'Your move',
     })
   }
 
   function finish(final: GameResult) {
     result = final
+    clearHint()
     clocks.stop()
     queue = []
     clearTimeout(replyTimer)
@@ -202,7 +227,7 @@ export function createGame(
     if (final) finish(final)
   }
 
-  function play(from: Key, to: Key, premove: boolean) {
+  async function play(from: Key, to: Key, premove: boolean) {
     if (disposed || result || !ready || chess.turn() !== player) return
     const times = clocks.turnStart()
     clocks.playerMoved(premove)
@@ -215,6 +240,23 @@ export function createGame(
     })
     record(played)
     if (result) return
+    verified = false
+    if (goal !== 'free' && supported(played.after)) {
+      render()
+      const outcome = await playerOutcome(played.after)
+      if (disposed || result) return
+      if (outcome) {
+        verified = true
+        const final = verifyOutcome(
+          chess,
+          goal,
+          outcome,
+          clocks.player.remaining,
+          preferences.mates,
+        )
+        if (final) return finish(final)
+      }
+    }
     clocks.startOpponent()
     turn = startTurn(
       chess,
@@ -287,9 +329,27 @@ export function createGame(
     queue = []
     render()
   }
-  function escape(event: KeyboardEvent) {
-    if (event.key === 'Escape' && !document.querySelector('dialog[open]'))
-      cancel()
+  function shortcut(event: KeyboardEvent) {
+    if (document.querySelector('dialog[open]')) return
+    if (event.key === 'Escape') {
+      clearHint()
+      return cancel()
+    }
+    if (
+      !ready ||
+      introducing ||
+      result ||
+      chess.turn() !== player ||
+      event.repeat ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      (event.target instanceof HTMLElement &&
+        event.target.matches('input, textarea, select, [contenteditable]'))
+    )
+      return
+    const key = event.key.toLowerCase()
+    if (key === 'h' || key === 's') hints.show(key === 's')
   }
   function cancelQueuedMove(event: MouseEvent) {
     if (
@@ -311,7 +371,7 @@ export function createGame(
   }
   element.addEventListener('mousedown', cancelQueuedMove, true)
   element.addEventListener('mouseup', finishDrawing)
-  window.addEventListener('keydown', escape)
+  window.addEventListener('keydown', shortcut)
   async function onMessage({ data, target }: MessageEvent<string>) {
     if (disposed || result || target !== worker) return
     if (data === 'uciok') {
@@ -346,11 +406,13 @@ export function createGame(
       const root = search
       search = undefined
       const score = root.playerScore(best)
-      const evaluation = verifyEvaluation(chess, goal, score, {
-        reviewing,
-        remaining: clocks.player.remaining,
-        mates: preferences.mates,
-      })
+      const evaluation = verified
+        ? undefined
+        : verifyEvaluation(chess, goal, score, {
+            reviewing,
+            remaining: clocks.player.remaining,
+            mates: preferences.mates,
+          })
       if (evaluation && evaluation !== 'review') {
         clocks.pause()
         if (!result) finish(evaluation)
@@ -441,6 +503,7 @@ export function createGame(
   checkResult()
   if (!result) {
     startEngine()
+    if (goal !== 'free') warmTables(fen)
     if (fen !== DEFAULT_POSITION) warmMaia(fen, blitzRating())
     render()
   }
@@ -456,13 +519,14 @@ export function createGame(
     flip: () => board.toggleOrientation(),
     destroy() {
       disposed = true
+      hints.clear()
       clocks.stop()
       clearTimeout(replyTimer)
       worker.terminate()
       element.removeEventListener('mousedown', cancelQueuedMove, true)
       element.removeEventListener('mouseup', finishDrawing)
       cancelDrawing(board.state)
-      window.removeEventListener('keydown', escape)
+      window.removeEventListener('keydown', shortcut)
       board.destroy()
     },
   }

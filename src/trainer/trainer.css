@@ -62,6 +62,10 @@ cg-board square.current-premove {
 cg-board square.last-move {
   background-color: #e6e94c80;
 }
+cg-board square.hint {
+  background-color: #68bdff99;
+  box-shadow: inset 0 0 0 4px #2475c4;
+}
 cg-board square.marked {
   background-color: #ee494999;
 }

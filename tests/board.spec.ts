@@ -398,9 +398,10 @@ test('a queued premove cannot influence Maia or the opponent scores', async ({
   expect(await rows.allTextContents()).toEqual(baseline)
 })
 
-test('a deeper search confirms a dropped win and restart preserves the goal', async ({
+test('a deeper search confirms a dropped win if the tablebase cannot load', async ({
   page,
 }) => {
+  await page.route(/syzygy.*wasm/, (route) => route.abort())
   await page.route(/stockfish.*\.js$/, (route) =>
     route.fulfill({
       contentType: 'application/javascript',
@@ -438,6 +439,45 @@ test('a deeper search confirms a dropped win and restart preserves the goal', as
 
 const fortress = 'k7/1p6/1P6/KP6/8/1P5q/P7/8 w - - 2 9'
 
+test('the tablebase stops a dropped win before the bot can reply', async ({
+  page,
+}) => {
+  const move = await board(page, [])
+  await loadFen(page, '8/4k3/8/4K3/8/4P3/8/8 w - - 0 1', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('e5e4')
+  await expect(page.getByRole('status')).toHaveText(
+    'Failed · Winning advantage lost',
+  )
+  await expect(page.locator('.row')).toHaveText('1.Ke4')
+  await expect(page.getByLabel('Opponent time')).toHaveText('00:40.0')
+})
+
+test('12.Qf6+ stays winning even when Stockfish reports a draw', async ({
+  page,
+}) => {
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+      onmessage=({data})=>{
+        if(data==='uci')postMessage('uciok')
+        if(data==='isready')postMessage('readyok')
+        if(data.startsWith('go')){
+          postMessage('info depth 18 multipv 1 score cp 0 pv f1g2')
+          postMessage('bestmove f1g2')
+        }
+      }`,
+    }),
+  )
+  const move = await board(page)
+  await loadFen(page, '1K6/8/8/8/3Q4/8/4p3/5k2 w - - 21 12', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('d4f6')
+  await expect(page.locator('.row')).toHaveText('12.Qf6+Kg2')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+})
+
 test('an interrupted search cannot let the opponent reply to a losing Ka4', async ({
   page,
 }) => {
@@ -464,9 +504,7 @@ test('an interrupted search cannot let the opponent reply to a losing Ka4', asyn
   await loadFen(page, fortress, 'Hold draw')
   await expect(page.getByRole('status')).toHaveText('Your move')
   await move('a5a4')
-  await expect(page.getByRole('status')).toHaveText(
-    'Failed · Stockfish sees a loss',
-  )
+  await expect(page.getByRole('status')).toHaveText('Failed · Losing position')
   const game = await analysisGame(page.getByRole('dialog').getByRole('link'))
   expect(game.history()).toEqual(['Ka4'])
 })
@@ -479,7 +517,7 @@ test('Stockfish catches 9.Ka4 and undo returns to the drawing move 9.a4', async 
   const status = page.getByRole('status')
   await expect(status).toHaveText('Your move')
   await move('a5a4')
-  await expect(status).toHaveText('Failed · Stockfish sees a loss')
+  await expect(status).toHaveText('Failed · Losing position')
   await page.getByRole('dialog').getByText('Undo last move').click()
   await expect(status).toHaveText('Your move')
   await expect(page.locator('.row')).toHaveCount(0)
@@ -492,7 +530,7 @@ test('Stockfish catches 9.Ka4 and undo returns to the drawing move 9.a4', async 
   expect(game.history()).toHaveLength(2)
 })
 
-test('Stockfish catches a losing pawn push in the Réti draw', async ({
+test('The tablebase catches a losing pawn push in the Réti draw', async ({
   page,
 }) => {
   const move = await board(page)
@@ -501,9 +539,7 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   await expect(page.getByText('Hold the draw')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Your move')
   await move('c6c7')
-  await expect(page.getByRole('status')).toHaveText(
-    'Failed · Stockfish sees a loss',
-  )
+  await expect(page.getByRole('status')).toHaveText('Failed · Losing position')
   const analysis = page
     .getByRole('dialog')
     .getByRole('link', { name: 'Analyze on Lichess' })
@@ -518,9 +554,7 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   )
   expect(restored.history()).toEqual(['h5'])
   await move('c6c7')
-  await expect(page.getByRole('status')).toHaveText(
-    'Failed · Stockfish sees a loss',
-  )
+  await expect(page.getByRole('status')).toHaveText('Failed · Losing position')
   await page.getByRole('dialog').getByText('Random position').click()
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page).not.toHaveURL(/#play\/reti-study$/)
@@ -530,6 +564,10 @@ test('Hold draw passes after 20 moves each, including on the opponent reply', as
   page,
 }) => {
   const move = await board(page, ['h8g8'])
+  await page.evaluate(() => {
+    document.cookie = 'mate-r=0; Path=/'
+  })
+  await page.reload()
   await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 38 20', 'Hold draw')
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.locator('.goal')).toContainText('19/20')
@@ -542,6 +580,10 @@ test('pawn moves and captures reset the draw target, which only applies to Hold 
   page,
 }) => {
   const move = await board(page, ['h8g8', 'h8g8', 'h8g8', 'h8g8'])
+  await page.evaluate(() => {
+    document.cookie = 'mate-r=0; Path=/'
+  })
+  await page.reload()
   for (const goal of [undefined, 'Win'] as const) {
     await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 39 20', goal)
     await expect(page.getByRole('status')).toHaveText('Your move')
@@ -615,6 +657,7 @@ test('the opponent can flag and restart resets both clocks', async ({
   const bot = page.getByLabel('Opponent time')
   await expect(bot).toHaveText('00:40.0')
   await move('e5f5')
+  await expect(bot).toHaveAttribute('data-running', 'true')
   await page.clock.fastForward(41000)
   await expect(page.getByRole('status')).toHaveText('Passed · You won on time')
   await expect(bot).toHaveText('00:00.0')
@@ -646,7 +689,7 @@ test('opponent clock can be disabled during play and stays off after reload', as
   await expect(toggle).not.toBeChecked()
 })
 
-test('Stockfish confirms a promotion before auto-completing either challenge', async ({
+test('The tablebase confirms a promotion before auto-completing either challenge', async ({
   page,
 }) => {
   const move = await board(page)
@@ -731,4 +774,80 @@ test('undo after flagging restores both clocks, removes the reply and locks the 
   await move('d2d4')
   await page.clock.runFor(2500)
   await expect(page.locator('.row')).toHaveText('1.d4e5')
+})
+
+test('H highlights the piece and S shows the same winning move without playing it', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, '7k/8/5KQ1/8/8/8/8/8 w - - 0 1')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  const hint = page.locator('cg-board square.hint:visible')
+  const arrows = page.locator('.cg-shapes line')
+  await page.getByTitle('Settings').click()
+  await expect(page.locator('.shortcut-help')).toContainText('On your turn')
+  await page.keyboard.press('h')
+  await page.keyboard.press('Escape')
+  await page.mouse.click(...(await square(page, 'b2')), { button: 'right' })
+  await page.keyboard.press('h')
+  await expect(hint).toBeVisible()
+  expect(await hint.evaluate((el) => Reflect.get(el, 'cgKey'))).toBe('g6')
+  await expect(arrows).toHaveCount(0)
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes [cgHash*="g6,g7"] line')).toHaveCount(1)
+  await expect(page.locator('square.marked:visible')).toHaveCount(1)
+  await expect(page.locator('.row')).toHaveCount(0)
+  await move('g6g7')
+  await expect(page.getByRole('status')).toHaveText('You won by checkmate')
+  await expect(hint).toHaveCount(0)
+  await expect(arrows).toHaveCount(0)
+})
+
+test('a solution works directly for Black and disappears on the move', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, '7K/8/5kq1/8/8/8/8/8 b - - 0 1')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes [cgHash*="g6,g7"] line')).toHaveCount(1)
+  await page.getByTitle('Flip board').click()
+  await expect(page.locator('.cg-shapes [cgHash*="g6,g7"] line')).toHaveCount(1)
+  await move('g6g7')
+  await expect(page.getByRole('status')).toHaveText('You won by checkmate')
+  await expect(page.locator('.cg-shapes line')).toHaveCount(0)
+})
+
+test('a live solution follows the changing best move and stops on Escape or play', async ({
+  page,
+}) => {
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+      onmessage = ({data}) => {
+        if (data === 'uci') postMessage('uciok')
+        if (data === 'isready') postMessage('readyok')
+        if (!data.startsWith('go infinite')) return
+        postMessage('info depth 10 multipv 1 score cp 20 pv e2e4 e7e5')
+        setTimeout(() => postMessage('info depth 18 multipv 1 score cp 25 pv d2d4 d7d5'), 700)
+      }`,
+    }),
+  )
+  const move = await board(page)
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes [cgHash*="e2,e4"] line')).toHaveCount(1)
+  await expect(page.locator('.cg-shapes [cgHash*="d2,d4"] line')).toHaveCount(1)
+  await expect(page.locator('.cg-shapes line')).toHaveCount(1)
+  await page.keyboard.press('h')
+  const hint = page.locator('square.hint:visible')
+  await expect(hint).toHaveJSProperty('cgKey', 'd2')
+  await page.keyboard.press('Escape')
+  await expect(hint).toHaveCount(0)
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes line')).toHaveCount(1)
+  await move('e2e4')
+  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes line')).toHaveCount(0)
 })

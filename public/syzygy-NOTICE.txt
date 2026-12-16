@@ -1,0 +1,12 @@
+Endrush local endgame verification
+
+The WebAssembly module embeds the three- and four-piece Syzygy WDL tables
+by Ronald de Man, downloaded from https://tablebase.lichess.ovh/tables/standard/3-4-5-wdl/.
+It uses shakmaty and shakmaty-syzygy by Niklas Fiekas and contributors
+under GNU GPL version 3 or later.
+https://github.com/niklasf/shakmaty
+https://github.com/niklasf/shakmaty-syzygy
+
+The Endrush adapter is available under the same terms without warranty.
+See /endgames-LICENSE.txt for GPLv3 and /syzygy-source.zip for the adapter,
+locked dependency versions, table checksums and rebuild script.

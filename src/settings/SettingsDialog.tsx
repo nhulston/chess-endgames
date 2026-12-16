@@ -200,6 +200,10 @@ export function SettingsDialog({ close }: { close: () => void }) {
               {rating ? 'Save settings' : 'Save rating'}
             </button>
           </div>
+          <p className="shortcut-help">
+            On your turn, press <kbd>H</kbd> for a hint or <kbd>S</kbd> for the
+            solution.
+          </p>
         </form>
       </dialog>
       {editingMates && (

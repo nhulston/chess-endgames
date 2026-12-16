@@ -8,7 +8,7 @@ const messages = {
   fiftyMoves: 'Draw by 50-move rule',
   insufficientMaterial: 'Draw by insufficient material',
   basicMate: 'Basic checkmate auto-completed',
-  losingPosition: 'Stockfish sees a loss',
+  losingPosition: 'Losing position',
   advantageLost: 'Winning advantage lost',
   engineError: 'Engine failed to load',
   drawTarget: 'Draw successful',

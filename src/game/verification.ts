@@ -77,19 +77,39 @@ export function verifyEvaluation(
 ): GameResult | 'review' | undefined {
   if (goal === 'free') return
   if (score === undefined) return reviewing ? undefined : 'review'
-  if (score >= winningScore && canAutoComplete(chess, remaining, mates))
-    return { outcome: 'unfinished', challenge: 'passed', reason: 'basicMate' }
+  if (score >= winningScore)
+    return verifyOutcome(chess, goal, 'win', remaining, mates)
   if (!reviewing) {
     if (score < (goal === 'win' ? 100 : -150)) return 'review'
     return
   }
-  if (score < -150)
+  if (score < 30)
+    return verifyOutcome(
+      chess,
+      goal,
+      score < -150 ? 'loss' : 'draw',
+      remaining,
+      mates,
+    )
+}
+
+export function verifyOutcome(
+  chess: Chess,
+  goal: Goal,
+  outcome: Outcome,
+  remaining: number,
+  mates: Preferences['mates'],
+): GameResult | undefined {
+  if (goal === 'free') return
+  if (outcome === 'win' && canAutoComplete(chess, remaining, mates))
+    return { outcome: 'unfinished', challenge: 'passed', reason: 'basicMate' }
+  if (outcome === 'loss')
     return {
       outcome: 'unfinished',
       challenge: 'failed',
       reason: 'losingPosition',
     }
-  if (goal === 'win' && score < 30)
+  if (goal === 'win' && outcome === 'draw')
     return {
       outcome: 'unfinished',
       challenge: 'failed',
