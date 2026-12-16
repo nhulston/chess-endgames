@@ -1,6 +1,14 @@
 import type { GameResult } from '../game/verification'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Undo2, RotateCcw, Shuffle, Trophy, Flag, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Undo2,
+  RotateCcw,
+  Shuffle,
+  Trophy,
+  Flag,
+  X,
+} from 'lucide-react'
 
 const messages = {
   stalemate: 'Draw by stalemate',
@@ -43,6 +51,7 @@ export function Result({
   analysis,
   retry,
   undo,
+  shuffle,
   next,
   home,
 }: {
@@ -50,7 +59,8 @@ export function Result({
   analysis: ReactNode
   retry: () => void
   undo?: () => void
-  next: () => void
+  shuffle: () => void
+  next?: () => void
   home: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -59,11 +69,19 @@ export function Result({
   }, [])
   const passed = result.challenge === 'passed'
   const draw = successfulDraw(result)
-  const randomButton = (
-    <button className={passed ? 'restart' : ''} onClick={next}>
-      <Shuffle />
-      Random position
-    </button>
+  const positionButtons = (
+    <>
+      <button className={passed ? 'restart' : ''} onClick={shuffle}>
+        <Shuffle />
+        Random position
+      </button>
+      {next && (
+        <button onClick={next}>
+          <ArrowRight />
+          Next position
+        </button>
+      )}
+    </>
   )
   return (
     <dialog className="result" ref={dialog} aria-labelledby="result-title">
@@ -93,7 +111,7 @@ export function Result({
             : 'Challenge failed'}
       </h2>
       {!draw && <p>{resultReason(result)}</p>}
-      {passed && randomButton}
+      {passed && positionButtons}
       <button className={passed ? '' : 'restart'} onClick={retry}>
         <RotateCcw />
         Retry
@@ -104,7 +122,7 @@ export function Result({
           Undo last move
         </button>
       )}
-      {!passed && randomButton}
+      {!passed && positionButtons}
       {analysis}
       <button onClick={home}>Back to library</button>
     </dialog>

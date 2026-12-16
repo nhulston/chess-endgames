@@ -45,6 +45,13 @@ export const positions = Object.keys(files)
     }))
   })
 
+export function nextPosition(id: string) {
+  const index = positions.findIndex((p) => p.id === id)
+  if (index < 0) return
+  const next = positions[index + 1]
+  if (next?.category === positions[index].category) return next
+}
+
 export function randomPosition(allowed: Difficulty[], current?: string) {
   const pool = positions.filter(
     (p) => p.id !== current && allowed.includes(p.difficulty),

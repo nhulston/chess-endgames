@@ -34,7 +34,7 @@ export function App() {
         ? '#play'
         : location.pathname + location.search
     const state = next?.id ? null : next
-    if (next && !position) history.pushState(state, '', url)
+    if (next && (next.id || !position)) history.pushState(state, '', url)
     else history.replaceState(state, '', url)
     setPosition(next)
     window.scrollTo(0, 0)

@@ -113,6 +113,12 @@ test('rating is required, persists and can be edited before training', async ({
   const first = page.url()
   await page.getByTitle('Random position').click()
   await expect(page).not.toHaveURL(first)
+  const second = page.url()
+  await page.goBack()
+  await expect(page).toHaveURL(first)
+  await expect(page.locator('cg-board')).toBeVisible()
+  await page.goForward()
+  await expect(page).toHaveURL(second)
   await expect(page.getByRole('status')).toHaveText('Your move')
   await page.getByText('Library').click()
   await expect(page.getByText('Endgame library')).toBeVisible()
@@ -152,6 +158,30 @@ test('the opening move lands before the clock starts, including on restart', asy
   await expect(page.getByText('Challenge failed')).toBeVisible()
   await page.getByText('Retry').click()
   await expect(status).toHaveText('Opponent’s move')
+})
+
+test('Next follows category order across pages and stops at the last exercise', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/#play/fund-two-steps-ahead')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  const dialog = page.getByRole('dialog')
+  const next = dialog.getByRole('button', { name: 'Next position' })
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.clock.fastForward(21000)
+  await next.click()
+  await expect(page).toHaveURL(/#play\/fund-a-decoy-on-the-wing$/)
+  await expect(dialog).toHaveCount(0)
+  await page.goBack()
+  await expect(page).toHaveURL(/#play\/fund-two-steps-ahead$/)
+
+  await page.goto('/#play/fund-counterplay-in-a-queen-ending')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.clock.fastForward(71000)
+  await expect(dialog).toBeVisible()
+  await expect(next).toHaveCount(0)
 })
 
 test('browse the imported library, play a position and return to the same page', async ({

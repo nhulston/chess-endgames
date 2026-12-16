@@ -4,7 +4,7 @@ import { EvaluationBar } from './EvaluationBar'
 import { analysisUrl } from './lichess'
 import { drawProgress, drawTarget } from '../game/verification'
 import { Result, resultStatus } from './Result'
-import type { Position } from '../positions'
+import { nextPosition, type Position } from '../positions'
 import type { Preferences } from '../settings/preferences'
 import { MaiaPanel } from './MaiaPanel'
 import { PositionDialog } from '../positions/PositionDialog'
@@ -113,6 +113,10 @@ export function Trainer({
   }, [preferences, seconds, id, position])
   const moves = state?.history ?? []
   const undo = state?.canUndo ? () => game.current?.undo() : undefined
+  const next =
+    state?.result?.challenge && position.id
+      ? nextPosition(position.id)
+      : undefined
   const analysis = (
     <a
       className="analysis-link"
@@ -317,7 +321,8 @@ export function Trainer({
           undo={undo}
           analysis={analysis}
           retry={() => restart(id + 1)}
-          next={shuffle}
+          shuffle={shuffle}
+          next={next ? () => play(next) : undefined}
           home={home}
         />
       )}
