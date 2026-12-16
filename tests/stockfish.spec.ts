@@ -80,3 +80,54 @@ test('only practical defense compares clearly lost lines beyond the normal cutof
     expect(search.candidates('f7g7', { includeLost: true })).toEqual([])
   }
 })
+
+test('the fortress prefers a queen regardless of promotion ranking', () => {
+  for (const pieces of ['qrbn', 'rnbq']) {
+    const search = new MoveSearch()
+    for (const [index, piece] of [...pieces].entries())
+      search.observe(line(index + 1, 'h2h1' + piece, 'cp 0'))
+    const best = 'h2h1' + pieces[0]
+    expect(search.choose(best)).toBe('h2h1q')
+    expect(
+      search.candidates(best, { includeLost: true }).map((c) => c.move),
+    ).toEqual(['h2h1q'])
+  }
+})
+
+test('compare promotion pieces only for the same move and within the score margin', () => {
+  const search = new MoveSearch()
+  search.observe(line(1, 'b7a8r', 'cp 20'))
+  search.observe(line(2, 'b7b8q', 'cp 10'))
+  search.observe(line(3, 'b7a8q', 'cp 0'))
+  expect(search.candidates('b7a8r').map((c) => c.move)).toEqual([
+    'b7b8q',
+    'b7a8q',
+  ])
+})
+
+test('preserve a superior or forced underpromotion', () => {
+  for (const [piece, score, queen] of [
+    ['r', 'cp 500', 'cp 0'],
+    ['b', 'cp 0', 'cp -450'],
+    ['n', 'mate 2', 'cp 900'],
+    ['n', 'cp -400', 'cp -700'],
+  ]) {
+    const search = new MoveSearch()
+    const best = 'h2h1' + piece
+    search.observe(line(1, best, score))
+    search.observe(line(2, 'h2h1q', queen))
+    expect(search.choose(best)).toBe(best)
+    expect(
+      search.candidates(best, { includeLost: true }).map((c) => c.move),
+    ).not.toContain('h2h1q')
+  }
+})
+
+test('missing queen scores never introduce a random underpromotion', () => {
+  const search = new MoveSearch()
+  search.observe(line(1, 'b8c8', 'cp 0'))
+  search.observe(line(2, 'h2h1r', 'cp 0'))
+  expect(search.choose('b8c8', () => 0.99)).toBe('b8c8')
+  search.observe(line(1, 'h2h1n', 'cp 0', 13))
+  expect(search.choose('h2h1n')).toBe('h2h1n')
+})

@@ -20,6 +20,16 @@ export function sample(
   return candidates[0].move
 }
 
+// Compare promotions on the same route before randomizing or ranking defenses.
+function preferredPromotion(line: Line, lines: Line[]) {
+  const path = line.move.slice(0, 4)
+  const best = lines.find((entry) => entry.move.startsWith(path))!
+  const queen = lines.find((entry) => entry.move === path + 'q')
+  // Without a queen score, only trust an underpromotion if Stockfish chose it.
+  if (!queen) return best === lines[0] ? best : undefined
+  return best.cp - queen.cp <= maxLoss ? queen : best
+}
+
 // Stockfish starts each update with PV 1. At timeout the remaining lines
 // can be from a previous depth or carry only upper/lower bounds.
 export class MoveSearch {
@@ -80,6 +90,8 @@ export class MoveSearch {
     const compareDefenses = includeLost && best.cp <= clearlyLost
     const candidates = new Map<string, Candidate>()
     for (const line of lines) {
+      if (line.move.length === 5 && preferredPromotion(line, lines) !== line)
+        continue
       const loss = best.cp - line.cp
       if (candidates.has(line.move) || (!compareDefenses && loss > maxLoss))
         continue
