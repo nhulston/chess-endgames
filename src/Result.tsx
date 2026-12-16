@@ -49,13 +49,11 @@ export function Result({
             : 'Challenge failed'}
       </h2>
       {reason && <p>{reason}</p>}
-      {!passed && (
-        <button className="restart" onClick={retry}>
-          <RotateCcw />
-          Retry
-        </button>
-      )}
-      <button className={passed ? 'restart' : ''} onClick={next}>
+      <button className="restart" onClick={retry}>
+        <RotateCcw />
+        Retry
+      </button>
+      <button onClick={next}>
         <Shuffle />
         Random position
       </button>

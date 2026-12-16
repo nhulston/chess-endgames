@@ -1,6 +1,12 @@
+import { Chess } from 'chess.js'
 import { expect, test } from '@playwright/test'
 import { MoveSearch } from '../src/stockfish'
-import { needsReview, failure, verdict } from '../src/verification'
+import {
+  needsReview,
+  failure,
+  verdict,
+  timeoutVerdict,
+} from '../src/verification'
 
 test('only a confirmed evaluation below the goal threshold fails', () => {
   expect(needsReview('win', 55)).toBe(true)
@@ -28,9 +34,26 @@ test('verification uses the player perspective and ignores inconclusive lines', 
   expect(score('cp 210', 4)).toBeUndefined()
 })
 
-test('winning also passes a draw challenge while a flag always fails', () => {
+test('winning also passes a draw challenge while a loss on time fails', () => {
   expect(verdict('draw', 'win', 'Checkmate')).toMatch(/^Passed/)
   expect(verdict('win', 'draw', 'Repetition')).toMatch(/^Failed/)
   for (const goal of ['win', 'draw'] as const)
     expect(verdict(goal, 'loss', 'Time’s up')).toMatch(/^Failed/)
+})
+
+test('timeout checks the material of the side with time left', () => {
+  const timeout = (white: string, black = '7k') =>
+    timeoutVerdict(
+      'free',
+      new Chess(black + '/8/8/8/8/8/' + white + '/8 b - - 0 1'),
+      false,
+    )
+  for (const white of ['K7', 'KB6', 'KN6', 'KNN5', 'KB1B4'])
+    expect(timeout(white)).toBe('Draw by insufficient material')
+  for (const white of ['KP6', 'KR6', 'KBB5', 'KBN5', 'KNNN4'])
+    expect(timeout(white)).toBe('You won on time')
+  expect(timeout('KNN5', '6rk')).toBe('You won on time')
+  const chess = new Chess('7k/8/8/8/8/8/8/KR6 w - - 0 1')
+  expect(timeoutVerdict('draw', chess, true)).toBe('Draw successful')
+  expect(timeoutVerdict('win', chess, true)).toMatch(/^Failed/)
 })

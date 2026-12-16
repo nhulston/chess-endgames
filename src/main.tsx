@@ -32,7 +32,11 @@ import '@lichess-org/chessground/assets/chessground.cburnett.css'
 import './style.css'
 import { createGame, type Snapshot } from './game'
 
-function Clock({ remaining, since }: Snapshot) {
+function Clock({
+  remaining,
+  since,
+  label,
+}: Pick<Snapshot, 'remaining' | 'since'> & { label: string }) {
   const [now, tick] = useState(() => performance.now())
   useEffect(() => {
     if (since === null) return
@@ -46,7 +50,11 @@ function Clock({ remaining, since }: Snapshot) {
     ),
   )
   return (
-    <time className={tenths <= 100 ? 'low' : ''}>
+    <time
+      aria-label={label}
+      data-running={since !== null}
+      className={tenths <= 100 ? 'low' : ''}
+    >
       {String(Math.floor(tenths / 600)).padStart(2, '0')}:
       {String(Math.floor(tenths / 10) % 60).padStart(2, '0')}
       <small>.{tenths % 10}</small>
@@ -199,6 +207,9 @@ function Trainer({
     flip(false)
     return session.destroy
   }, [seconds, id, position])
+  useLayoutEffect(() => {
+    game.current?.setOpponentClock(preferences.opponentClock)
+  }, [preferences.opponentClock, seconds, id, position])
   const moves = state?.history ?? []
   const analysis = (
     <a
@@ -246,9 +257,7 @@ function Trainer({
         <Bot />
       </i>
       Stockfish <span className="tag">19</span>
-      {goal === 'free' ? (
-        <Unlimited className="unlimited" />
-      ) : preferences.showObjective ? (
+      {goal !== 'free' && preferences.showObjective ? (
         <span className="goal">
           {goal === 'win' ? (
             'Convert the win'
@@ -262,6 +271,15 @@ function Trainer({
           )}
         </span>
       ) : null}
+      {preferences.opponentClock ? (
+        <Clock
+          label="Opponent time"
+          remaining={state?.opponentRemaining ?? seconds * 1000}
+          since={state?.opponentSince ?? null}
+        />
+      ) : (
+        goal === 'free' && <Unlimited className="unlimited" />
+      )}
     </div>
   )
   return (
@@ -315,7 +333,7 @@ function Trainer({
               <Timer />
               Your time
             </h2>
-            {state && <Clock {...state} />}
+            {state && <Clock label="Your time" {...state} />}
             <div className="options">
               {times.map((s, index) => (
                 <button

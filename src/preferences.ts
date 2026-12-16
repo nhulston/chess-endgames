@@ -1,6 +1,7 @@
 export function savedPreferences() {
   const cookies = document.cookie.split(/; */)
   return {
+    opponentClock: !cookies.includes('opponentClock=0'),
     sound: !cookies.includes('sound=0'),
     showObjective: !cookies.includes('showObjective=0'),
     showAnalysis: cookies.includes('showAnalysis=1'),

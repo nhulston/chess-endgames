@@ -110,9 +110,12 @@ test('local Stockfish replies, clock runs, restart clears the game', async ({
   const move = await board(page)
   await move('e2e4')
   await expect(page.getByRole('status')).toHaveText('Your move')
-  await expect(page.locator('time')).not.toHaveText('00:40.0')
+  await expect(page.getByLabel('Your time')).not.toHaveText('00:40.0')
+  const opponent = page.getByLabel('Opponent time')
+  await expect(opponent).not.toHaveText('00:40.0')
+  await expect(opponent).toHaveAttribute('data-running', 'false')
   await page.getByText('Restart game').click()
-  await expect(page.locator('time')).toHaveText('00:40.0')
+  await expect(page.getByLabel('Your time')).toHaveText('00:40.0')
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
 })
 
@@ -133,7 +136,7 @@ test('two legal premoves take a tenth each', async ({ page }) => {
   await expect(page.getByText('Nf3')).toBeVisible()
   await page.clock.runFor(750)
   await expect(page.getByText('Bc4')).toBeVisible()
-  await expect(page.locator('time')).toHaveText('00:39.8')
+  await expect(page.getByLabel('Your time')).toHaveText('00:39.8')
   expect((await analysisGame(analysis)).history()).toEqual([
     'e4',
     'e5',
@@ -153,7 +156,7 @@ test('invalid premove clears the queue and starts the clock', async ({
   await expect(page.locator('.queue')).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.locator('.queue')).toHaveCount(0)
-  await expect(page.locator('time')).not.toHaveText('00:40.0')
+  await expect(page.getByLabel('Your time')).not.toHaveText('00:40.0')
 })
 
 test('promotes to a queen', async ({ page }) => {
@@ -177,7 +180,7 @@ test('cancel a premove and flag on the next turn', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Your move')
   await page.clock.fastForward(41000)
   await expect(page.getByRole('status')).toHaveText('Time’s up')
-  await expect(page.locator('time')).toHaveText('00:00.0')
+  await expect(page.getByLabel('Your time')).toHaveText('00:00.0')
 })
 
 async function loadFen(page: Page, fen: string, goal?: 'Win' | 'Hold draw') {
@@ -201,7 +204,7 @@ test('black plays first, promotes, gets a real engine reply and restarts from th
   await expect(page.locator('.row')).toHaveCount(2)
   await page.getByText('Restart game').click()
   await expect(page.locator('piece.black.pawn')).toHaveCount(1)
-  await expect(page.locator('time')).toHaveText('00:40.0')
+  await expect(page.getByLabel('Your time')).toHaveText('00:40.0')
   await page.getByText('Load FEN').click()
   await page.getByText('Standard position').click()
   await page.getByRole('button', { name: 'Load position' }).click()
@@ -413,7 +416,7 @@ test('in-game settings keep the clock running and save move sounds', async ({
   const sound = page.getByRole('switch', { name: 'Move sounds' })
   await expect(sound).toBeChecked()
   await sound.uncheck()
-  const clock = page.locator('time')
+  const clock = page.getByLabel('Your time')
   const before = await clock.innerText()
   await expect(clock).not.toHaveText(before)
   await page.getByText('Save settings').click()
@@ -422,4 +425,44 @@ test('in-game settings keep the clock running and save move sounds', async ({
   await page.reload()
   await page.getByTitle('Settings').click()
   await expect(sound).not.toBeChecked()
+})
+
+test('the opponent can flag and restart resets both clocks', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, [])
+  await loadFen(page, '8/4k3/8/4K3/8/4P3/8/8 w - - 0 1', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  const bot = page.getByLabel('Opponent time')
+  await expect(bot).toHaveText('00:40.0')
+  await move('e5f5')
+  await page.clock.fastForward(41000)
+  await expect(page.getByRole('status')).toHaveText('Passed · You won on time')
+  await expect(bot).toHaveText('00:00.0')
+  await expect(page.getByLabel('Your time')).toHaveText('00:40.0')
+  const primary = page.locator('.result button.restart')
+  await expect(primary).toHaveText('Retry')
+  await expect(page.getByRole('button', { name: 'Random position' })).toBeVisible()
+  await primary.click()
+  await expect(bot).toHaveText('00:40.0')
+})
+
+test('opponent clock can be disabled during play and stays off after reload', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, [])
+  await move('e2e4')
+  await page.getByTitle('Settings').click()
+  const toggle = page.getByRole('switch', { name: 'Opponent clock' })
+  await expect(toggle).toBeChecked()
+  await toggle.uncheck()
+  await page.getByText('Save settings').click()
+  await expect(page.getByLabel('Opponent time')).toHaveCount(0)
+  await page.clock.fastForward(41000)
+  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await page.reload()
+  await page.getByTitle('Settings').click()
+  await expect(toggle).not.toBeChecked()
 })

@@ -181,6 +181,37 @@ time small {
   font-size: 0.62em;
   letter-spacing: -1px;
 }
+.player time {
+  margin: 0 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #25292c;
+  color: #dce7e2;
+  font-size: 20px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.goal + time {
+  margin-left: 4px;
+}
+.player time[data-running='true'] {
+  background: #314840;
+}
+@media (max-width: 440px) {
+  .player:has(time) {
+    gap: 6px;
+  }
+  .player:has(time) .tag {
+    display: none;
+  }
+  .player:has(time) .goal {
+    font-size: 12px;
+    text-align: right;
+  }
+  .player time {
+    font-size: 17px;
+  }
+}
 time.low,
 .queue {
   color: #ff8c82;

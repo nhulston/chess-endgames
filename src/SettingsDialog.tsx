@@ -32,6 +32,7 @@ export function SettingsDialog({ close }: { close: () => void }) {
           saveRating({ platform, value: input.current!.valueAsNumber })
           const form = new FormData(event.currentTarget)
           savePreferences({
+            opponentClock: form.has('opponentClock'),
             sound: form.has('sound'),
             showObjective: form.has('showObjective'),
             showAnalysis: form.has('showAnalysis'),
@@ -95,6 +96,15 @@ export function SettingsDialog({ close }: { close: () => void }) {
               role="switch"
               name="sound"
               defaultChecked={preferences.sound}
+            />
+          </label>
+          <label>
+            Opponent clock
+            <input
+              type="checkbox"
+              role="switch"
+              name="opponentClock"
+              defaultChecked={preferences.opponentClock}
             />
           </label>
           <label>

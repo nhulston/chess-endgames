@@ -6,6 +6,7 @@ import {
   failure,
   needsReview,
   verdict,
+  timeoutVerdict,
 } from './verification'
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating, warmMaia } from './maiaClient'
@@ -28,6 +29,8 @@ export type Snapshot = {
   queue: Intent[]
   remaining: number
   since: number | null
+  opponentRemaining: number
+  opponentSince: number | null
   over: boolean
   thinking: boolean
 }
@@ -42,13 +45,18 @@ export function createGame(
   const startFen = intro?.fen ?? fen
   const chess = new Chess(startFen)
   const player = fen.split(' ')[1]
-  const introAt = performance.now() + 2000
+  const introAt = performance.now() + 1500
   let introducing = !!intro
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
   const worker = createStockfish()
   let remaining = seconds * 1000
   let since: number | null = null
+  let opponentRemaining = remaining
+  let opponentSince: number | null = null
+  let opponentClock = true
+  let turnStarted = 0
+  let reviewStarted = 0
   let ready = false
   let result = ''
   let disposed = false
@@ -143,6 +151,8 @@ export function createGame(
       fen: chess.fen(),
       remaining,
       since,
+      opponentRemaining,
+      opponentSince,
       history: chess.history(),
       queue: [...queue],
       thinking: introducing || (thinking && active),
@@ -167,6 +177,7 @@ export function createGame(
 
   function finish(reason: string) {
     result = reason
+    opponentSince = null
     since = null
     queue = []
     clearTimeout(flagTimer)
@@ -203,8 +214,24 @@ export function createGame(
   }
 
   function flag() {
-    remaining = 0
-    finish(verdict(goal, 'loss', 'Time’s up'))
+    const playerFlagged = chess.turn() === player
+    if (playerFlagged) remaining = 0
+    else opponentRemaining = 0
+    finish(timeoutVerdict(goal, chess, playerFlagged))
+  }
+
+  function startOpponentClock() {
+    if (!opponentClock) return
+    opponentSince = performance.now()
+    flagTimer = window.setTimeout(flag, Math.ceil(opponentRemaining))
+  }
+
+  function stopOpponentClock() {
+    if (opponentSince === null) return
+    clearTimeout(flagTimer)
+    opponentRemaining -= performance.now() - opponentSince
+    opponentSince = null
+    if (opponentRemaining <= 0) flag()
   }
 
   function play(from: Key, to: Key, premove: boolean) {
@@ -218,6 +245,8 @@ export function createGame(
     )
     if (result) return
     const now = performance.now()
+    startOpponentClock()
+    turnStarted = now
     replyAt = now + 350 + Math.random() * 350
     turn = {
       fen: chess.fen(),
@@ -242,6 +271,8 @@ export function createGame(
 
   function reply(lan: string) {
     if (disposed || result) return
+    stopOpponentClock()
+    if (result) return
     collect()
     record(chess.move(lan))
     if (result) return
@@ -317,14 +348,24 @@ export function createGame(
       search = undefined
       const score = root.playerScore(best)
       if (reviewing) {
+        const elapsed = reviewStarted - turnStarted
         reviewing = false
         worker.postMessage(`setoption name MultiPV value ${multiPv}`)
         const reason = failure(goal, score)
         if (reason) return finish(reason)
         decision = undefined
-        return reply(best)
+        startOpponentClock()
+        replyTimer = window.setTimeout(
+          () => reply(best),
+          Math.max(0, 100 - elapsed),
+        )
+        render()
+        return
       }
       if (needsReview(goal, score)) {
+        stopOpponentClock()
+        if (result) return
+        reviewStarted = performance.now()
         reviewing = true
         search = new MoveSearch()
         worker.postMessage('setoption name MultiPV value 1')
@@ -368,6 +409,14 @@ export function createGame(
   }
   return {
     cancel,
+    setOpponentClock(enabled: boolean) {
+      if (enabled === opponentClock) return
+      opponentClock = enabled
+      if (result || introducing || reviewing || chess.turn() === player) return
+      if (enabled) startOpponentClock()
+      else stopOpponentClock()
+      render()
+    },
     flip: () => board.toggleOrientation(),
     destroy() {
       disposed = true

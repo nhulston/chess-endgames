@@ -54,5 +54,5 @@ test('Maia runs locally on demand and both developer shortcuts toggle the panel'
   await page.keyboard.press('Control+d')
   await expect(page.getByText('No moves yet')).toBeVisible()
   await expect(page.locator('.maia')).toHaveCount(0)
-  await expect(page.locator('time')).toHaveText('00:40.0')
+  await expect(page.getByLabel('Your time')).toHaveText('00:40.0')
 })
