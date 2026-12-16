@@ -57,10 +57,17 @@ export function positionResult(
   if (chess.isDrawByFiftyMoves()) return verdict(goal, 'draw', 'fiftyMoves')
   if (chess.isInsufficientMaterial())
     return verdict(goal, 'draw', 'insufficientMaterial')
+  if (goal !== 'draw') return
+  const tookLastPiece =
+    chess.turn() !== player &&
+    chess
+      .board()
+      .flat()
+      .every((p) => !p || p.color === player || p.type === 'k') &&
+    chess.history({ verbose: true }).at(-1)?.captured
   if (
-    goal === 'draw' &&
-    drawProgress(chess.fen()) === drawTarget &&
-    chess.history().length
+    tookLastPiece ||
+    (drawProgress(chess.fen()) === drawTarget && chess.history().length)
   )
     return { outcome: 'unfinished', challenge: 'passed', reason: 'drawTarget' }
 }

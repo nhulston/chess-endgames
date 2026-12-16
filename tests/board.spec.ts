@@ -995,3 +995,14 @@ test('a lone king returns to the pawn instead of drifting to the edge', async ({
   await move('d5d6')
   await expect(page.locator('.row')).toHaveText('9.d6Kc6')
 })
+
+test('in a draw the bot protects e3 even if Stockfish only suggests Kc2', async ({
+  page,
+}) => {
+  const move = await board(page, ['c3c2'])
+  await loadFen(page, '8/8/8/4k3/8/2K1P3/8/8 b - - 11 6', 'Hold draw')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.getByTitle('Flip board').click()
+  await move('e5e4')
+  await expect(page.locator('.row')).toHaveText(['6.Ke4', '7.Kd2'])
+})

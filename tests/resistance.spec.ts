@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { Chess } from 'chess.js'
-import { flagWeight, mistakeCost, rankDefenses } from '../src/engine/resistance'
+import {
+  drawnCandidates,
+  flagWeight,
+  mistakeCost,
+  rankDefenses,
+} from '../src/engine/resistance'
 
 const line = (move: string, cp: number) => ({ move, depth: 10, cp, pv: [move] })
 const prediction = (lan: string, probability: number) => ({
@@ -146,4 +151,16 @@ test('after Qe3, protect the pawn instead of giving away a promoted queen', () =
       expect(protect.weight).toBeGreaterThan(20 * promote.weight)
     }
   }
+})
+
+test('drawn candidates avoid free captures without Maia, unless all moves hang material', () => {
+  const fen = '7r/8/8/8/4k3/2K1P3/8/R7 w - - 12 7'
+  const [hang, protect, retreat] = ['c3c2', 'c3d2', 'c3b3'].map((move) => ({
+    ...line(move, 0),
+    weight: 1,
+  }))
+  expect(drawnCandidates(fen, [hang, protect])).toEqual([protect])
+  expect(drawnCandidates(fen, [hang, retreat])).toEqual([hang, retreat])
+  const lost = [hang, protect].map((c) => ({ ...c, cp: -600 }))
+  expect(drawnCandidates(fen, lost)).toEqual(lost)
 })

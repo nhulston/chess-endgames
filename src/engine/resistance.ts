@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js'
+import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
 import { multiPv, pvLength, type Candidate, type Line } from './stockfish'
 
@@ -49,6 +49,27 @@ function conversionDelay(fen: string, pv: string[]) {
       return i / pvLength
   }
   return 1
+}
+
+// Only compare moves that already hold the draw. Leave exchanges alone.
+export function preserveMaterial(moves: Move[]) {
+  const safe = moves.filter((move) => {
+    if (move.captured) return true
+    const board = new Chess(move.after)
+    return !board.moves({ verbose: true }).some((reply) => {
+      if (!reply.captured) return false
+      return !new Chess(reply.after).isAttacked(reply.to, move.color)
+    })
+  })
+  return safe.length ? safe : moves
+}
+
+export function drawnCandidates(fen: string, candidates: Candidate[]) {
+  if (candidates.length < 2 || Math.abs(candidates[0].cp) >= winThreshold)
+    return candidates
+  const moves = candidates.map((c) => new Chess(fen).move(c.move))
+  const preferred = preserveMaterial(moves)
+  return candidates.filter((_, i) => preferred.includes(moves[i]))
 }
 
 function freeCaptureChance(

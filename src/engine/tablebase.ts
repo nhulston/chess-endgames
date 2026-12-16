@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import { preserveMaterial } from './resistance'
 import init from './syzygy.wasm?init'
 
 type Tables = {
@@ -47,20 +48,37 @@ function probe(tables: Tables, fen: string) {
   }
 }
 
-// Both probes are made with the defending king to move.
-export async function pawnDefenses(fen: string) {
+export async function tablebaseDefenses(fen: string) {
+  if (!supported(fen)) return
+  const tables = await load()
+  if (!tables) return
+  const outcome = probe(tables, fen)
+  const chess = new Chess(fen)
+  if (outcome === 'draw') {
+    // The only way to keep the material can fall outside Stockfish's top five.
+    const draws = chess
+      .moves({ verbose: true })
+      .filter((move) => probe(tables, move.after) === 'draw')
+    if (!draws.length) return
+    return preserveMaterial(draws)
+      .filter(
+        (move) =>
+          !move.promotion ||
+          move.promotion === 'q' ||
+          !draws.some((other) => other.lan === move.from + move.to + 'q'),
+      )
+      .map((move) => move.lan)
+  }
+
   const [board, turn] = fen.split(' ')
   const pawnColor = turn === 'b' ? 'w' : 'b'
   const material = board.replace(/[0-9/]/g, '')
   if (
+    outcome !== 'win' ||
     material.length !== 3 ||
     !material.includes(pawnColor === 'w' ? 'P' : 'p')
   )
     return
-  const tables = await load()
-  if (!tables || probe(tables, fen) !== 'win') return
-
-  const chess = new Chess(fen)
   const [pawn] = chess.findPiece({ type: 'p', color: pawnColor })
   const nextRank = Number(pawn[1]) + (pawnColor === 'w' ? 1 : -1)
   const defenses = []

@@ -92,6 +92,26 @@ test('reaching the training draw target leaves the game unfinished', () => {
   expect(positionResult(chess, 'free', 'w')).toBeUndefined()
 })
 
+test('a draw challenge passes when the player captures the last opposing piece', () => {
+  const chess = new Chess('8/8/1p2k3/8/8/8/PP6/4K3 w - - 0 1')
+  const line =
+    'b3 b5 a3 Ke5 Kd1 Kd5 Ke2 Ke4 b4 Kd4 Kf2 Kc3 Ke2 Kb3 Kd2 Kxa3 Kc3 Ka4 Kc2'
+  for (const move of line.split(' ')) {
+    chess.move(move)
+    expect(positionResult(chess, 'draw', 'b')).toBeUndefined()
+  }
+  chess.move('Kxb4')
+  expect(positionResult(chess, 'draw', 'b')).toEqual({
+    outcome: 'unfinished',
+    challenge: 'passed',
+    reason: 'drawTarget',
+  })
+  expect(positionResult(chess, 'draw', 'w')).toBeUndefined()
+  expect(positionResult(chess, 'win', 'b')).toBeUndefined()
+  expect(positionResult(chess, 'free', 'b')).toBeUndefined()
+  expect(positionResult(new Chess(chess.fen()), 'draw', 'b')).toBeUndefined()
+})
+
 test('timeout checks the material of the side with time left', () => {
   const timeout = (white: string, black = '7k') =>
     timeoutVerdict(
