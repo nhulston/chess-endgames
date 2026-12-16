@@ -38,7 +38,7 @@ async function board(page: Page, replies?: string[]) {
   await page.getByText('Save rating').click()
   await page.getByText('Load FEN').click()
   await page.getByRole('button', { name: 'Load position' }).click()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   return async (lan: string) => {
     for (const key of [lan.slice(0, 2), lan.slice(2)]) {
       await page.mouse.click(...(await square(page, key)))
@@ -120,7 +120,7 @@ test('local Stockfish replies, clock runs, restart clears the game', async ({
   await expect(opponent).toHaveAttribute('data-running', 'false')
   await page.getByText('Restart game').click()
   await expect(page.getByLabel('Your time')).toHaveText('00:40.0')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
 })
 
 test('right-click marks squares and right-drag draws arrows until either side moves', async ({
@@ -264,6 +264,24 @@ async function loadFen(page: Page, fen: string, goal?: 'Win' | 'Hold draw') {
   await page.getByRole('button', { name: 'Load position' }).click()
 }
 
+test('a pawn can advance two squares onto the last move highlight with a visible dot', async ({
+  page,
+}) => {
+  const move = await board(page, ['e4f5'])
+  await loadFen(page, '8/8/8/8/4k3/8/4P3/7K w - - 0 1')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('h1g1')
+  await expect(page.getByText('Kf5', { exact: true })).toBeVisible()
+  await page.mouse.click(...(await square(page, 'e2')))
+  await expect(page.locator('square.move-dest:visible')).toHaveCount(2)
+  await expect(page.locator('square.last-move.move-dest:visible')).toHaveCSS(
+    'background-image',
+    /radial-gradient/,
+  )
+  await page.mouse.click(...(await square(page, 'e4')))
+  await expect(page.getByText('e4+', { exact: true })).toBeVisible()
+})
+
 test('a forced reply takes a short beat and charges the opponent clock', async ({
   page,
 }) => {
@@ -271,7 +289,7 @@ test('a forced reply takes a short beat and charges the opponent clock', async (
   const move = await board(page, ['h8h7'])
   await loadFen(page, '7k/8/5K2/8/8/8/R7/8 w - - 0 1')
   const status = page.getByRole('status')
-  await expect(status).toHaveText('Make a move to start')
+  await expect(status).toHaveText('Your move')
   await page.clock.pauseAt(
     new Date(await page.evaluate(() => Date.now() + 1000)),
   )
@@ -289,7 +307,7 @@ test('black plays first, promotes, gets a real engine reply and restarts from th
   const move = await board(page)
   await loadFen(page, '7k/8/8/8/8/8/p7/7K b - - 0 37')
   await expect(page.locator('.orientation-black')).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.getByText('Black', { exact: true })).toBeVisible()
   await move('h7h8')
   await expect(page.locator('.row').first()).toHaveText('37.a1=Q+')
@@ -314,7 +332,7 @@ test('invalid FEN preserves the game, valid FEN honors the halfmove clock', asyn
   await page.keyboard.press('Escape')
   await expect(page.locator('cg-board piece')).toHaveCount(32)
   await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 99 15')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('a2a3')
   await expect(page.getByRole('status')).toHaveText('Draw by 50-move rule')
   await loadFen(page, '7k/6Q1/5K2/8/8/8/8/8 b - - 0 15')
@@ -371,7 +389,7 @@ test('a queued premove cannot influence Maia or the opponent scores', async ({
     Number(await rows.first().locator('td').nth(2).innerText()),
   ).toBeGreaterThan(0)
   await page.getByText('Restart game').click()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('e2e4')
   await move('e4d5')
   await expect(page.getByText(/Premoves \(1\)/)).toBeVisible()
@@ -405,14 +423,14 @@ test('a deeper search confirms a dropped win and restart preserves the goal', as
   const move = await board(page)
   await loadFen(page, '8/4k3/8/4K3/8/4P3/8/8 w - - 0 1', 'Win')
   await expect(page.getByText('Convert the win')).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('e5e4')
   await expect(page.getByRole('status')).toHaveText(
     'Failed · Winning advantage lost',
   )
   await expect(page.locator('.row')).toHaveText('1.Ke4')
   await page.getByText('Retry').click()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.getByText('Convert the win')).toBeVisible()
   await move('e5f5')
   await expect(page.getByRole('status')).toHaveText('Your move')
@@ -444,7 +462,7 @@ test('an interrupted search cannot let the opponent reply to a losing Ka4', asyn
   )
   const move = await board(page)
   await loadFen(page, fortress, 'Hold draw')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('a5a4')
   await expect(page.getByRole('status')).toHaveText(
     'Failed · Stockfish sees a loss',
@@ -459,14 +477,14 @@ test('Stockfish catches 9.Ka4 and undo returns to the drawing move 9.a4', async 
   const move = await board(page)
   await loadFen(page, fortress, 'Hold draw')
   const status = page.getByRole('status')
-  await expect(status).toHaveText('Make a move to start')
+  await expect(status).toHaveText('Your move')
   await move('a5a4')
   await expect(status).toHaveText('Failed · Stockfish sees a loss')
   await page.getByRole('dialog').getByText('Undo last move').click()
   await expect(status).toHaveText('Your move')
   await expect(page.locator('.row')).toHaveCount(0)
   await move('a2a4')
-  await expect(status).toHaveText(/Your move|You’re in check/)
+  await expect(status).toHaveText('Your move')
   const game = await analysisGame(
     page.getByRole('link', { name: 'Analyze on Lichess' }),
   )
@@ -481,7 +499,7 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   await page.getByText('Library').click()
   await page.getByText('Réti’s study').click()
   await expect(page.getByText('Hold the draw')).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('c6c7')
   await expect(page.getByRole('status')).toHaveText(
     'Failed · Stockfish sees a loss',
@@ -504,7 +522,7 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
     'Failed · Stockfish sees a loss',
   )
   await page.getByRole('dialog').getByText('Random position').click()
-  await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page).not.toHaveURL(/#play\/reti-study$/)
 })
 
@@ -513,7 +531,7 @@ test('Hold draw passes after 20 moves each, including on the opponent reply', as
 }) => {
   const move = await board(page, ['h8g8'])
   await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 38 20', 'Hold draw')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.locator('.goal')).toContainText('19/20')
   await move('a2a3')
   await expect(page.getByRole('status')).toHaveText('Draw successful')
@@ -526,7 +544,7 @@ test('pawn moves and captures reset the draw target, which only applies to Hold 
   const move = await board(page, ['h8g8', 'h8g8', 'h8g8', 'h8g8'])
   for (const goal of [undefined, 'Win'] as const) {
     await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 39 20', goal)
-    await expect(page.getByRole('status')).toHaveText('Make a move to start')
+    await expect(page.getByRole('status')).toHaveText('Your move')
     await move('a2a3')
     await expect(page.getByRole('status')).toHaveText('Your move')
   }
@@ -535,7 +553,7 @@ test('pawn moves and captures reset the draw target, which only applies to Hold 
     '7k/8/8/8/8/n7/R7/7K w - - 39 20',
   ]) {
     await loadFen(page, fen, 'Hold draw')
-    await expect(page.getByRole('status')).toHaveText('Make a move to start')
+    await expect(page.getByRole('status')).toHaveText('Your move')
     await move('a2a3')
     await expect(page.getByRole('status')).toHaveText('Your move')
     await expect(page.locator('.goal')).toContainText('0/20')
@@ -548,7 +566,7 @@ test('the standard 50-move draw and checkmate still take priority', async ({
   const move = await board(page)
   await loadFen(page, '7k/8/8/8/8/8/R7/7K w - - 99 15', 'Hold draw')
   await expect(page.getByText('Hold the draw')).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('a2a3')
   await expect(page.getByRole('status')).toHaveText('Draw successful')
   await expect(
@@ -557,7 +575,7 @@ test('the standard 50-move draw and checkmate still take priority', async ({
   await expect(page.locator('.celebrate')).toBeVisible()
   await page.keyboard.press('Escape')
   await loadFen(page, '7k/8/5KQ1/8/8/8/8/8 w - - 0 1', 'Win')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('g6g7')
   await expect(page.getByRole('status')).toHaveText(
     'Passed · You won by checkmate',
@@ -593,7 +611,7 @@ test('the opponent can flag and restart resets both clocks', async ({
   await page.clock.install()
   const move = await board(page, [])
   await loadFen(page, '8/4k3/8/4K3/8/4P3/8/8 w - - 0 1', 'Win')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   const bot = page.getByLabel('Opponent time')
   await expect(bot).toHaveText('00:40.0')
   await move('e5f5')
@@ -634,7 +652,7 @@ test('Stockfish confirms a promotion before auto-completing either challenge', a
   const move = await board(page)
   for (const goal of ['Win', 'Hold draw'] as const) {
     await loadFen(page, '7k/P7/8/8/8/8/8/K7 w - - 0 1', goal)
-    await expect(page.getByRole('status')).toHaveText('Make a move to start')
+    await expect(page.getByRole('status')).toHaveText('Your move')
     await move('a7a8')
     await expect(page.getByRole('status')).toHaveText(
       'Passed · Basic checkmate auto-completed',
@@ -671,7 +689,7 @@ test('basic mate dialog saves custom times and leaves disabled mates blank', asy
   await page.keyboard.press('Escape')
   await page.getByText('Save settings').click()
   await loadFen(page, '7k/P7/8/8/8/8/8/K7 w - - 0 1', 'Win')
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   await move('a7a8')
   await expect(page.getByRole('status')).toHaveText('Your move')
 })
@@ -683,8 +701,9 @@ test('undo after flagging restores both clocks, removes the reply and locks the 
   const move = await board(page, ['e7e5'])
   await loadFen(page, new Chess().fen(), 'Win')
   const status = page.getByRole('status')
-  await expect(status).toHaveText('Make a move to start')
+  await expect(status).toHaveText('Your move')
   await move('e2e4')
+  await expect(page.locator('.row')).toHaveText('1.e4e5')
   await expect(status).toHaveText('Your move')
   await page.clock.fastForward(41000)
   const dialog = page.getByRole('dialog')
@@ -694,7 +713,7 @@ test('undo after flagging restores both clocks, removes the reply and locks the 
   )
   await dialog.getByRole('button', { name: 'Undo last move' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(status).toHaveText('Resuming…')
+  await expect(status).toHaveText('')
   const clock = page.getByLabel('Your time')
   await expect(clock).toHaveText('00:40.0')
   await expect(page.getByLabel('Opponent time')).toHaveText('00:40.0')
@@ -703,7 +722,7 @@ test('undo after flagging restores both clocks, removes the reply and locks the 
   await page.clock.runFor(499)
   await expect(page.locator('.row')).toHaveCount(0)
   await expect(clock).toHaveAttribute('data-running', 'false')
-  await expect(status).toHaveText('Resuming…')
+  await expect(status).toHaveText('')
   await page.clock.runFor(1)
   await expect(status).toHaveText('Your move')
   await expect(clock).toHaveAttribute('data-running', 'true')

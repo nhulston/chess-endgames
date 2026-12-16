@@ -176,23 +176,7 @@ export function createGame(
         (!!last || resumeAt !== undefined || clocks.player.since !== null),
       canUndo: result?.challenge === 'failed' && !!lastTurn,
       result,
-      status: result
-        ? ''
-        : resumeAt !== undefined
-          ? 'Resuming…'
-          : !ready
-            ? 'Loading Stockfish…'
-            : introducing
-              ? 'Opponent moves first…'
-              : thinking
-                ? reviewing
-                  ? 'Checking position…'
-                  : 'Opponent’s move'
-                : !last && clocks.player.since === null
-                  ? 'Make a move to start'
-                  : chess.isCheck()
-                    ? 'You’re in check'
-                    : 'Your move',
+      status: !ready || result ? '' : thinking ? 'Opponent’s move' : 'Your move',
     })
   }
 

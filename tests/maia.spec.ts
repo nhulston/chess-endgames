@@ -36,7 +36,7 @@ test('Maia runs locally on demand and both developer shortcuts toggle the panel'
   await page.getByText('Save rating').click()
   await page.getByText('Load FEN').click()
   await page.getByRole('button', { name: 'Load position' }).click()
-  await expect(page.getByRole('status')).toHaveText('Make a move to start')
+  await expect(page.getByRole('status')).toHaveText('Your move')
   expect(models).toHaveLength(0)
   await page.keyboard.press('Meta+d')
   const top = page.locator('.prediction').first()

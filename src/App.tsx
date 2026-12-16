@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Home } from './positions/Home'
-import { positions, type Position } from './positions'
+import { positions, randomPosition, type Position } from './positions'
 import { savedPreferences } from './settings/preferences'
 import { savedRating } from './settings/rating'
 import { SettingsDialog } from './settings/SettingsDialog'
@@ -39,6 +39,9 @@ export function App() {
     setPosition(next)
     window.scrollTo(0, 0)
   }
+  function shuffle() {
+    play(randomPosition(preferences.shuffle, position?.id))
+  }
   return (
     <>
       {position && editing !== 'setup' ? (
@@ -47,11 +50,13 @@ export function App() {
           settings={openSettings}
           position={position}
           play={play}
+          shuffle={shuffle}
           home={() => play(null)}
         />
       ) : (
         <Home
           play={play}
+          shuffle={shuffle}
           settings={openSettings}
           showObjective={preferences.showObjective}
           pages={pages}

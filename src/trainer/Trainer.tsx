@@ -4,7 +4,7 @@ import { EvaluationBar } from './EvaluationBar'
 import { analysisUrl } from './lichess'
 import { drawProgress, drawTarget } from '../game/verification'
 import { Result, resultStatus } from './Result'
-import { randomPosition, type Position } from '../positions'
+import type { Position } from '../positions'
 import type { Preferences } from '../settings/preferences'
 import { MaiaPanel } from './MaiaPanel'
 import { PositionDialog } from '../positions/PositionDialog'
@@ -32,11 +32,13 @@ export function Trainer({
   preferences,
   position,
   play,
+  shuffle,
   home,
 }: {
   settings: () => void
   preferences: Preferences
   position: Position
+  shuffle: () => void
   play: (next: Position) => void
   home: () => void
 }) {
@@ -110,7 +112,6 @@ export function Trainer({
     game.current?.setPreferences(preferences)
   }, [preferences, seconds, id, position])
   const moves = state?.history ?? []
-  const nextPosition = () => play(randomPosition(position.id))
   const undo = state?.canUndo ? () => game.current?.undo() : undefined
   const analysis = (
     <a
@@ -202,7 +203,7 @@ export function Trainer({
               restart(id + 1)
             }}
           />
-          <button title="Random position" onClick={nextPosition}>
+          <button title="Random position" onClick={shuffle}>
             <Shuffle />
           </button>
           <button
@@ -316,7 +317,7 @@ export function Trainer({
           undo={undo}
           analysis={analysis}
           retry={() => restart(id + 1)}
-          next={nextPosition}
+          next={shuffle}
           home={home}
         />
       )}

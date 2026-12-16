@@ -45,7 +45,9 @@ export const positions = Object.keys(files)
     }))
   })
 
-export function randomPosition(current?: string) {
-  const pool = positions.filter((p) => p.id !== current)
+export function randomPosition(allowed: Difficulty[], current?: string) {
+  const pool = positions.filter(
+    (p) => p.id !== current && allowed.includes(p.difficulty),
+  )
   return pool[Math.floor(Math.random() * pool.length)]
 }

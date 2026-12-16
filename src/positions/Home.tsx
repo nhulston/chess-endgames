@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { PositionDialog } from './PositionDialog'
-import { positions, randomPosition, type Position } from '.'
+import { positions, type Position } from '.'
 
 function Preview({ fen }: { fen: string }) {
   const white = fen.split(' ')[1] === 'w'
@@ -36,6 +36,7 @@ function Preview({ fen }: { fen: string }) {
 
 export function Home({
   play,
+  shuffle,
   settings,
   showObjective,
   pages,
@@ -43,6 +44,7 @@ export function Home({
 }: {
   pages: Record<string, number>
   changePage: (category: string, page: number) => void
+  shuffle: () => void
   play: (position: Position) => void
   settings: () => void
   showObjective: boolean
@@ -74,7 +76,7 @@ export function Home({
       <main className="library">
         <div className="library-heading">
           <h1>Endgame library</h1>
-          <button className="restart" onClick={() => play(randomPosition())}>
+          <button className="restart" onClick={shuffle}>
             <Shuffle />
             Random position
           </button>

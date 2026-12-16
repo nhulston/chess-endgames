@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react'
+import { difficulties } from '../positions/position'
 import { savedRating, saveRating } from './rating'
 
 export function SettingsDialog({ close }: { close: () => void }) {
@@ -21,6 +22,7 @@ export function SettingsDialog({ close }: { close: () => void }) {
   const [preferences] = useState(savedPreferences)
   const [editingMates, editMates] = useState(false)
   const [mates, setMates] = useState(preferences.mates)
+  const [shuffle, setShuffle] = useState(preferences.shuffle)
   const [rating] = useState(savedRating)
   const [platform, setPlatform] = useState(rating?.platform ?? 'chesscom')
   const lichess = platform === 'lichess'
@@ -48,6 +50,7 @@ export function SettingsDialog({ close }: { close: () => void }) {
             const form = new FormData(event.currentTarget)
             savePreferences({
               mates,
+              shuffle,
               opponentClock: form.has('opponentClock'),
               sound: form.has('sound'),
               showObjective: form.has('showObjective'),
@@ -118,6 +121,29 @@ export function SettingsDialog({ close }: { close: () => void }) {
               Maia estimates your Chess.com rating by subtracting 200 points.
             </p>
           )}
+          <fieldset className="shuffle-levels">
+            <legend>Random position difficulties</legend>
+            {difficulties.map((level) => {
+              const checked = shuffle.includes(level)
+              return (
+                <label key={level}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={checked && shuffle.length === 1}
+                    onChange={() =>
+                      setShuffle(
+                        checked
+                          ? shuffle.filter((item) => item !== level)
+                          : [...shuffle, level],
+                      )
+                    }
+                  />
+                  {level}
+                </label>
+              )
+            })}
+          </fieldset>
           <div className="play-settings">
             <label>
               Move sounds

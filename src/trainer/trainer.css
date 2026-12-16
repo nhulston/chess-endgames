@@ -57,13 +57,13 @@ cg-board,
 }
 cg-board square.queued,
 cg-board square.current-premove {
-  background: #ef464695;
+  background-color: #ef464695;
 }
 cg-board square.last-move {
-  background: #e6e94c80;
+  background-color: #e6e94c80;
 }
 cg-board square.marked {
-  background: #ee494999;
+  background-color: #ee494999;
 }
 .cg-wrap coords {
   font-weight: 700;

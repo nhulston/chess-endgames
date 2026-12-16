@@ -1,3 +1,5 @@
+import { difficulties } from '../positions/position'
+
 export const basicMates = [
   { id: 'qq', label: 'Two queens', pieces: '♛♛', seconds: 5 },
   { id: 'qr', label: 'Queen + rook', pieces: '♛♜', seconds: 5 },
@@ -10,6 +12,11 @@ export const basicMates = [
 
 export function savedPreferences() {
   const cookies = document.cookie.split(/; */)
+  const saved = cookies
+    .find((c) => c.startsWith('shuffle='))
+    ?.slice('shuffle='.length)
+    .split('-')
+  const selected = difficulties.filter((level) => saved?.includes(level))
   const mates = basicMates.map((rule) => {
     const key = 'mate-' + rule.id + '='
     const seconds = Number(
@@ -23,6 +30,9 @@ export function savedPreferences() {
   })
   return {
     mates,
+    shuffle: selected.length
+      ? selected
+      : difficulties.filter((level) => level !== 'Extreme'),
     opponentClock: !cookies.includes('opponentClock=0'),
     sound: !cookies.includes('sound=0'),
     showObjective: !cookies.includes('showObjective=0'),
@@ -32,10 +42,15 @@ export function savedPreferences() {
 
 export type Preferences = ReturnType<typeof savedPreferences>
 
-export function savePreferences({ mates, ...preferences }: Preferences) {
-  function save(name: string, value: number) {
+export function savePreferences({
+  mates,
+  shuffle,
+  ...preferences
+}: Preferences) {
+  function save(name: string, value: number | string) {
     document.cookie = `${name}=${value}; Max-Age=31536000; Path=/; SameSite=Lax`
   }
+  save('shuffle', shuffle.join('-'))
   for (const [name, enabled] of Object.entries(preferences))
     save(name, Number(enabled))
   for (const { id, seconds } of mates) save('mate-' + id, seconds)
