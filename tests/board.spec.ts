@@ -377,6 +377,17 @@ test('Stockfish catches a losing pawn push in the Réti draw', async ({
   const replay = await analysisGame(analysis)
   expect(replay.history()).toEqual(['h5', 'c7'])
   expect(replay.fen()).toBe('7K/2P5/k7/7p/8/8/8/8 b - - 0 2')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Undo last move' }).click()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  const restored = await analysisGame(
+    page.getByRole('link', { name: 'Analyze on Lichess' }),
+  )
+  expect(restored.history()).toEqual(['h5'])
+  await move('c6c7')
+  await expect(page.getByRole('status')).toHaveText(
+    'Failed · Stockfish sees a loss',
+  )
   await page.getByRole('dialog').getByText('Random position').click()
   await expect(page.getByRole('status')).toHaveText(/Your move|You’re in check/)
   await expect(page).not.toHaveURL(/#play\/reti-study$/)
@@ -548,4 +559,42 @@ test('basic mate dialog saves custom times and leaves disabled mates blank', asy
   await expect(page.getByRole('status')).toHaveText('Make a move to start')
   await move('a7a8')
   await expect(page.getByRole('status')).toHaveText('Your move')
+})
+
+test('undo after flagging restores both clocks, removes the reply and locks the board for one second', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const move = await board(page, ['e7e5'])
+  await loadFen(page, new Chess().fen(), 'Win')
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('Make a move to start')
+  await move('e2e4')
+  await expect(status).toHaveText('Your move')
+  await page.clock.fastForward(41000)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toHaveText(/Challenge failed/)
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 1000)),
+  )
+  await dialog.getByRole('button', { name: 'Undo last move' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(status).toHaveText('Resuming…')
+  const clock = page.getByLabel('Your time')
+  await expect(clock).toHaveText('00:40.0')
+  await expect(page.getByLabel('Opponent time')).toHaveText('00:40.0')
+  await page.clock.runFor(500)
+  await move('d2d4')
+  await page.clock.runFor(499)
+  await expect(page.locator('.row')).toHaveCount(0)
+  await expect(clock).toHaveAttribute('data-running', 'false')
+  await expect(status).toHaveText('Resuming…')
+  await page.clock.runFor(1)
+  await expect(status).toHaveText('Your move')
+  await expect(clock).toHaveAttribute('data-running', 'true')
+  await page.clock.runFor(200)
+  await expect(clock).toHaveText('00:39.8')
+  await move('d2d4')
+  await page.clock.runFor(750)
+  await expect(page.locator('.row')).toHaveText('1.d4e5')
 })

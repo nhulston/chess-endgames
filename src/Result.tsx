@@ -1,6 +1,6 @@
 import type { GameResult } from './verification'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { RotateCcw, Shuffle, Trophy, Flag, X } from 'lucide-react'
+import { Undo2, RotateCcw, Shuffle, Trophy, Flag, X } from 'lucide-react'
 
 const messages = {
   stalemate: 'Draw by stalemate',
@@ -42,12 +42,14 @@ export function Result({
   result,
   analysis,
   retry,
+  undo,
   next,
   home,
 }: {
   result: GameResult
   analysis: ReactNode
   retry: () => void
+  undo?: () => void
   next: () => void
   home: () => void
 }) {
@@ -96,6 +98,12 @@ export function Result({
         <RotateCcw />
         Retry
       </button>
+      {undo && (
+        <button onClick={undo}>
+          <Undo2 />
+          Undo last move
+        </button>
+      )}
       {!passed && randomButton}
       {analysis}
       <button onClick={home}>Back to library</button>

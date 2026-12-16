@@ -885,6 +885,7 @@ nav .settings {
 .game-actions .restart {
   flex: 1;
 }
+.game-actions .undo,
 .game-actions .analysis-link {
   width: 48px;
   height: 48px;

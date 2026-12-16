@@ -19,7 +19,9 @@ import {
   UserRound,
   Settings,
   ArrowDownUp,
+  Shuffle,
   RotateCcw,
+  Undo2,
   Timer,
   ListOrdered,
   X,
@@ -204,6 +206,8 @@ function Trainer({
     game.current?.setPreferences(preferences)
   }, [preferences, seconds, id, position])
   const moves = state?.history ?? []
+  const nextPosition = () => play(randomPosition(position.id))
+  const undo = state?.canUndo ? () => game.current?.undo() : undefined
   const analysis = (
     <a
       className="analysis-link"
@@ -291,6 +295,9 @@ function Trainer({
               restart(id + 1)
             }}
           />
+          <button title="Random position" onClick={nextPosition}>
+            <Shuffle />
+          </button>
           <button
             title="Flip board"
             onClick={() => {
@@ -332,7 +339,7 @@ function Trainer({
               {times.map((s, index) => (
                 <button
                   key={s}
-                  disabled={!!moves.length && !state?.result}
+                  disabled={state?.timeLocked}
                   aria-pressed={seconds === s}
                   onClick={() => setLevel(index)}
                 >
@@ -382,6 +389,16 @@ function Trainer({
               <RotateCcw />
               Restart game
             </button>
+            {undo && (
+              <button
+                className="undo"
+                onClick={undo}
+                title="Undo last move"
+                aria-label="Undo last move"
+              >
+                <Undo2 />
+              </button>
+            )}
             {analysis}
           </div>
         </aside>
@@ -389,9 +406,10 @@ function Trainer({
       {state?.result?.challenge && (
         <Result
           result={state.result}
+          undo={undo}
           analysis={analysis}
           retry={() => restart(id + 1)}
-          next={() => play(randomPosition(position.id))}
+          next={nextPosition}
           home={home}
         />
       )}

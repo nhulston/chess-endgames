@@ -28,6 +28,8 @@ export type Snapshot = {
   queue: Intent[]
   playerClock: ClockReading
   opponentClock: ClockReading
+  timeLocked: boolean
+  canUndo: boolean
   result?: GameResult
   thinking: boolean
 }
@@ -46,10 +48,14 @@ export function createGame(
   let introducing = !!intro
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
-  const worker = createStockfish()
+  let worker = createStockfish()
   const clocks = createClocks(seconds, (side) =>
     finish(timeoutVerdict(goal, chess, side === 'player')),
   )
+  let lastTurn:
+    | { ply: number; times: ReturnType<typeof clocks.turnStart> }
+    | undefined
+  let resumeAt: number | undefined
   let preferences: Preferences
   let ready = false
   let result: GameResult | undefined
@@ -148,22 +154,28 @@ export function createGame(
       history: chess.history(),
       queue: [...queue],
       thinking: introducing || (thinking && active),
+      timeLocked:
+        !result &&
+        (!!last || resumeAt !== undefined || clocks.player.since !== null),
+      canUndo: result?.challenge === 'failed' && !!lastTurn,
       result,
       status: result
         ? ''
-        : !ready
-          ? 'Loading Stockfish…'
-          : introducing
-            ? 'Opponent moves first…'
-            : thinking
-              ? reviewing
-                ? 'Checking position…'
-                : 'Opponent’s move'
-              : !last
-                ? 'Make a move to start'
-                : chess.isCheck()
-                  ? 'You’re in check'
-                  : 'Your move',
+        : resumeAt !== undefined
+          ? 'Resuming…'
+          : !ready
+            ? 'Loading Stockfish…'
+            : introducing
+              ? 'Opponent moves first…'
+              : thinking
+                ? reviewing
+                  ? 'Checking position…'
+                  : 'Opponent’s move'
+                : !last && clocks.player.since === null
+                  ? 'Make a move to start'
+                  : chess.isCheck()
+                    ? 'You’re in check'
+                    : 'Your move',
     })
   }
 
@@ -190,8 +202,10 @@ export function createGame(
 
   function play(from: Key, to: Key, premove: boolean) {
     if (disposed || result || !ready || chess.turn() !== player) return
+    const times = clocks.turnStart()
     clocks.playerMoved(premove)
     if (result) return
+    lastTurn = { ply: uci.length, times }
     record(
       chess.move({ from: from as Square, to: to as Square, promotion: 'q' }),
     )
@@ -273,13 +287,25 @@ export function createGame(
   }
   element.addEventListener('contextmenu', cancel)
   window.addEventListener('keydown', escape)
-  worker.onmessage = async ({ data }) => {
-    if (disposed || result) return
+  async function onMessage({ data, target }: MessageEvent<string>) {
+    if (disposed || result || target !== worker) return
     if (data === 'uciok') {
       worker.postMessage(`setoption name MultiPV value ${multiPv}`)
       worker.postMessage('isready')
     }
     if (data === 'readyok') {
+      if (resumeAt !== undefined) {
+        replyTimer = window.setTimeout(
+          () => {
+            resumeAt = undefined
+            ready = true
+            clocks.startPlayer()
+            render()
+          },
+          Math.max(0, resumeAt - performance.now()),
+        )
+        return
+      }
       ready = true
       if (intro)
         replyTimer = window.setTimeout(
@@ -325,16 +351,18 @@ export function createGame(
         render()
         return
       }
-      const active = () => !disposed && !result
+      const active = () => !disposed && !result && worker === target
       try {
-        decision = await defend(
+        const defense = await defend(
           turn,
           root,
           best,
           (position, moves) => analyzeReplies(worker, position, moves),
           active,
         )
+        if (active()) decision = defense
       } catch (error) {
+        if (!active()) return
         console.warn('Using Stockfish only', error)
         decision = undefined
       }
@@ -351,16 +379,48 @@ export function createGame(
       )
     }
   }
-  worker.onerror = () =>
-    finish({ outcome: 'unfinished', challenge: null, reason: 'engineError' })
+  function startEngine() {
+    worker.onmessage = onMessage
+    worker.onerror = (event) => {
+      if (!disposed && !result && event.target === worker)
+        finish({
+          outcome: 'unfinished',
+          challenge: null,
+          reason: 'engineError',
+        })
+    }
+    worker.postMessage('uci')
+  }
+
+  function undo() {
+    if (disposed || result?.challenge !== 'failed' || !lastTurn) return
+    while (uci.length > lastTurn.ply) {
+      chess.undo()
+      uci.pop()
+    }
+    clocks.restore(lastTurn.times)
+    clocks.setOpponentEnabled(preferences.opponentClock)
+    lastTurn = undefined
+    result = undefined
+    decision = undefined
+    search = undefined
+    reviewing = false
+    ready = false
+    resumeAt = performance.now() + 1000
+    worker = createStockfish()
+    startEngine()
+    render()
+  }
+
   checkResult()
   if (!result) {
-    worker.postMessage('uci')
+    startEngine()
     if (fen !== DEFAULT_POSITION) warmMaia(fen)
     render()
   }
   return {
     cancel,
+    undo,
     setPreferences(next: Preferences) {
       preferences = next
       if (result) return

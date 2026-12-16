@@ -68,6 +68,17 @@ export function createClocks(
     get opponent() {
       return clocks.opponent
     },
+    turnStart() {
+      return {
+        player: clocks.player.remaining,
+        opponent: clocks.opponent.remaining,
+      }
+    },
+    restore(times: Record<Side, number>) {
+      stop()
+      clocks.player = { remaining: times.player, since: null }
+      clocks.opponent = { remaining: times.opponent, since: null }
+    },
     startPlayer() {
       start('player')
     },
