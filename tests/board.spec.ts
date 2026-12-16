@@ -222,11 +222,15 @@ for (const left of [100, 150]) {
 test('invalid premove clears the queue and starts the clock', async ({
   page,
 }) => {
+  await page.clock.install()
   const move = await board(page, ['e7e5'])
-  await move('e2e4')
-  await move('e4e5')
-  await move('g1f3')
-  await expect(page.locator('.queue')).toBeVisible()
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  for (const lan of ['e2e4', 'e4e5', 'g1f3']) {
+    await move(lan)
+    await page.clock.runFor(20)
+  }
+  await expect(page.locator('.queue')).toHaveText('Premoves (2)')
+  await page.clock.runFor(2500)
   await expect(page.getByRole('status')).toHaveText('Your move')
   await expect(page.locator('.queue')).toHaveCount(0)
   await expect(page.getByLabel('Your time')).not.toHaveText('00:40.0')
@@ -522,6 +526,7 @@ test('Stockfish catches 9.Ka4 and undo returns to the drawing move 9.a4', async 
   await expect(status).toHaveText('Your move')
   await expect(page.locator('.row')).toHaveCount(0)
   await move('a2a4')
+  await expect(page.locator('.row')).toContainText('a4')
   await expect(status).toHaveText('Your move')
   const game = await analysisGame(
     page.getByRole('link', { name: 'Analyze on Lichess' }),
@@ -880,4 +885,92 @@ test('passed positions persist and can be unchecked in the trainer or library', 
   await expect(page.getByText('Endgame library')).toBeVisible()
   await page.reload()
   await expect(check).not.toBeChecked()
+})
+
+test('hints and evaluation share live analysis while the opponent searches separately', async ({
+  page,
+}) => {
+  const workers: string[] = []
+  page.on('worker', (worker) => {
+    if (worker.url().includes('stockfish')) workers.push(worker.url())
+  })
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+      let count = 0
+      onmessage = ({data}) => {
+        if(data==='uci')postMessage('uciok')
+        if(data==='isready')postMessage('readyok')
+        if(data==='go infinite'){
+          count++
+          postMessage('info depth 10 multipv 1 score cp '+(count===1?23:99)+' pv e2e4')
+          setTimeout(()=>postMessage('info depth 15 multipv 1 score cp 52 pv d2d4'),1500)
+        }
+        if(data==='stop')postMessage('bestmove e2e4')
+        if(data==='go movetime 250')postMessage('bestmove e7e5')
+      }
+    `,
+    }),
+  )
+  const move = await board(page)
+  await page.getByTitle('Settings').click()
+  await page.getByRole('switch', { name: 'Show evaluation bar' }).check()
+  await page.getByText('Save settings').click()
+  const bar = page.getByRole('meter')
+  await expect(bar).toHaveText('+0.2')
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes [cgHash*="e2,e4"] line')).toHaveCount(1)
+  await expect(bar).toHaveText('+0.5')
+  await expect(page.locator('.cg-shapes [cgHash*="d2,d4"] line')).toHaveCount(1)
+  expect(workers).toHaveLength(2)
+  await move('e2e4')
+  await expect(page.locator('.cg-shapes line')).toHaveCount(0)
+  await expect(page.locator('.row')).toHaveText('1.e4e5')
+  expect(workers).toHaveLength(2)
+})
+
+test('idle evaluation stops and an auto-queen hint preserves the unrestricted score', async ({
+  page,
+}) => {
+  const commands: string[] = []
+  page.on('console', (msg) => {
+    if (msg.text().startsWith('analysis:')) commands.push(msg.text().slice(9))
+  })
+  await page.route(/stockfish.*\.js$/, (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+      onmessage=({data})=>{
+        if(data==='uci')postMessage('uciok')
+        if(data==='isready')postMessage('readyok')
+        if(data==='stop'){
+          console.log('analysis:stop')
+          postMessage('bestmove a7a8n')
+        }
+        if(data==='go infinite'){
+          postMessage('info depth 15 multipv 1 score mate 3 pv a7a8n')
+        }
+        if(data.startsWith('go infinite searchmoves')){
+          console.log('analysis:'+data)
+          postMessage('info depth 15 multipv 1 score cp 35 pv e1d2')
+        }
+      }
+    `,
+    }),
+  )
+  await board(page)
+  await loadFen(page, '7k/P7/8/8/8/8/8/4K3 w - - 0 1')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.getByTitle('Settings').click()
+  await page.getByRole('switch', { name: 'Show evaluation bar' }).check()
+  await page.getByText('Save settings').click()
+  const bar = page.getByRole('meter')
+  await expect(bar).toHaveText('+M3')
+  await expect.poll(() => commands[0]).toBe('stop')
+  await page.keyboard.press('s')
+  await expect(page.locator('.cg-shapes [cgHash*="e1,d2"] line')).toHaveCount(1)
+  expect(commands[1]).toContain('a7a8q')
+  expect(commands[1]).not.toMatch(/a7a8[rbn]/)
+  await expect(bar).toHaveText('+M3')
 })

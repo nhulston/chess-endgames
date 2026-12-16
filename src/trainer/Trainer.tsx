@@ -251,7 +251,7 @@ export function Trainer({
           <div className="board-area">
             {preferences.showAnalysis && state && (
               <EvaluationBar
-                position={state.enginePosition}
+                score={state.score}
                 playerWhite={fen.split(' ')[1] === 'w'}
                 playerTurn={state.fen.split(' ')[1] === fen.split(' ')[1]}
                 flipped={flipped}

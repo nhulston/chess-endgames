@@ -8,7 +8,7 @@ import {
   winningScore,
   type Decision,
 } from './resistance'
-import { MoveSearch, multiPv, sample, type Line } from './stockfish'
+import { type MoveSearch, multiPv, sample, type Line } from './stockfish'
 
 export function startTurn(
   chess: Chess,
@@ -98,34 +98,4 @@ export async function defend(
   }
   const lines = rankDefenses(fen, remaining, candidates, forecasts, scores)
   return decision(sample(lines), lines, prediction?.predictions)
-}
-
-export function analyzeReplies(
-  worker: Worker,
-  position: string,
-  moves: string[],
-) {
-  const search = new MoveSearch(moves.length)
-  let completed: Line[] = []
-  return new Promise<Line[]>((resolve) => {
-    function observe({ data }: MessageEvent<string>) {
-      if (data.startsWith('info ')) {
-        search.observe(data)
-        const lines = search.scores()
-        if (lines.length === moves.length && lines[0].depth >= 5)
-          completed = lines
-      }
-      if (data.startsWith('bestmove ')) {
-        worker.removeEventListener('message', observe)
-        if (moves.length > multiPv)
-          worker.postMessage(`setoption name MultiPV value ${multiPv}`)
-        resolve(completed)
-      }
-    }
-    worker.addEventListener('message', observe)
-    if (moves.length > multiPv)
-      worker.postMessage(`setoption name MultiPV value ${moves.length}`)
-    worker.postMessage(position)
-    worker.postMessage('go movetime 35 searchmoves ' + moves.join(' '))
-  })
 }

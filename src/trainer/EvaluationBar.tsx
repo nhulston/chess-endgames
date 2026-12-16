@@ -1,73 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import { createStockfish } from '../engine/stockfishWorker'
-
-type Score = { position: string; value: number; mate: boolean }
-
-function startAnalysis(update: (score: Score) => void) {
-  const worker = createStockfish()
-  let ready = false
-  let active = ''
-  let requested = ''
-  function search() {
-    if (!ready || active || !requested) return
-    active = requested
-    worker.postMessage(active)
-    worker.postMessage('go movetime 350')
-  }
-  worker.onmessage = ({ data }) => {
-    if (data === 'uciok') worker.postMessage('isready')
-    if (data === 'readyok') {
-      ready = true
-      search()
-    }
-    if (data.startsWith('bestmove')) {
-      const finished = active
-      active = ''
-      if (finished !== requested) search()
-      return
-    }
-    if (!active || active !== requested || /lowerbound|upperbound/.test(data))
-      return
-    const score = data.match(/\bscore (cp|mate) (-?\d+)/)
-    if (score)
-      update({
-        position: active,
-        value: Number(score[2]),
-        mate: score[1] === 'mate',
-      })
-  }
-  worker.postMessage('uci')
-  return {
-    evaluate(position: string) {
-      requested = position
-      if (active && active !== position) worker.postMessage('stop')
-      else search()
-    },
-    destroy: () => worker.terminate(),
-  }
-}
+import type { Score } from '../engine/stockfish'
 
 export function EvaluationBar({
-  position,
+  score,
   playerWhite,
   playerTurn,
   flipped,
 }: {
-  position: string
+  score?: Score
   playerWhite: boolean
   playerTurn: boolean
   flipped: boolean
 }) {
-  const [result, setResult] = useState<Score>()
-  const engine = useRef<ReturnType<typeof startAnalysis> | null>(null)
-  useEffect(() => {
-    const session = startAnalysis(setResult)
-    engine.current = session
-    return session.destroy
-  }, [])
-  useEffect(() => engine.current?.evaluate(position), [position])
-
-  const score = result?.position === position ? result : undefined
   const sign = playerTurn ? 1 : -1
   const value = score
     ? sign *

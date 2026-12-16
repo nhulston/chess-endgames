@@ -4,6 +4,20 @@ const maxLoss = 20
 const clearlyLost = -350
 const minimumDepth = 8
 
+export type Score = { value: number; mate: boolean }
+
+export function readScore(message: string): Score | undefined {
+  if (/upperbound|lowerbound/.test(message)) return
+  const match = message.match(/\bscore (cp|mate) (-?\d+)\b/)
+  if (match) return { value: Number(match[2]), mate: match[1] === 'mate' }
+}
+
+export function enginePosition(fen: string, moves: string[]) {
+  return (
+    'position fen ' + fen + (moves.length ? ' moves ' + moves.join(' ') : '')
+  )
+}
+
 export type Line = { move: string; depth: number; cp: number; pv: string[] }
 export type Candidate = Line & { weight: number }
 
@@ -44,17 +58,10 @@ export class MoveSearch {
     if (rank === 1) this.lines.clear()
     this.lines.delete(rank)
     const depth = Number(message.match(/\bdepth (\d+)/)?.[1])
-    const score = message.match(/\bscore (cp|mate) (-?\d+)\b/)
-    const cp = Number(score?.[2])
+    const score = readScore(message)
     const move = message.match(/\bpv ([a-h][1-8][a-h][1-8][qrbn]?)\b/)?.[1]
-    if (
-      !move ||
-      !depth ||
-      !Number.isFinite(cp) ||
-      /upperbound|lowerbound/.test(message)
-    )
-      return
-    const mate = score?.[1] === 'mate'
+    if (!move || !depth || !score) return
+    const { value: cp, mate } = score
     if (rank === 1 && (mate || depth >= minimumDepth)) {
       this.top = { move, cp: mate ? Math.sign(cp) * Infinity : cp }
     }

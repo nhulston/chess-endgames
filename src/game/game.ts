@@ -1,4 +1,4 @@
-import { createHints } from './hints'
+import { createAnalysis } from './analysis'
 import { createClocks, type ClockReading } from './clocks'
 import type { Preferences } from '../settings/preferences'
 import type { Position } from '../positions'
@@ -12,9 +12,9 @@ import {
 import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
 import { blitzRating } from '../settings/rating'
 import { warmMaia } from '../engine/maia/client'
-import { startTurn, defend, analyzeReplies } from '../engine/opponent'
+import { startTurn, defend } from '../engine/opponent'
 import type { Decision } from '../engine/resistance'
-import { MoveSearch, multiPv } from '../engine/stockfish'
+import { enginePosition, type Score } from '../engine/stockfish'
 import { cancel as cancelDrawing } from '@lichess-org/chessground/draw'
 import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
@@ -27,7 +27,7 @@ type Intent = [Key, Key]
 export type Snapshot = {
   decision?: Decision
   fen: string
-  enginePosition: string
+  score?: Score
   status: string
   history: string[]
   queue: Intent[]
@@ -54,7 +54,7 @@ export function createGame(
   let introducing = !!intro
   const color = player === 'w' ? 'white' : 'black'
   const home = player === 'w' ? '1' : '8'
-  let worker = createStockfish()
+  let engine = startEngine()
   const clocks = createClocks(seconds, (side) =>
     finish(timeoutVerdict(goal, chess, side === 'player')),
   )
@@ -68,11 +68,7 @@ export function createGame(
   let disposed = false
   let queue: Intent[] = []
   let replyTimer: number
-  let search: MoveSearch | undefined
-  let reviewing = false
-  let verified = false
   let decision: Decision | undefined
-  let turn: ReturnType<typeof startTurn>
   const uci: string[] = []
   const board = Chessground(element, {
     orientation: color,
@@ -93,19 +89,24 @@ export function createGame(
     blockTouchScroll: true,
   })
 
+  let snapshot: Snapshot
   let hintSquare: Key | undefined
-  const hints = createHints(chess, enginePosition, (from, to) => {
-    hintSquare = to ? undefined : from
-    board.set({
-      highlight: { custom: highlights() },
-      drawable: {
-        autoShapes: to ? [{ orig: from, dest: to, brush: 'blue' }] : [],
-      },
-    })
-  })
+  const analysis = createAnalysis(
+    chess,
+    (from, to) => {
+      hintSquare = to ? undefined : from
+      board.set({
+        highlight: { custom: highlights() },
+        drawable: {
+          autoShapes: to ? [{ orig: from, dest: to, brush: 'blue' }] : [],
+        },
+      })
+    },
+    () => update({ ...snapshot, score: analysis.score }),
+  )
 
   function clearHint() {
-    hints.clear()
+    analysis.clear()
     hintSquare = undefined
     board.setAutoShapes([])
   }
@@ -126,12 +127,6 @@ export function createGame(
     clearHint()
     cancelDrawing(board.state)
     board.setShapes([])
-  }
-
-  function enginePosition() {
-    return (
-      'position fen ' + startFen + (uci.length ? ' moves ' + uci.join(' ') : '')
-    )
   }
 
   function render() {
@@ -186,8 +181,12 @@ export function createGame(
       drawable: { shapes: board.state.drawable.shapes },
       movable: { color: active ? color : undefined, dests },
     })
-    update({
-      enginePosition: enginePosition(),
+    analysis.sync(
+      enginePosition(startFen, uci),
+      preferences?.showAnalysis ?? false,
+    )
+    snapshot = {
+      score: analysis.score,
       decision,
       fen: chess.fen(),
       playerClock: clocks.player,
@@ -202,7 +201,8 @@ export function createGame(
       result,
       status:
         !ready || result ? '' : thinking ? 'Opponent’s move' : 'Your move',
-    })
+    }
+    update(snapshot)
   }
 
   function finish(final: GameResult) {
@@ -212,7 +212,7 @@ export function createGame(
     clocks.stop()
     queue = []
     clearTimeout(replyTimer)
-    worker.terminate()
+    engine.destroy()
     board.cancelMove()
     render()
   }
@@ -242,7 +242,7 @@ export function createGame(
     })
     record(played)
     if (result) return
-    verified = false
+    let verified = false
     if (goal !== 'free' && supported(played.after)) {
       render()
       const outcome = await playerOutcome(played.after)
@@ -260,18 +260,67 @@ export function createGame(
       }
     }
     clocks.startOpponent()
-    turn = startTurn(
+    const turn = startTurn(
       chess,
       played,
       decision,
-      enginePosition(),
+      enginePosition(startFen, uci),
       clocks.player.remaining,
       blitzRating(),
     )
-    search = new MoveSearch()
-    worker.postMessage(turn.position)
-    worker.postMessage('go movetime 250')
+    const session = engine
+    const active = () => !disposed && !result && engine === session
+    const request = session.findMove(turn.position)
     render()
+    const root = await request
+    if (!root || !active()) return
+    const { best, search } = root
+    function evaluate(score: number | undefined, reviewing: boolean) {
+      return verifyEvaluation(chess, goal, score, {
+        reviewing,
+        remaining: clocks.player.remaining,
+        mates: preferences.mates,
+      })
+    }
+    const evaluation = verified ? undefined : evaluate(root.score, false)
+    if (evaluation === 'review') {
+      clocks.pauseForReview()
+      if (result) return
+      render()
+      const review = await session.findMove(turn.position, 'review')
+      if (!review || !active()) return
+      const final = evaluate(review.score, true)
+      if (final && final !== 'review') return finish(final)
+      decision = undefined
+      const delay = clocks.resumeAfterReview()
+      replyTimer = window.setTimeout(() => reply(review.best), delay)
+      render()
+      return
+    }
+    if (evaluation) {
+      clocks.pause()
+      if (!result) finish(evaluation)
+      return
+    }
+    try {
+      const defense = await defend(turn, search, best, session.replies, active)
+      if (active()) decision = defense
+    } catch (error) {
+      if (!active()) return
+      console.warn('Using Stockfish only', error)
+      decision = undefined
+    }
+    if (!active()) return
+    const candidate = decision?.chosen ?? best
+    const move =
+      candidate === best ||
+      chess.moves({ verbose: true }).some((m) => m.lan === candidate)
+        ? candidate
+        : best
+    replyTimer = window.setTimeout(
+      () => reply(move),
+      Math.max(0, turn.replyAt(move) - performance.now()),
+    )
   }
 
   function collect() {
@@ -351,7 +400,7 @@ export function createGame(
     )
       return
     const key = event.key.toLowerCase()
-    if (key === 'h' || key === 's') hints.show(key === 's')
+    if (key === 'h' || key === 's') analysis.show(key === 's')
   }
   function cancelQueuedMove(event: MouseEvent) {
     if (
@@ -374,111 +423,37 @@ export function createGame(
   element.addEventListener('mousedown', cancelQueuedMove, true)
   element.addEventListener('mouseup', finishDrawing)
   window.addEventListener('keydown', shortcut)
-  async function onMessage({ data, target }: MessageEvent<string>) {
-    if (disposed || result || target !== worker) return
-    if (data === 'uciok') {
-      worker.postMessage(`setoption name MultiPV value ${multiPv}`)
-      worker.postMessage('isready')
-    }
-    if (data === 'readyok') {
-      if (resumeAt !== undefined) {
-        replyTimer = window.setTimeout(
-          () => {
-            resumeAt = undefined
-            ready = true
-            clocks.startPlayer()
-            render()
-          },
-          Math.max(0, resumeAt - performance.now()),
-        )
-        return
-      }
-      ready = true
-      if (intro)
-        replyTimer = window.setTimeout(
-          () => showIntro(intro.move),
-          Math.max(0, introAt - performance.now()),
-        )
-      render()
-    }
-    if (!search) return
-    if (data.startsWith('info ')) search.observe(data)
-    if (data.startsWith('bestmove ')) {
-      const best = data.split(' ')[1]
-      const root = search
-      search = undefined
-      const score = root.playerScore(best)
-      const evaluation = verified
-        ? undefined
-        : verifyEvaluation(chess, goal, score, {
-            reviewing,
-            remaining: clocks.player.remaining,
-            mates: preferences.mates,
-          })
-      if (evaluation && evaluation !== 'review') {
-        clocks.pause()
-        if (!result) finish(evaluation)
-        return
-      }
-      if (reviewing) {
-        reviewing = false
-        worker.postMessage(`setoption name MultiPV value ${multiPv}`)
-        decision = undefined
-        const delay = clocks.resumeAfterReview()
-        replyTimer = window.setTimeout(() => reply(best), delay)
-        render()
-        return
-      }
-      if (evaluation === 'review') {
-        clocks.pauseForReview()
-        if (result) return
-        reviewing = true
-        search = new MoveSearch()
-        worker.postMessage('setoption name MultiPV value 1')
-        worker.postMessage(turn.position)
-        worker.postMessage('go movetime 1000')
-        render()
-        return
-      }
-      const active = () => !disposed && !result && worker === target
-      try {
-        const defense = await defend(
-          turn,
-          root,
-          best,
-          (position, moves) => analyzeReplies(worker, position, moves),
-          active,
-        )
-        if (active()) decision = defense
-      } catch (error) {
-        if (!active()) return
-        console.warn('Using Stockfish only', error)
-        decision = undefined
-      }
-      if (!active()) return
-      const candidate = decision?.chosen ?? best
-      const move =
-        candidate === best ||
-        chess.moves({ verbose: true }).some((m) => m.lan === candidate)
-          ? candidate
-          : best
-      replyTimer = window.setTimeout(
-        () => reply(move),
-        Math.max(0, turn.replyAt(move) - performance.now()),
-      )
-    }
-  }
   function startEngine() {
-    worker.onmessage = onMessage
-    worker.onerror = (event) => {
-      if (!disposed && !result && event.target === worker)
+    return createStockfish({
+      ready() {
+        if (resumeAt !== undefined) {
+          replyTimer = window.setTimeout(
+            () => {
+              resumeAt = undefined
+              ready = true
+              clocks.startPlayer()
+              render()
+            },
+            Math.max(0, resumeAt - performance.now()),
+          )
+          return
+        }
+        ready = true
+        if (intro)
+          replyTimer = window.setTimeout(
+            () => showIntro(intro.move),
+            Math.max(0, introAt - performance.now()),
+          )
+        render()
+      },
+      error() {
         finish({
           outcome: 'unfinished',
           challenge: null,
           reason: 'engineError',
         })
-    }
-    worker.postMessage('uci')
+      },
+    })
   }
 
   function undo() {
@@ -493,18 +468,14 @@ export function createGame(
     lastTurn = undefined
     result = undefined
     decision = undefined
-    search = undefined
-    reviewing = false
     ready = false
     resumeAt = performance.now() + 1000
-    worker = createStockfish()
-    startEngine()
+    engine = startEngine()
     render()
   }
 
   checkResult()
   if (!result) {
-    startEngine()
     if (goal !== 'free') warmTables(fen)
     if (fen !== DEFAULT_POSITION) warmMaia(fen, blitzRating())
     render()
@@ -514,17 +485,16 @@ export function createGame(
     undo,
     setPreferences(next: Preferences) {
       preferences = next
-      if (result) return
-      clocks.setOpponentEnabled(next.opponentClock)
+      if (!result) clocks.setOpponentEnabled(next.opponentClock)
       render()
     },
     flip: () => board.toggleOrientation(),
     destroy() {
       disposed = true
-      hints.clear()
+      analysis.destroy()
       clocks.stop()
       clearTimeout(replyTimer)
-      worker.terminate()
+      engine.destroy()
       element.removeEventListener('mousedown', cancelQueuedMove, true)
       element.removeEventListener('mouseup', finishDrawing)
       cancelDrawing(board.state)
