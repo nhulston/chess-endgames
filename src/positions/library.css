@@ -104,6 +104,10 @@
   color: #a2d9ff;
   background: #233948;
 }
+.difficulty[data-level='Beginner'] {
+  color: #8fe6e4;
+  background: #1c3d40;
+}
 .difficulty[data-level='Easy'] {
   color: #a6e9bf;
   background: #223c31;

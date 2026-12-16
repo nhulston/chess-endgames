@@ -32,7 +32,9 @@ export function savedPreferences() {
     mates,
     shuffle: selected.length
       ? selected
-      : difficulties.filter((level) => level !== 'Extreme'),
+      : difficulties.filter(
+          (level) => level !== 'Beginner' && level !== 'Extreme',
+        ),
     opponentClock: !cookies.includes('opponentClock=0'),
     sound: !cookies.includes('sound=0'),
     showObjective: !cookies.includes('showObjective=0'),

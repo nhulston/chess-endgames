@@ -251,6 +251,31 @@ test('the library difficulty stays fixed through a time change and reload', asyn
   await expect(badge).toHaveText(/^(Easy|Medium|Hard)$/)
 })
 
+test('Fundamentals starts with Beginner drills and supports Beginner-only shuffle', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const beginner = page.getByRole('checkbox', { name: 'Beginner' })
+  await expect(beginner).not.toBeChecked()
+  await beginner.check()
+  for (const name of ['Easy', 'Medium', 'Hard'])
+    await page.getByRole('checkbox', { name, exact: true }).uncheck()
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  const first = page.locator('.library section').first()
+  await expect(first.getByRole('heading')).toHaveText('Fundamentals')
+  const card = first.getByRole('link').first()
+  await expect(card).toContainText('Distant opposition')
+  await expect(card.locator('.difficulty')).toHaveText('Beginner')
+  await card.click()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expect(page.locator('nav .difficulty')).toHaveText('Beginner')
+  await page.reload()
+  await page.getByTitle('Random position').click()
+  await expect(page).not.toHaveURL(/fund-distant-opposition$/)
+  await expect(page.locator('nav .difficulty')).toHaveText('Beginner')
+})
+
 test('shuffle honors saved difficulties without hiding library entries', async ({
   page,
 }) => {

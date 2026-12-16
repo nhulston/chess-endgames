@@ -1,6 +1,12 @@
 import { Chess, validateFen, type Square } from 'chess.js'
 
-export const difficulties = ['Easy', 'Medium', 'Hard', 'Extreme'] as const
+export const difficulties = [
+  'Beginner',
+  'Easy',
+  'Medium',
+  'Hard',
+  'Extreme',
+] as const
 export type Difficulty = (typeof difficulties)[number]
 
 export function positionError(fen: string) {
