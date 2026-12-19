@@ -156,12 +156,17 @@ function canAutoComplete(
   remaining: number,
   mates: Preferences['mates'],
 ) {
+  if (!mates.length) return false
+  const pieces = chess.board().flat()
+  if (pieces.some((p) => p?.color === chess.turn() && p.type !== 'k'))
+    return false
+  const replies = chess.moves({ verbose: true })
   const material = { q: 0, r: 0, n: 0, b: new Set<string>() }
-  for (const piece of chess.board().flat()) {
-    if (!piece || piece.type === 'k') continue
-    if (piece.color === chess.turn()) return false
+  for (const piece of pieces) {
+    if (!piece || piece.type === 'k' || piece.type === 'p') continue
+    if (replies.some((move) => move.to === piece.square)) continue
     if (piece.type === 'b') material.b.add(chess.squareColor(piece.square)!)
-    else if (piece.type !== 'p') material[piece.type]++
+    else material[piece.type]++
   }
   const matches = {
     qq: material.q >= 2,

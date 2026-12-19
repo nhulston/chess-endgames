@@ -197,6 +197,11 @@ test('basic mate defaults require a lone king, winning evaluation and sufficient
   }
   for (const rank of ['Q5p1', 'BN6', 'B1B5', 'NN6', 'P7'])
     expect(canAutoComplete(board(rank), 'win', 90000, 500)).toBe(false)
+  const defended = new Chess('8/8/8/3Qk3/2K5/8/8/8 b - - 0 1')
+  expect(canAutoComplete(defended, 'win', 20000, 500)).toBe(true)
+  const hanging = new Chess('8/8/8/3Qk3/8/8/8/K6R b - - 0 1')
+  expect(canAutoComplete(hanging, 'win', 19999, 500)).toBe(false)
+  expect(canAutoComplete(hanging, 'win', 20000, 500)).toBe(true)
   const queen = board('Q7')
   for (const score of [undefined, 0, -500])
     expect(canAutoComplete(queen, 'win', 20000, score)).toBe(false)

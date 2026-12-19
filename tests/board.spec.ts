@@ -743,6 +743,20 @@ test('opponent clock can be disabled during play and stays off after reload', as
   await expect(toggle).not.toBeChecked()
 })
 
+test('a winning promotion must survive an immediate king capture to auto-complete', async ({
+  page,
+}) => {
+  const move = await board(page, ['b7a8'])
+  await loadFen(page, '8/Pk5P/8/8/8/8/8/4K3 w - - 0 1', 'Win')
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('Your move')
+  await move('a7a8')
+  await expect(page.locator('.row')).toHaveText('1.a8=Q+Kxa8')
+  await expect(status).toHaveText('Your move')
+  await move('h7h8')
+  await expect(status).toHaveText('Passed · Basic checkmate auto-completed')
+})
+
 test('The tablebase confirms a promotion before auto-completing either challenge', async ({
   page,
 }) => {
