@@ -132,6 +132,25 @@ export function createSession(worker: Worker, events: SessionEvents = {}) {
     })
   }
 
+  function variations(
+    position: string,
+    count: number,
+    update: (lines: Line[]) => void,
+  ) {
+    const search = new MoveSearch(count)
+    run({
+      position,
+      count,
+      command: 'go movetime 5000',
+      info(data) {
+        search.observe(data)
+        const lines = search.scores()
+        if (lines.length === count && data.includes(' pv ')) update(lines)
+      },
+      finish() {},
+    })
+  }
+
   function analyze(
     position: string,
     update: (score?: Score, move?: string) => void,
@@ -154,5 +173,5 @@ export function createSession(worker: Worker, events: SessionEvents = {}) {
     })
   }
 
-  return { findMove, replies, analyze, cancel, destroy }
+  return { findMove, replies, variations, analyze, cancel, destroy }
 }

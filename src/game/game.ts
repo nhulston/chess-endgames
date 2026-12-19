@@ -9,12 +9,17 @@ import {
   verifyOutcome,
   type GameResult,
 } from './verification'
-import { Chess, DEFAULT_POSITION, type Square } from 'chess.js'
+import { Chess, DEFAULT_POSITION, type Move, type Square } from 'chess.js'
 import { blitzRating } from '../settings/rating'
 import { warmMaia } from '../engine/maia/client'
 import { startTurn, defend } from '../engine/opponent'
 import type { Decision } from '../engine/resistance'
-import { enginePosition, type Score } from '../engine/stockfish'
+import {
+  enginePosition,
+  multiPv,
+  type Line,
+  type Score,
+} from '../engine/stockfish'
 import { cancel as cancelDrawing } from '@lichess-org/chessground/draw'
 import { Chessground } from '@lichess-org/chessground'
 import { read, write } from '@lichess-org/chessground/fen'
@@ -28,6 +33,11 @@ export type Snapshot = {
   decision?: Decision
   fen: string
   score?: Score
+  showBar: boolean
+  ply: number
+  linesOpen: boolean
+  lines: Line[]
+  terminal: boolean
   status: string
   history: string[]
   queue: Intent[]
@@ -70,7 +80,14 @@ export function createGame(
   let queue: Intent[] = []
   let replyTimer: number
   let decision: Decision | undefined
-  const uci: string[] = []
+  const moves: Move[] = []
+  let ply = 0
+  let linesOpen = false
+  const positionAt = (index: number) =>
+    enginePosition(
+      startFen,
+      moves.slice(0, index).map((m) => m.lan),
+    )
   const board = Chessground(element, {
     orientation: color,
     fen: startFen,
@@ -103,7 +120,7 @@ export function createGame(
         },
       })
     },
-    () => update({ ...snapshot, score: analysis.score }),
+    () => update({ ...snapshot, score: analysis.score, lines: analysis.lines }),
   )
 
   function clearHint() {
@@ -116,7 +133,7 @@ export function createGame(
     const custom = new Map<Key, string>()
     for (const shape of board.state.drawable.shapes)
       if (!shape.dest) custom.set(shape.orig, 'marked')
-    for (const [from, to] of queue) {
+    for (const [from, to] of ply === moves.length ? queue : []) {
       custom.set(from, 'queued')
       custom.set(to, 'queued')
     }
@@ -133,7 +150,10 @@ export function createGame(
   function render() {
     if (disposed) return
     const thinking = chess.turn() !== player
-    const active = !result && (ready || !!introPhase)
+    const live = ply === moves.length
+    const last = moves[ply - 1]
+    const displayed = live ? chess : new Chess(last?.after ?? startFen)
+    const active = live && !result && (ready || !!introPhase)
     const moving = introPhase === 'moving'
     const dests: Dests = new Map()
     if (active && !thinking)
@@ -141,8 +161,8 @@ export function createGame(
         if (!dests.has(from)) dests.set(from, [])
         dests.get(from)!.push(to)
       }
-    const pieces = read(moving ? fen : chess.fen())
-    for (const [from, to] of queue) {
+    const pieces = read(moving ? fen : displayed.fen())
+    for (const [from, to] of ply === moves.length ? queue : []) {
       const piece = pieces.get(from)
       if (!piece || piece.color !== color) break
       pieces.delete(from)
@@ -171,31 +191,44 @@ export function createGame(
       const after = pieces.get(origin)
       if (!before || !after || !samePiece(before, after)) board.cancelMove()
     }
-    const last = moving ? intro?.move : uci.at(-1)
+    const lan = moving ? intro?.move : last?.lan
     board.set({
       fen: write(pieces),
-      turnColor: chess.turn() === 'b' ? 'black' : 'white',
-      lastMove: last
-        ? [last.slice(0, 2) as Key, last.slice(2, 4) as Key]
+      turnColor: displayed.turn() === 'b' ? 'black' : 'white',
+      lastMove: lan
+        ? [lan.slice(0, 2) as Key, lan.slice(2, 4) as Key]
         : undefined,
-      check: !moving && !queue.length && chess.isCheck(),
+      check: !moving && (!live || !queue.length) && displayed.isCheck(),
       highlight: { custom: highlights() },
       drawable: { shapes: board.state.drawable.shapes },
       movable: { color: active ? color : undefined, dests },
     })
+    const showBar = result
+      ? (preferences?.showAfterDrill ?? true)
+      : (preferences?.showAnalysis ?? false)
+    const terminal = !!result && live && chess.isGameOver()
+    const count =
+      linesOpen && !terminal ? Math.min(multiPv, displayed.moves().length) : 0
     analysis.sync(
-      enginePosition(startFen, uci),
-      preferences?.showAnalysis ?? false,
+      positionAt(ply),
+      showBar,
+      count,
+      terminal ? { value: 0, mate: chess.isCheckmate() } : undefined,
     )
     snapshot = {
+      ply,
+      linesOpen,
+      terminal,
+      showBar,
+      lines: analysis.lines,
       score: analysis.score,
       decision,
-      fen: chess.fen(),
+      fen: displayed.fen(),
       playerClock: clocks.player,
       opponentClock: clocks.opponent,
-      history: chess.history(),
+      history: moves.map((m) => m.san),
       queue: [...queue],
-      thinking: thinking && active,
+      thinking: thinking && !result,
       canUndo: result?.challenge === 'failed' && !!lastTurn,
       result,
       status:
@@ -206,6 +239,8 @@ export function createGame(
 
   function finish(final: GameResult) {
     result = final
+    ply = moves.length
+    linesOpen = true
     if (final.challenge === 'passed') onPass()
     clearHint()
     clocks.stop()
@@ -218,7 +253,7 @@ export function createGame(
 
   function record(move: ReturnType<Chess['move']>) {
     clearDrawings()
-    uci.push(move.lan)
+    ply = moves.push(move)
     sound(!!move.captured)
     checkResult()
   }
@@ -229,11 +264,18 @@ export function createGame(
   }
 
   async function play(from: Key, to: Key, premove: boolean) {
-    if (disposed || result || !ready || chess.turn() !== player) return
+    if (
+      disposed ||
+      result ||
+      !ready ||
+      ply !== moves.length ||
+      chess.turn() !== player
+    )
+      return
     const times = clocks.turnStart()
     clocks.playerMoved(premove)
     if (result) return
-    lastTurn = { ply: uci.length, times }
+    lastTurn = { ply: moves.length, times }
     const played = chess.move({
       from: from as Square,
       to: to as Square,
@@ -263,7 +305,7 @@ export function createGame(
       chess,
       played,
       decision,
-      enginePosition(startFen, uci),
+      positionAt(moves.length),
       clocks.player.remaining,
       blitzRating(),
     )
@@ -324,7 +366,14 @@ export function createGame(
 
   function collect() {
     const pending = board.state.premovable.current
-    if (disposed || result || !pending || chess.turn() === player) return
+    if (
+      disposed ||
+      result ||
+      ply !== moves.length ||
+      !pending ||
+      chess.turn() === player
+    )
+      return
     board.cancelPremove()
     queue.push(pending)
     render()
@@ -375,8 +424,40 @@ export function createGame(
     queue = []
     render()
   }
+  function seek(index: number) {
+    if (disposed || introPhase || (!ready && !result)) return
+    const target = Math.max(0, Math.min(moves.length, index))
+    if (target === ply) return
+    board.cancelMove()
+    clearDrawings()
+    ply = target
+    render()
+  }
+
   function shortcut(event: KeyboardEvent) {
-    if (document.querySelector('dialog[open]')) return
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      (event.target instanceof HTMLElement &&
+        event.target.matches('input, textarea, select, [contenteditable]'))
+    )
+      return
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+    const navigation: Record<string, number> = {
+      ArrowLeft: ply - 1,
+      ArrowRight: ply + 1,
+      ArrowUp: 0,
+      ArrowDown: moves.length,
+    }
+    if (Object.hasOwn(navigation, event.key)) {
+      if (dialog && !dialog.classList.contains('result')) return
+      event.preventDefault()
+      dialog?.close()
+      seek(navigation[event.key])
+      return
+    }
+    if (dialog) return
     if (event.key === 'Escape') {
       clearHint()
       return cancel()
@@ -384,13 +465,9 @@ export function createGame(
     if (
       !ready ||
       result ||
+      ply !== moves.length ||
       chess.turn() !== player ||
-      event.repeat ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey ||
-      (event.target instanceof HTMLElement &&
-        event.target.matches('input, textarea, select, [contenteditable]'))
+      event.repeat
     )
       return
     const key = event.key.toLowerCase()
@@ -452,11 +529,13 @@ export function createGame(
 
   function undo() {
     if (disposed || result?.challenge !== 'failed' || !lastTurn) return
-    while (uci.length > lastTurn.ply) {
+    while (moves.length > lastTurn.ply) {
       chess.undo()
-      uci.pop()
+      moves.pop()
     }
     clearDrawings()
+    ply = moves.length
+    linesOpen = false
     clocks.restore(lastTurn.times)
     clocks.setOpponentEnabled(preferences.opponentClock)
     lastTurn = undefined
@@ -477,6 +556,12 @@ export function createGame(
   return {
     cancel,
     undo,
+    seek,
+    showLines(open: boolean) {
+      if (!result) return
+      linesOpen = open
+      render()
+    },
     setPreferences(next: Preferences) {
       preferences = practiceMate ? { ...next, mates: [] } : next
       if (!result) clocks.setOpponentEnabled(next.opponentClock)

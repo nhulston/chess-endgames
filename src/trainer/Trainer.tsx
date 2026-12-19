@@ -1,3 +1,4 @@
+import { MovePanel } from './MovePanel'
 import {
   defaultSeconds,
   minSeconds,
@@ -36,9 +37,6 @@ import {
   RotateCcw,
   Undo2,
   Timer,
-  ListOrdered,
-  X,
-  NotebookPen,
   Infinity as Unlimited,
 } from 'lucide-react'
 import { createGame, type Snapshot } from '../game/game'
@@ -62,10 +60,8 @@ export function Trainer({
 }) {
   const { fen, goal, id: exerciseId } = position
   const startFen = position.intro?.fen ?? fen
-  const [, firstSide, , , , fullMove] = startFen.split(' ')
   const node = useRef<HTMLDivElement>(null)
   const game = useRef<ReturnType<typeof createGame> | null>(null)
-  const log = useRef<HTMLDivElement>(null)
   const [nextSeconds, setNextSeconds] = useState(() => savedSeconds(position))
   const [attempt, setAttempt] = useState({ position, seconds: nextSeconds })
   if (attempt.position !== position) {
@@ -151,7 +147,7 @@ export function Trainer({
       title="Analyze on Lichess"
       href={analysisUrl(
         startFen,
-        moves,
+        moves.slice(0, state?.ply),
         state?.fen ?? startFen,
         (fen.split(' ')[1] === 'b') !== flipped,
       )}
@@ -162,10 +158,8 @@ export function Trainer({
       <span>Analyze on Lichess</span>
     </a>
   )
-  const cells = firstSide === 'b' && moves.length ? ['', ...moves] : moves
-  useLayoutEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [moves.length, developer])
+  const playerTurn = state?.fen.split(' ')[1] === fen.split(' ')[1]
+  const reviewing = state && state.ply < moves.length
   const player = (
     <div className="player">
       <i>
@@ -175,6 +169,15 @@ export function Trainer({
       <span className="tag">
         {fen.split(' ')[1] === 'w' ? 'White' : 'Black'}
       </span>
+      {reviewing && (
+        <button
+          className="return-live"
+          data-ended={!!state.result}
+          onClick={() => game.current?.seek(moves.length)}
+        >
+          {state.result ? 'Final position' : 'Back to live'} <ArrowRight />
+        </button>
+      )}
       <span
         className="status"
         data-failed={state?.result?.challenge === 'failed'}
@@ -262,11 +265,11 @@ export function Trainer({
         <section className="table">
           {flipped ? player : bot}
           <div className="board-area">
-            {preferences.showAnalysis && state && (
+            {state?.showBar && (
               <EvaluationBar
                 score={state.score}
                 playerWhite={fen.split(' ')[1] === 'w'}
-                playerTurn={state.fen.split(' ')[1] === fen.split(' ')[1]}
+                playerTurn={playerTurn}
                 flipped={flipped}
               />
             )}
@@ -306,38 +309,16 @@ export function Trainer({
           {developer && state ? (
             <MaiaPanel state={state} />
           ) : (
-            <section className="moves">
-              <h2>
-                <ListOrdered />
-                Move history <span>{moves.length}</span>
-              </h2>
-              <div className="log" ref={log}>
-                {!moves.length && (
-                  <div className="empty">
-                    <NotebookPen />
-                    No moves yet
-                  </div>
-                )}
-                {cells.map(
-                  (move, i) =>
-                    i % 2 === 0 && (
-                      <div className="row" key={i}>
-                        <span>{i / 2 + Number(fullMove)}.</span>
-                        <b>{move}</b>
-                        <b>{cells[i + 1]}</b>
-                      </div>
-                    ),
-                )}
-              </div>
-              {!!state?.queue.length && (
-                <button
-                  className="queue"
-                  onClick={() => game.current?.cancel()}
-                >
-                  Premoves ({state.queue.length})<X />
-                </button>
-              )}
-            </section>
+            state && (
+              <MovePanel
+                state={state}
+                startFen={startFen}
+                playerTurn={playerTurn}
+                seek={(ply) => game.current?.seek(ply)}
+                showLines={(open) => game.current?.showLines(open)}
+                cancel={() => game.current?.cancel()}
+              />
+            )
           )}
           <div className="game-actions">
             {advance && (

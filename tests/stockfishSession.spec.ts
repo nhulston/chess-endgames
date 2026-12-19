@@ -87,3 +87,21 @@ test('worker failure settles pending work and closes the session once', async ()
   expect(errors).toBe(1)
   expect(commands.filter((c) => c === 'terminate')).toHaveLength(1)
 })
+
+test('review publishes complete variations at a single depth and retains mate distances', () => {
+  const { worker, commands, send, ready } = scriptedWorker()
+  const session = createSession(worker)
+  ready()
+  const batches: string[][] = []
+  session.variations('position startpos', 2, (lines) =>
+    batches.push(lines.map((l) => l.pv.join(' ') + ' ' + (l.mateIn ?? l.cp))),
+  )
+  expect(commands).toContain('setoption name MultiPV value 2')
+  send('info depth 3 multipv 1 score cp 12 pv d2d4')
+  send('info depth 2 multipv 2 score cp 5 pv e2e4')
+  expect(batches).toEqual([])
+  send('info depth 4 multipv 1 score mate 3 pv d2d4 d7d5')
+  send('info depth 4 multipv 2 score cp 12 pv e2e4')
+  expect(batches).toEqual([['d2d4 d7d5 3', 'e2e4 12']])
+  session.destroy()
+})

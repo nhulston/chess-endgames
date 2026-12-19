@@ -971,7 +971,9 @@ test('hints and evaluation share live analysis while the opponent searches separ
   )
   const move = await board(page)
   await page.getByTitle('Settings').click()
-  await page.getByRole('switch', { name: 'Show evaluation bar' }).check()
+  await page
+    .getByRole('switch', { name: 'Show evaluation bar while playing' })
+    .check()
   await page.getByText('Save settings').click()
   const bar = page.getByRole('meter')
   await expect(bar).toHaveText('+0.2')
@@ -1019,7 +1021,9 @@ test('idle evaluation stops and an auto-queen hint preserves the unrestricted sc
   await loadFen(page, '7k/P7/8/8/8/8/8/4K3 w - - 0 1')
   await expect(page.getByRole('status')).toHaveText('Your move')
   await page.getByTitle('Settings').click()
-  await page.getByRole('switch', { name: 'Show evaluation bar' }).check()
+  await page
+    .getByRole('switch', { name: 'Show evaluation bar while playing' })
+    .check()
   await page.getByText('Save settings').click()
   const bar = page.getByRole('meter')
   await expect(bar).toHaveText('+M3')
@@ -1102,4 +1106,79 @@ test('with no trap available the lone king approaches the pawn in a rook ending'
   await expect(page.getByRole('status')).toHaveText('Your move')
   await move('h5h6')
   await expect(page.locator('.row')).toHaveText('1.Rh6Kb2')
+})
+
+test('review is read-only, keeps the clock running and follows the opponent back to live', async ({
+  page,
+}) => {
+  const move = await board(page, ['e7e5', 'b8c6'])
+  await move('e2e4')
+  await expect(page.locator('.row')).toHaveText('1.e4')
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByText('Back to live')).toBeVisible()
+  await expect(page.locator('.row')).toHaveText('1.e4e5')
+  await expect(page.getByText('Back to live')).toHaveCount(0)
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  const clock = page.getByLabel('Your time', { exact: true })
+  const before = await clock.innerText()
+  await move('d2d4')
+  await expect(clock).not.toHaveText(before)
+  await expect(page.locator('.row')).toHaveText('1.e4e5')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('[aria-current="step"]')).toHaveText('e4')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('[aria-current="step"]')).toHaveText('e5')
+  await move('g1f3')
+  await expect(page.locator('.row')).toHaveText(['1.e4e5', '2.Nf3Nc6'])
+  await page.keyboard.press('ArrowUp')
+  await expect(page.locator('[aria-current="step"]')).toHaveCount(0)
+  await expect(page.getByText('Back to live')).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.locator('[aria-current="step"]')).toHaveText('Nc6')
+  await expect(page.getByText('Back to live')).toHaveCount(0)
+})
+
+test('post-drill analysis follows the selected position and the two bar settings are independent', async ({
+  page,
+}) => {
+  const move = await board(page)
+  await loadFen(page, '7k/8/5KQ1/8/8/8/8/8 w - - 0 17', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expect(page.getByRole('meter')).toHaveCount(0)
+  await move('g6g7')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('button', { name: 'Lines' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.locator('.variation')).toHaveCount(5)
+  await expect(page.locator('.variation').first()).toContainText('17. Qg7#')
+  await expect(page.getByRole('meter')).toHaveText('+M1')
+  await page.getByRole('button', { name: 'Move history' }).click()
+  await page.getByRole('button', { name: 'Qg7#' }).click()
+  await page.getByRole('button', { name: 'Lines' }).click()
+  await expect(
+    page.getByText('Game over. Step back to see lines.'),
+  ).toBeVisible()
+  await expect(page.getByRole('meter')).toHaveText('+M0')
+  await page.keyboard.press('ArrowUp')
+  await expect(page.locator('.variation')).toHaveCount(5)
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('meter')).toHaveText('+M0')
+  await page.getByTitle('Settings').click()
+  await page
+    .getByRole('switch', { name: 'Show evaluation bar after drill' })
+    .uncheck()
+  await page
+    .getByRole('switch', { name: 'Show evaluation bar while playing' })
+    .check()
+  await page.getByText('Save settings').click()
+  await expect(page.getByRole('meter')).toHaveCount(0)
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.locator('.variation')).toHaveCount(5)
+  await page.getByRole('button', { name: 'Restart game' }).click()
+  await expect(page.getByRole('meter')).toBeVisible()
+  await expect(page.locator('.variation')).toHaveCount(0)
 })

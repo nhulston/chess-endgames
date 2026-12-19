@@ -18,7 +18,13 @@ export function enginePosition(fen: string, moves: string[]) {
   )
 }
 
-export type Line = { move: string; depth: number; cp: number; pv: string[] }
+export type Line = {
+  move: string
+  depth: number
+  cp: number
+  mateIn?: number
+  pv: string[]
+}
 export type Candidate = Line & { weight: number }
 
 export function sample(
@@ -70,6 +76,7 @@ export class MoveSearch {
       move,
       depth,
       cp: mate ? Math.sign(cp) * 10000 : cp,
+      mateIn: mate ? cp : undefined,
       pv: message.split(' pv ')[1].split(' ', pvLength),
     })
   }

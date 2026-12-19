@@ -1,6 +1,6 @@
 import type { Chess, Move } from 'chess.js'
 import type { Key } from '@lichess-org/chessground/types'
-import type { Score } from '../engine/stockfish'
+import type { Line, Score } from '../engine/stockfish'
 import { createStockfish } from '../engine/stockfishWorker'
 
 export function createAnalysis(
@@ -11,6 +11,8 @@ export function createAnalysis(
   let engine: ReturnType<typeof createStockfish> | undefined
   let position = ''
   let visible = false
+  let count = 0
+  let lines: Line[] = []
   let score: Score | undefined
   let hint: 'piece' | 'solution' | undefined
   let best: string | undefined
@@ -67,22 +69,42 @@ export function createAnalysis(
     running = false
   }
 
-  function sync(next: string, showBar: boolean) {
-    if (next === position && visible === showBar) return
+  function sync(next: string, showBar: boolean, variations = 0, final?: Score) {
+    if (final) {
+      destroy()
+      position = ''
+      lines = []
+      score = final
+      return
+    }
+    if (next === position && visible === showBar && count === variations) return
     visible = showBar
-    if (next !== position) {
+    if (next !== position || count !== variations) {
+      if (next !== position) score = best = undefined
       position = next
-      score = best = undefined
+      count = variations
+      lines = []
       clearTimeout(timer)
       timer = undefined
       running = false
     }
-    if (!visible && !hint) destroy()
+    if (count) {
+      if (running) return
+      engine ??= createStockfish({ error: destroy })
+      running = true
+      engine.variations(position, count, (batch) => {
+        lines = batch
+        const { cp, mateIn } = batch[0]
+        score = { value: mateIn ?? cp, mate: mateIn !== undefined }
+        publish()
+      })
+    } else if (!visible && !hint) destroy()
     else if (!running) start()
   }
 
   function clear() {
     hint = legal = undefined
+    if (count) return
     if (!visible) destroy()
     else limit()
   }
@@ -106,6 +128,9 @@ export function createAnalysis(
     show,
     clear,
     destroy,
+    get lines() {
+      return lines
+    },
     get score() {
       return score
     },

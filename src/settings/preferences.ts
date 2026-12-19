@@ -39,6 +39,7 @@ export function savedPreferences() {
     sound: !cookies.includes('sound=0'),
     showObjective: !cookies.includes('showObjective=0'),
     showAnalysis: cookies.includes('showAnalysis=1'),
+    showAfterDrill: !cookies.includes('showAfterDrill=0'),
   }
 }
 

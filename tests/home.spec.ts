@@ -229,7 +229,9 @@ test('objective visibility and evaluation are independent saved preferences', as
   const objective = page.getByRole('switch', {
     name: 'Show win/draw objective',
   })
-  const evaluation = page.getByRole('switch', { name: 'Show evaluation bar' })
+  const evaluation = page.getByRole('switch', {
+    name: 'Show evaluation bar while playing',
+  })
   await expect(objective).toBeChecked()
   await expect(evaluation).not.toBeChecked()
   await page.getByRole('spinbutton').fill('1650')

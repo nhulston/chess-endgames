@@ -62,6 +62,7 @@ export function SettingsDialog({
               sound: form.has('sound'),
               showObjective: form.has('showObjective'),
               showAnalysis: form.has('showAnalysis'),
+              showAfterDrill: form.has('showAfterDrill'),
             })
             dialog.current!.close()
           }}
@@ -180,12 +181,21 @@ export function SettingsDialog({
               />
             </label>
             <label>
-              Show evaluation bar
+              Show evaluation bar while playing
               <input
                 type="checkbox"
                 role="switch"
                 name="showAnalysis"
                 defaultChecked={preferences.showAnalysis}
+              />
+            </label>
+            <label>
+              Show evaluation bar after drill
+              <input
+                type="checkbox"
+                role="switch"
+                name="showAfterDrill"
+                defaultChecked={preferences.showAfterDrill}
               />
             </label>
             <button
@@ -226,7 +236,9 @@ export function SettingsDialog({
           </div>
           <p className="shortcut-help">
             On your turn, press <kbd>H</kbd> for a hint or <kbd>S</kbd> for the
-            solution.
+            solution. Use <kbd>←</kbd> and <kbd>→</kbd> to step through moves,{' '}
+            <kbd>↑</kbd> to jump to the start, and <kbd>↓</kbd> to return to
+            the latest move.
           </p>
         </form>
       </dialog>
