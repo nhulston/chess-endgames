@@ -1,4 +1,4 @@
-import { rankTraps } from '../src/engine/traps'
+import { forcesGiveaway, rankTraps } from '../src/engine/traps'
 import { test, expect } from '@playwright/test'
 import { Chess } from 'chess.js'
 import {
@@ -313,4 +313,12 @@ test('a quiet move with a strong trap beats an empty check', () => {
     [[line('h8g8', 0), line('h8h7', -250)], []],
   )
   expect(trap.weight).toBeGreaterThan(10 * check.weight)
+})
+
+test('a forced attack only loses material if there is no way to defend it', () => {
+  const attack = (placement: string) =>
+    new Chess(placement + ' b - - 0 3').move('Kh7')
+  expect(forcesGiveaway(attack('7k/5K2/7P/8/8/8/8/8'))).toBe(true)
+  expect(forcesGiveaway(attack('7k/8/5K1P/8/8/8/8/8'))).toBe(false)
+  expect(forcesGiveaway(attack('7k/8/7P/6K1/8/8/8/8'))).toBe(false)
 })

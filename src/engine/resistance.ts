@@ -1,5 +1,5 @@
 import { activity } from './activity'
-import type { rankTraps } from './traps'
+import { forcesGiveaway, freeCapture, type rankTraps } from './traps'
 import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
 import { multiPv, pvLength, type Candidate, type Line } from './stockfish'
@@ -106,10 +106,10 @@ function preserveMaterial(moves: Move[]) {
   const safe = moves.filter((move) => {
     if (move.captured) return true
     const board = new Chess(move.after)
-    return !board.moves({ verbose: true }).some((reply) => {
-      if (!reply.captured) return false
-      return !new Chess(reply.after).isAttacked(reply.to, move.color)
-    })
+    const replies = board.moves({ verbose: true })
+    if (replies.length === 1 && !replies[0].captured)
+      return !forcesGiveaway(replies[0])
+    return !replies.some(freeCapture)
   })
   return safe.length ? safe : moves
 }

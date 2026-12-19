@@ -1196,3 +1196,18 @@ test('post-drill analysis follows the selected position and the two bar settings
   await expect(page.getByRole('meter')).toBeVisible()
   await expect(page.locator('.variation')).toHaveCount(0)
 })
+
+test('White keeps h6 protected instead of forcing Kh7 and losing the pawn', async ({
+  page,
+}) => {
+  const move = await board(page, ['g6f7'])
+  await loadFen(page, '6k1/8/6KP/8/8/8/8/8 b - - 0 2', 'Hold draw')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.getByTitle('Flip board').click()
+  await move('g8h8')
+  await expect(page.locator('.row')).toHaveText(['2.Kh8', /^3\.K[gh]5$/])
+  await page.keyboard.press('Control+d')
+  const line = page.locator('.defenses tr').filter({ hasText: 'Kf7' })
+  await expect(line.locator('td').nth(3)).toHaveText('100%')
+  await expect(line.locator('td').last()).toHaveText('0%')
+})

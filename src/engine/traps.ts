@@ -1,8 +1,47 @@
 import { activity } from './activity'
-import { Chess } from 'chess.js'
+import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
 
 type Probe = (fen: string) => number | undefined
+
+export function freeCapture(move: Move) {
+  if (!move.captured) return false
+  const after = new Chess(move.after)
+  return !after.isAttacked(move.to, after.turn())
+}
+
+// After a quiet threat, can the defender move, cover the piece or trade?
+export function forcesGiveaway(reply: Move, probe?: Probe, result = 0) {
+  const board = new Chess(reply.after)
+  const threatened = board
+    .board()
+    .flat()
+    .some(
+      (piece) =>
+        piece &&
+        piece.color === board.turn() &&
+        piece.type !== 'k' &&
+        board.isAttacked(piece.square, reply.color) &&
+        !board.isAttacked(piece.square, piece.color),
+    )
+  if (!threatened) return false
+
+  const defenses = board.moves({ verbose: true })
+  return (
+    defenses.length > 0 &&
+    defenses.every((defense) => {
+      // Saving the piece by turning a draw into a loss isn't a defense.
+      if (result === 0 && probe?.(defense.after) === 1) return true
+      if (defense.captured) return false
+      return new Chess(defense.after)
+        .moves({ verbose: true })
+        .some(
+          (capture) =>
+            freeCapture(capture) && (!probe || probe(capture.after) === result),
+        )
+    })
+  )
+}
 
 // All scores here are from the bot's perspective. Syzygy scores the side to move.
 export function findTraps(fen: string, probe: Probe, previous?: string) {
@@ -35,8 +74,9 @@ export function findTraps(fen: string, probe: Probe, previous?: string) {
         const giveaway =
           after === result &&
           !move.captured &&
-          !!reply.captured &&
-          !new Chess(reply.after).isAttacked(reply.to, move.color)
+          (reply.captured
+            ? freeCapture(reply)
+            : forcesGiveaway(reply, probe, result))
         replies.push({ lan: reply.lan, gain: after - result, giveaway })
       }
     }
