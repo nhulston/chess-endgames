@@ -25,6 +25,7 @@ type Scenario = {
   // Also exercise the board with Stockfish suggesting this move.
   browser?: {
     stockfish: string
+    score?: string
     goal?: 'Win' | 'Hold draw'
     check?: (page: Page) => Promise<void>
   }
@@ -46,6 +47,7 @@ export function opponent(name: string, scenario: Scenario) {
   const position = replay(moves, fen)
   const state = turn(position)
   const at = state.fen
+  const score = browser?.score ?? 'cp -120'
   const best = browser && new Chess(at).move(browser.stockfish).lan
 
   function check(choices: string[]) {
@@ -61,7 +63,7 @@ export function opponent(name: string, scenario: Scenario) {
 
   test(name, () => {
     const root = best ?? position.moves({ verbose: true })[0].lan
-    const plan = planDefense(state, search({ [root]: -120 }), root, outcome)
+    const plan = planDefense(state, search({ [root]: score }), root, outcome)
     const { traps, chosen } = decide(plan, 0.5)
     expect(traps, 'Expected draw or loss at ' + at).toBeDefined()
     check(traps!.filter((l) => l.weight > 0).map((l) => l.san))
@@ -73,7 +75,7 @@ export function opponent(name: string, scenario: Scenario) {
     // Replay the final exchange on the board, and the full line in the ranking test.
     const last = state.moves.at(-1)
     if (!last) throw new Error('Browser cases need a player move')
-    const move = await board(page, [best])
+    const move = await board(page, [{ move: best, score }])
     await startFen(page, last.before, browser.goal)
     if (last.color === 'b') await page.getByTitle('Flip board').click()
     await move(last.from + last.to)

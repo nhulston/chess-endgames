@@ -104,12 +104,24 @@ test('Stockfish avoids repetition only when a sound alternative exists', () => {
   expect(choice(-100)).toBe('f6g8')
 })
 
-test('a forced mate for the player bypasses tablebase and Maia ranking', () => {
+opponent('protect g7 even when Stockfish reports forced mate after Ke7', {
+  fen: '8/8/8/6PK/8/3k4/8/1r6 w - - 0 1',
+  moves: 'g6 Rg1 Kh6 Ke4 g7 Kf5 Kh7 Rh1+ Kg8 Kg6 Kf8 Rf1+',
+  play: ['Kg8'],
+  browser: { stockfish: 'Ke7', score: 'mate -16', goal: 'Win' },
+})
+
+test('keep Stockfish’s mating line when the bot is winning', () => {
+  const state = turn(replay('', '7k/8/5KQ1/8/8/8/8/8 w - - 0 1'))
+  const plan = planDefense(state, search({ g6g7: 'mate 1' }), 'g6g7', () => 1)
+  expect(planReplies(plan)).toBeUndefined()
+  expect(decide(plan, 0.5).chosen).toBe('g6g7')
+})
+
+test('keep Stockfish’s defense without a tablebase', () => {
   const state = turn(replay('', '7k/8/5K2/8/8/8/1Q6/8 b - - 0 1'))
   const root = search({ h8g8: 'mate -4' })
-  const plan = planDefense(state, root, 'h8g8', () => {
-    throw Error('Unexpected tablebase probe')
-  })
+  const plan = planDefense(state, root, 'h8g8')
   expect(planReplies(plan)).toBeUndefined()
   expect(decide(plan, 0.5).chosen).toBe('h8g8')
 })

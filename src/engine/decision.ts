@@ -31,9 +31,7 @@ export function planDefense(
   const options = search.candidates(best, { includeLost: true })
   const root = { fen, previous, remaining, best, options }
   const traps =
-    probe && !forced && search.playerScore(best) !== Infinity
-      ? findTraps(fen, probe, previous, history)
-      : undefined
+    probe && !forced ? findTraps(fen, probe, previous, history) : undefined
   if (traps) {
     const forecast =
       traps.length > 1 &&

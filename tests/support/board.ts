@@ -27,7 +27,9 @@ type Command = {
   info: (pv: string, score: string, depth?: number, rank?: number) => void
   best: (move: string) => void
 }
-type WorkerScript = string[] | ((command: Command) => void)
+type WorkerScript =
+  | (string | { move: string; score: string })[]
+  | ((command: Command) => void)
 
 // Both this function and the supplied handler run inside the browser worker.
 function stockfishWorker(script: WorkerScript) {
@@ -47,8 +49,10 @@ function stockfishWorker(script: WorkerScript) {
     if (typeof script === 'function')
       return script({ data, position, multiPV, analyses, info, best })
     if (data.startsWith('go') && script.length) {
-      const move = script.shift()!
-      info(move, 'cp -120')
+      const reply = script.shift()!
+      const { move, score } =
+        typeof reply === 'string' ? { move: reply, score: 'cp -120' } : reply
+      info(move, score)
       best(move)
     }
   }
