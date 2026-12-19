@@ -438,7 +438,7 @@ test('a queued premove cannot influence Maia or the opponent scores', async ({
   await expect(rows).toHaveCount(2)
   const baseline = await rows.allTextContents()
   expect(
-    Number(await rows.first().locator('td').nth(2).innerText()),
+    parseFloat(await rows.first().locator('td').nth(2).innerText()),
   ).toBeGreaterThan(0)
   await page.getByText('Restart game').click()
   await expect(page.getByRole('status')).toHaveText('Your move')

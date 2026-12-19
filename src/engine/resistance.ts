@@ -25,21 +25,62 @@ export function flagWeight(ms: number) {
   return 0.15
 }
 
-export function mistakeCost(predictions: Prediction[], scores: Line[]) {
-  if (scores.length < 2) return 0
-  const best = scores[0].cp
-  let cost = 0
-  for (const { lan, probability } of predictions) {
-    const reply = scores.find((s) => s.move === lan)
-    if (!reply) continue
-    if (best >= winningScore) {
-      if (reply.cp < winThreshold) cost += probability
-      continue
+// The player's board always promotes to a queen. Search each route once.
+export function playerReplies(predictions: Prediction[]) {
+  if (!predictions.some((p) => p.lan.length === 5)) return predictions
+  const moves = predictions.filter(
+    (p) => p.lan.length === 4 || p.lan.endsWith('q'),
+  )
+  return moves
+    .map((p) => {
+      if (p.lan.length === 4) return p
+      const route = p.lan.slice(0, 4)
+      const probability = predictions.reduce(
+        (sum, other) =>
+          other.lan.startsWith(route) ? sum + other.probability : sum,
+        0,
+      )
+      return { ...p, probability }
+    })
+    .sort((a, b) => b.probability - a.probability)
+}
+
+// The root is scored for the bot. Reply searches are scored for the player.
+// Require both searches to agree on the opportunity before crediting a trap.
+export function replyRisk(
+  candidate: Candidate,
+  predictions: Prediction[],
+  scores: Line[],
+) {
+  const winning = candidate.cp <= -winningScore
+  const best = scores[0]?.cp
+  const credible =
+    scores.length >= 2 &&
+    (winning
+      ? best >= winningScore
+      : Math.abs(candidate.cp) < winThreshold && Math.abs(best) < winningScore)
+  const safe = new Set<string>()
+  let trap = 0
+  let reversal = 0
+  if (credible) {
+    for (const reply of scores) {
+      // Use the challenge review thresholds. Never count a slower win,
+      // a small swing within a draw, or the deeper search's best reply.
+      const loses = reply.cp < -winningScore
+      if (
+        reply.move === candidate.pv[1] ||
+        !(loses || (winning && reply.cp < 30))
+      ) {
+        safe.add(reply.move)
+        continue
+      }
+      const chance =
+        predictions.find((p) => p.lan === reply.move)?.probability ?? 0
+      trap += chance
+      if (winning && loses) reversal += chance
     }
-    // Ignore small swings in the short reply searches. Cap a blunder at two pawns.
-    cost += probability * Math.min(1, Math.max(0, (best - reply.cp - 25) / 175))
   }
-  return cost
+  return { trap, reversal, safe }
 }
 
 function conversionDelay(fen: string, pv: string[]) {
@@ -104,7 +145,7 @@ export function rankDefenses(
   const losing = candidates[0].cp <= -winningScore
   return candidates.map((candidate, i) => {
     const replies = predictions[i]
-    const mistakes = mistakeCost(replies, scores[i])
+    const { trap, reversal, safe } = replyRisk(candidate, replies, scores[i])
     const entropy = replies.reduce(
       (sum, r) =>
         r.probability > 0
@@ -114,32 +155,35 @@ export function rankDefenses(
     )
     const delay = conversionDelay(fen, candidate.pv)
     const analyzed = scores[i]
-    const wins = new Set(
-      analyzed
-        .filter((line) => line.cp >= winThreshold)
-        .map((line) => line.move),
-    )
-    const winChance = replies.reduce(
-      (sum, reply) => (wins.has(reply.lan) ? sum + reply.probability : sum),
+    // A narrow defense matters less if the player is likely to find it.
+    // Keep this separate from the measured chance of an actual mistake.
+    const safeChance = replies.reduce(
+      (sum, reply) => (safe.has(reply.lan) ? sum + reply.probability : sum),
       0,
     )
-    // A narrow path still matters, but less when Maia expects the winning move.
     const precision =
-      wins.size < analyzed.length && analyzed[0].cp >= winningScore
-        ? Math.max(0, (multiPv - wins.size) / (multiPv - 1)) *
-          (1 - 0.4 * winChance)
+      safe.size && safe.size < analyzed.length
+        ? Math.max(0, (multiPv - safe.size) / (multiPv - 1)) *
+          (losing ? 1 - 0.4 * safeChance : trap)
         : 0
     const giveaway = losing
-      ? freeCaptureChance(fen, candidate, replies, wins)
+      ? freeCaptureChance(fen, candidate, replies, safe)
       : 0
     const flag = 0.55 * Math.min(1, entropy / 3) + 0.45 * delay
     const resistance = losing
-      ? 0.5 * mistakes + 0.35 * precision + 0.15 * delay
-      : mistakes
-    const bonus = (1 - pressure) * resistance + pressure * flag
-    const weight =
-      candidate.weight * Math.exp((losing ? 16 : 4) * bonus - 6 * giveaway)
-    return { move: candidate.move, cp: candidate.cp, mistakes, flag, weight }
+      ? 0.5 * trap + 0.25 * reversal + 0.35 * precision + 0.15 * delay
+      : 0.8 * trap + 0.2 * precision
+    const bonus =
+      (1 - pressure) * (losing ? 16 : 9) * resistance +
+      pressure * (losing ? 16 : 4) * flag
+    const weight = candidate.weight * Math.exp(bonus - 6 * giveaway)
+    return {
+      move: candidate.move,
+      cp: candidate.cp,
+      trapChance: trap,
+      flag,
+      weight,
+    }
   })
 }
 

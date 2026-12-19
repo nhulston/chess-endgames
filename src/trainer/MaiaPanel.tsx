@@ -118,7 +118,9 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
                   ) : (
                     <>
                       <th>Eval</th>
-                      <th>Risk</th>
+                      <th title="Estimated chance of dropping a win or draw">
+                        Trap
+                      </th>
                       <th>Flag</th>
                     </>
                   )}
@@ -144,7 +146,11 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
                       <>
                         <td>{line.move}</td>
                         <td>{(line.cp / 100).toFixed(2)}</td>
-                        <td>{line.mistakes.toFixed(2)}</td>
+                        <td>
+                          {decision.forecast
+                            ? Math.round(line.trapChance * 100) + '%'
+                            : '-'}
+                        </td>
                         <td>{line.flag.toFixed(2)}</td>
                       </>
                     )}

@@ -7,6 +7,7 @@ import { predict } from './maia/client'
 import {
   drawnCandidates,
   flagWeight,
+  playerReplies,
   rankDefenses,
   winningScore,
   type Decision,
@@ -121,7 +122,7 @@ export async function defend(
   const fens = candidates.map((c) => new Chess(fen).move(c.move).after)
   const budget = deadline - performance.now() - 45 * candidates.length
   if (budget <= 0) return fallback()
-  const prediction = await forecast(fens, rating, budget)
+  const prediction = (await forecast(fens, rating, budget))?.map(playerReplies)
   const losing = candidates[0].cp <= -winningScore
   if (!active() || (!prediction && !losing)) return fallback()
 
@@ -131,9 +132,15 @@ export async function defend(
   for (const [i, candidate] of candidates.entries()) {
     const replies = prediction
       ? forecasts[i]
-      : new Chess(fens[i]).moves({ verbose: true })
+      : new Chess(fens[i])
+          .moves({ verbose: true })
+          .filter((r) => !r.promotion || r.promotion === 'q')
     if (!prediction && replies.length > replyLimit) return fallback()
-    const expected = [candidate.pv[1], ...replies.map((r) => r.lan)]
+    const main = candidate.pv[1]
+    const expected = [
+      main?.length === 5 ? main.slice(0, 4) + 'q' : main,
+      ...replies.map((r) => r.lan),
+    ]
     const moves = [...new Set(expected.filter(Boolean))].slice(0, replyLimit)
     if (!active() || performance.now() + 35 > deadline) return fallback()
     const lines =

@@ -4,7 +4,8 @@ import { Chess } from 'chess.js'
 import {
   drawnCandidates,
   flagWeight,
-  mistakeCost,
+  playerReplies,
+  replyRisk,
   rankDefenses,
 } from '../src/engine/resistance'
 
@@ -15,17 +16,38 @@ const prediction = (lan: string, probability: number) => ({
   probability,
 })
 
-test('mistake cost only counts likely, evaluated errors by the human', () => {
+test('only evaluated replies that lose the draw count as traps', () => {
+  const draw = { ...line('e7e5', 0), weight: 1 }
   const replies = [
     prediction('g1f3', 0.3),
     prediction('d2d4', 0.6),
     prediction('b1c3', 0.1),
   ]
+  const risk = (cp: number) =>
+    replyRisk(draw, replies, [line('g1f3', 0), line('d2d4', cp)])
+  expect(risk(-200).trap).toBeCloseTo(0.6)
+  expect(risk(-90).trap).toBe(0)
+  expect(replyRisk(draw, replies, []).trap).toBe(0)
   expect(
-    mistakeCost(replies, [line('g1f3', 130), line('d2d4', -200)]),
-  ).toBeCloseTo(0.6)
-  expect(mistakeCost(replies, [line('g1f3', 130), line('d2d4', 115)])).toBe(0)
-  expect(mistakeCost(replies, [])).toBe(0)
+    replyRisk(draw, replies, [line('g1f3', 400), line('d2d4', -250)]).trap,
+  ).toBe(0)
+})
+
+test('a short search cannot turn the root best reply into a trap', () => {
+  const move = { ...line('e7e5', -400), weight: 1, pv: ['e7e5', 'g1f3'] }
+  const replies = [prediction('g1f3', 1)]
+  expect(
+    replyRisk(move, replies, [line('d2d4', 400), line('g1f3', -200)]).trap,
+  ).toBe(0)
+})
+
+test('autoqueen combines promotion probabilities before choosing replies to search', () => {
+  const replies = playerReplies([
+    prediction('a7a8n', 0.35),
+    prediction('a7a8q', 0.25),
+    prediction('d5e5', 0.4),
+  ])
+  expect(replies).toEqual([prediction('a7a8q', 0.6), prediction('d5e5', 0.4)])
 })
 
 test('time trouble shifts the choice from high mistake cost to many plausible replies', () => {
@@ -71,11 +93,11 @@ test('flagging weight ramps up gradually and peaks in the last half-second', () 
 test('a slower win is not a blunder, but throwing away the win is', () => {
   const replies = [prediction('d6e6', 0.7), prediction('d6c6', 0.3)]
   expect(
-    mistakeCost(replies, [
+    replyRisk({ ...line('f7e8', -600), weight: 1 }, replies, [
       line('e4e5', 9100),
       line('d6e6', 600),
       line('d6c6', 0),
-    ]),
+    ]).trap,
   ).toBeCloseTo(0.3)
 })
 
@@ -210,4 +232,24 @@ test('without Maia a real trap beats a shuffle or an immediate draw', () => {
     trap: 0.5,
     giveaway: 0.5,
   })
+})
+
+test('in a five-piece rook ending a likely reversal outweighs an equally likely draw', () => {
+  const fen = '3K4/3P1k2/8/8/8/8/4R3/2r5 b - - 1 2'
+  const candidates = ['c1c6', 'c1c5'].map((move) => ({
+    ...line(move, -400),
+    weight: 1,
+  }))
+  const replies = [prediction('e2e7', 0.6), prediction('e2e5', 0.4)]
+  const scores = (cp: number) => [line('e2e7', 400), line('e2e5', cp)]
+  const [draw, loss] = rankDefenses(
+    fen,
+    30000,
+    candidates,
+    [replies, replies],
+    [scores(0), scores(-300)],
+  )
+  expect(draw.trapChance).toBeCloseTo(0.4)
+  expect(loss.trapChance).toBeCloseTo(0.4)
+  expect(loss.weight).toBeGreaterThan(draw.weight)
 })
