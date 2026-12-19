@@ -167,6 +167,21 @@ test('the opening move lands before the clock starts, including on restart', asy
   await expect(status).toHaveText('Opponent’s move')
 })
 
+test('skip an active drill without marking it complete', async ({ page }) => {
+  await page.goto('/#play/cut-off-the-king')
+  await page.getByRole('spinbutton').fill('1600')
+  await page.getByText('Save rating').click()
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  const next = page.getByRole('button', { name: 'Next position' })
+  await next.click()
+  await expect(page).toHaveURL(/#play\/two-bishops$/)
+  await expect(next).toHaveCount(0)
+  await page.goBack()
+  await expect(
+    page.getByLabel('Rook completed', { exact: true }),
+  ).not.toBeChecked()
+})
+
 test('Next follows category order across pages and stops at the last exercise', async ({
   page,
 }) => {

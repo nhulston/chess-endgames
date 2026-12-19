@@ -137,9 +137,9 @@ export function Trainer({
   }, [preferences, attempt])
   const moves = state?.history ?? []
   const undo = state?.canUndo ? () => game.current?.undo() : undefined
-  const next =
-    state?.result?.challenge && position.id ? nextPosition(position) : undefined
+  const next = nextPosition(position)
   const advance = next ? () => play(next) : undefined
+  const showNextFirst = !!advance && !!state?.result
   const analysis = (
     <a
       className="analysis-link"
@@ -321,21 +321,31 @@ export function Trainer({
             )
           )}
           <div className="game-actions">
-            {advance && (
+            {showNextFirst && (
               <button className="restart" onClick={advance}>
                 <ArrowRight />
                 Next position
               </button>
             )}
             <button
-              className={advance ? 'action-icon' : 'restart'}
+              className={showNextFirst ? 'action-icon' : 'restart'}
               onClick={restart}
               title="Restart game"
               aria-label="Restart game"
             >
               <RotateCcw />
-              {!advance && 'Restart game'}
+              {!showNextFirst && 'Restart game'}
             </button>
+            {advance && !showNextFirst && (
+              <button
+                className="action-icon"
+                onClick={advance}
+                title="Next position"
+                aria-label="Next position"
+              >
+                <ArrowRight />
+              </button>
+            )}
             {undo && (
               <button
                 className="action-icon"
