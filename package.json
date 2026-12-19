@@ -7,6 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "playwright test",
+    "test:unit": "playwright test --config tests clocks.spec.ts maia.spec.ts opponent.spec.ts repetition.spec.ts resistance.spec.ts stockfish.spec.ts stockfishSession.spec.ts timing.spec.ts verification.spec.ts --grep-invert @browser --workers 1",
+    "test:opponent": "playwright test --config tests opponent.spec.ts resistance.spec.ts repetition.spec.ts stockfish.spec.ts --grep-invert @browser --workers 1",
     "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "dependencies": {

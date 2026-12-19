@@ -1,8 +1,9 @@
+import { avoidRepetition, type Repetition } from './repetition'
 import { activity } from './activity'
 import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
 
-type Probe = (fen: string) => number | undefined
+export type Probe = (fen: string) => number | undefined
 
 export function freeCapture(move: Move) {
   if (!move.captured) return false
@@ -44,7 +45,12 @@ export function forcesGiveaway(reply: Move, probe?: Probe, result = 0) {
 }
 
 // All scores here are from the bot's perspective. Syzygy scores the side to move.
-export function findTraps(fen: string, probe: Probe, previous?: string) {
+export function findTraps(
+  fen: string,
+  probe: Probe,
+  previous: string | undefined,
+  history: Repetition,
+) {
   const result = probe(fen)
   if (result === undefined || result > 0) return
   const board = new Chess(fen)
@@ -91,7 +97,10 @@ export function findTraps(fen: string, probe: Probe, previous?: string) {
           : activity(next, move, result < 0, previous),
     })
   }
-  return candidates.length ? candidates : undefined
+  if (!candidates.length) return
+  return avoidRepetition(candidates, history, result < 0, (candidate) => {
+    candidate.activity -= 0.6
+  })
 }
 
 type Candidate = NonNullable<ReturnType<typeof findTraps>>[number]

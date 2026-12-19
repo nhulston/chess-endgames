@@ -1,36 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { createClocks, timeLeft } from '../src/game/clocks'
-
-function setup(seconds = { player: 1, opponent: 1 }) {
-  let now = 0
-  const flags: string[] = []
-  let pending: { at: number; fire: () => void } | undefined
-  const clocks = createClocks(seconds, (side) => flags.push(side), {
-    now: () => now,
-    alarm(ms, fire) {
-      expect(pending).toBeUndefined()
-      pending = { at: now + ms, fire }
-      return () => {
-        pending = undefined
-      }
-    },
-  })
-  function advance(ms: number, delayed = false) {
-    now += ms
-    if (!delayed && pending && now >= pending.at) pending.fire()
-  }
-  return { clocks, flags, advance, now: () => now }
-}
+import { clockGame } from './support/clocks'
 
 test('premoves debit 100 ms and flag before committing a move at zero', () => {
   for (const left of [1, 99, 100, 101, 150, 199, 200]) {
-    const { clocks, flags, advance } = setup()
-    clocks.startPlayer()
-    advance(1000 - left)
-    clocks.playerMoved(false)
-    clocks.startOpponent()
-    advance(300)
-    clocks.pause()
+    const { clocks, flags, playerMove, opponentMove } = clockGame()
+    playerMove(1000 - left)
+    opponentMove(300)
     clocks.playerMoved(true)
     expect(clocks.player.remaining).toBe(Math.max(0, left - 100))
     expect(flags).toEqual(left <= 100 ? ['player'] : [])
@@ -39,7 +14,7 @@ test('premoves debit 100 ms and flag before committing a move at zero', () => {
 })
 
 test('a review pauses both clocks and preserves the minimum reply delay', () => {
-  const { clocks, flags, advance } = setup()
+  const { clocks, flags, advance } = clockGame()
   clocks.startOpponent()
   advance(35)
   clocks.pauseForReview()
@@ -53,15 +28,15 @@ test('a review pauses both clocks and preserves the minimum reply delay', () => 
 })
 
 test('switching off the opponent clock preserves time until re-enabled', () => {
-  const { clocks, flags, advance, now } = setup()
+  const { clocks, flags, advance, left } = clockGame()
   clocks.startOpponent()
   advance(250)
   clocks.setOpponentEnabled(false)
   advance(5000)
-  expect(timeLeft(clocks.opponent, now())).toBe(750)
+  expect(left('opponent')).toBe(750)
   clocks.setOpponentEnabled(true)
   advance(749)
-  expect(timeLeft(clocks.opponent, now())).toBe(1)
+  expect(left('opponent')).toBe(1)
   expect(flags).toEqual([])
   advance(1)
   expect(flags).toEqual(['opponent'])
@@ -69,7 +44,7 @@ test('switching off the opponent clock preserves time until re-enabled', () => {
 })
 
 test('a late timer cannot let a move through or flag twice', () => {
-  const { clocks, flags, advance } = setup()
+  const { clocks, flags, advance } = clockGame()
   clocks.startPlayer()
   advance(1001, true)
   clocks.playerMoved(false)
@@ -79,7 +54,7 @@ test('a late timer cannot let a move through or flag twice', () => {
 })
 
 test('stopping freezes the current display and cancels expiry', () => {
-  const { clocks, flags, advance } = setup()
+  const { clocks, flags, advance } = clockGame()
   advance(5000)
   clocks.playerMoved(false)
   expect(clocks.player.remaining).toBe(1000)
@@ -92,13 +67,9 @@ test('stopping freezes the current display and cancels expiry', () => {
 })
 
 test('undo restores the start of the last turn without refunding earlier turns', () => {
-  const { clocks, advance, flags } = setup()
-  clocks.startPlayer()
-  advance(240)
-  clocks.playerMoved(false)
-  clocks.startOpponent()
-  advance(330)
-  clocks.pause()
+  const { clocks, advance, flags, playerMove, opponentMove } = clockGame()
+  playerMove(240)
+  opponentMove(330)
   clocks.startPlayer()
   advance(500)
   const before = clocks.turnStart()
@@ -117,10 +88,11 @@ test('undo restores the start of the last turn without refunding earlier turns',
 })
 
 test('each side flags against its own starting time', () => {
-  const { clocks, flags, advance } = setup({ player: 3, opponent: 1 })
-  clocks.startPlayer()
-  advance(1500)
-  clocks.playerMoved(false)
+  const { clocks, flags, advance, playerMove } = clockGame({
+    player: 3,
+    opponent: 1,
+  })
+  playerMove(1500)
   clocks.startOpponent()
   advance(1000)
   expect(flags).toEqual(['opponent'])

@@ -303,7 +303,7 @@ export function createGame(
     clocks.startOpponent()
     const turn = startTurn(
       chess,
-      played,
+      moves,
       decision,
       positionAt(moves.length),
       clocks.player.remaining,

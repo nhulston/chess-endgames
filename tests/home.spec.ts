@@ -1,3 +1,10 @@
+import {
+  setting,
+  button,
+  expectStatus,
+  openTrainer,
+  saveRating,
+} from './support/board'
 import { test, expect } from '@playwright/test'
 import {
   validateCategories,
@@ -38,16 +45,13 @@ test('library entries have unique IDs, playable moves and valid default times', 
   }
 })
 
-test('a shared link waits for rating setup and survives reload and back navigation', async ({
-  page,
-}) => {
+test('shared links survive setup, reload and history', async ({ page }) => {
   await page.goto('/#play/reti-study')
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('cg-board')).toHaveCount(0)
-  await page.getByRole('spinbutton').fill('1550')
-  await page.getByText('Save rating').click()
+  await saveRating(page, 1550)
   await expect(page).toHaveURL(/#play\/reti-study$/)
-  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await expectStatus(page, 'Opponent’s move')
   await page.reload()
   await expect(page.getByText('Hold the draw')).toBeVisible()
   await page.getByText('Library').click()
@@ -65,14 +69,12 @@ test('a shared link waits for rating setup and survives reload and back navigati
   await expect(page.getByText('Endgame library')).toBeVisible()
 })
 
-test('rating is required, persists and can be edited before training', async ({
-  page,
-}) => {
+test('rating is required, editable and persistent', async ({ page }) => {
   await page.goto('/')
   const rating = page.getByRole('spinbutton', { name: 'Your blitz rating' })
   const modal = page.getByRole('dialog')
   await expect(modal).toBeVisible()
-  const info = page.getByRole('button', { name: 'How Endrush uses your rating' })
+  const info = button(page, 'How Endrush uses your rating')
   const tooltip = page.getByRole('tooltip')
   await info.hover()
   await expect(tooltip).toContainText('more realistic moves')
@@ -126,23 +128,18 @@ test('rating is required, persists and can be edited before training', async ({
   await expect(page.locator('cg-board')).toBeVisible()
   await page.goForward()
   await expect(page).toHaveURL(second)
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await page.getByText('Library').click()
   await expect(page.getByText('Endgame library')).toBeVisible()
 })
 
-test('the opening move lands before the clock starts, including on restart', async ({
-  page,
-}) => {
+test('the intro precedes the clock on every attempt', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/')
-  await page.getByRole('spinbutton').fill('1500')
-  await page.getByText('Save rating').click()
+  await openTrainer(page, '/', 1500)
   await page.clock.pauseAt(new Date(Date.now() + 1000))
   await page.getByText('The opposition').click()
   const clock = page.getByLabel('Your time')
-  const status = page.getByRole('status')
-  await expect(status).toHaveText('Opponent’s move')
+  await expectStatus(page, 'Opponent’s move')
   await page.clock.runFor(1499)
   await expect(clock).toHaveText('00:30.0')
   await expect(page.locator('.last-move')).toHaveCount(0)
@@ -150,29 +147,27 @@ test('the opening move lands before the clock starts, including on restart', asy
   await expect(page.locator('piece.anim.black.king')).toHaveCount(1)
   await expect(clock).toHaveText('00:30.0')
   await page.clock.runFor(500)
-  await expect(status).toHaveText('Your move')
+  await expectStatus(page)
   await expect(page.locator('.row')).toHaveText('1.Kxe7')
   await expect(clock).toHaveText('00:29.7')
   await expect(page.getByLabel('Opponent time')).toHaveText('00:30.0')
   await page.getByText('Restart game').click()
-  await expect(status).toHaveText('Opponent’s move')
+  await expectStatus(page, 'Opponent’s move')
   await expect(clock).toHaveText('00:30.0')
   await page.clock.runFor(1499)
   await expect(page.locator('.last-move')).toHaveCount(0)
   await page.clock.runFor(1000)
-  await expect(status).toHaveText('Your move')
+  await expectStatus(page)
   await page.clock.fastForward(31000)
   await expect(page.getByText('Challenge failed')).toBeVisible()
   await page.getByText('Retry').click()
-  await expect(status).toHaveText('Opponent’s move')
+  await expectStatus(page, 'Opponent’s move')
 })
 
 test('skip an active drill without marking it complete', async ({ page }) => {
-  await page.goto('/#play/cut-off-the-king')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
-  await expect(page.getByRole('status')).toHaveText('Your move')
-  const next = page.getByRole('button', { name: 'Next position' })
+  await openTrainer(page, '/#play/cut-off-the-king')
+  await expectStatus(page)
+  const next = button(page, 'Next position')
   await next.click()
   await expect(page).toHaveURL(/#play\/two-bishops$/)
   await expect(next).toHaveCount(0)
@@ -182,16 +177,12 @@ test('skip an active drill without marking it complete', async ({ page }) => {
   ).not.toBeChecked()
 })
 
-test('Next follows category order across pages and stops at the last exercise', async ({
-  page,
-}) => {
+test('Next crosses pages and stops at category end', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/#play/fund-two-steps-ahead')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+  await openTrainer(page, '/#play/fund-two-steps-ahead')
   const dialog = page.getByRole('dialog')
   const next = dialog.getByRole('button', { name: 'Next position' })
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await page.clock.fastForward(21000)
   await expect(dialog.locator('button.restart')).toHaveText('Next position')
   await expect(dialog.locator('button.restart + button')).toHaveText(
@@ -204,23 +195,17 @@ test('Next follows category order across pages and stops at the last exercise', 
   await expect(page).toHaveURL(/#play\/fund-two-steps-ahead$/)
 
   await page.goto('/#play/fund-counterplay-in-a-queen-ending')
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await page.clock.fastForward(71000)
   await expect(dialog).toBeVisible()
   await expect(next).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect(page.getByRole('button', { name: 'Next position' })).toHaveCount(
-    0,
-  )
+  await expect(button(page, 'Next position')).toHaveCount(0)
   await expect(page.getByText('Restart game')).toBeVisible()
 })
 
-test('browse the imported library, play a position and return to the same page', async ({
-  page,
-}) => {
-  await page.goto('/')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+test('return to the same library page after playing', async ({ page }) => {
+  await openTrainer(page)
   const pawns = page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: 'Pawn endgames' }) })
@@ -230,27 +215,20 @@ test('browse the imported library, play a position and return to the same page',
   const url = await first.getAttribute('href')
   expect(url).toMatch(/^#play\/cet-/)
   await first.click()
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await page.getByText('Library').click()
   await expect(first).toHaveAttribute('href', url!)
   await pawns.getByRole('button', { name: 'Previous Pawn endgames' }).click()
   await expect(pawns.getByText('Réti’s study')).toBeVisible()
 })
 
-test('objective visibility and evaluation are independent saved preferences', async ({
-  page,
-}) => {
+test('save objective and evaluation independently', async ({ page }) => {
   await page.goto('/')
-  const objective = page.getByRole('switch', {
-    name: 'Show win/draw objective',
-  })
-  const evaluation = page.getByRole('switch', {
-    name: 'Show evaluation bar while playing',
-  })
+  const objective = setting(page, 'Show win/draw objective')
+  const evaluation = setting(page, 'Show evaluation bar while playing')
   await expect(objective).toBeChecked()
   await expect(evaluation).not.toBeChecked()
-  await page.getByRole('spinbutton').fill('1650')
-  await page.getByText('Save rating').click()
+  await saveRating(page, 1650)
   await expect(page.locator('.badge').first()).toBeVisible()
   await page.getByText('Réti’s study').click()
   await expect(page.locator('.goal')).toBeVisible()
@@ -271,7 +249,7 @@ test('objective visibility and evaluation are independent saved preferences', as
   await expect(page.getByText('Endgame library')).toBeVisible()
   await expect(page.locator('.badge')).toHaveCount(0)
   await page.getByText('Réti’s study').click()
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await expect(page.locator('.goal')).toHaveCount(0)
   await expect(page.locator('nav .difficulty')).toHaveText('Extreme')
   await expect(page.getByRole('meter')).toHaveText(/[0-9]/)
@@ -287,7 +265,7 @@ test('objective visibility and evaluation are independent saved preferences', as
   await page.getByText('Library').click()
   await page.getByText('Queen', { exact: true }).click()
   const bar = page.getByRole('meter')
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await expect(bar).toHaveText(/^\+/)
   await expect(bar).toHaveAttribute('data-white', 'false')
   await page.getByTitle('Flip board').click()
@@ -295,12 +273,8 @@ test('objective visibility and evaluation are independent saved preferences', as
   await expect(bar).toHaveText(/^\+/)
 })
 
-test('the library difficulty stays fixed through a time change and reload', async ({
-  page,
-}) => {
-  await page.goto('/')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+test('time changes preserve library difficulty', async ({ page }) => {
+  await openTrainer(page)
   const card = page.getByRole('link', { name: /The opposition/ })
   await expect(card.locator('.difficulty')).toHaveText('Easy')
   await card.click()
@@ -315,17 +289,14 @@ test('the library difficulty stays fixed through a time change and reload', asyn
   await expect(badge).toHaveText(/^(Easy|Medium|Hard)$/)
 })
 
-test('Fundamentals starts with Beginner drills and supports Beginner-only shuffle', async ({
-  page,
-}) => {
+test('Beginner drills and Beginner-only shuffle', async ({ page }) => {
   await page.goto('/')
   const beginner = page.getByRole('checkbox', { name: 'Beginner' })
   await expect(beginner).not.toBeChecked()
   await beginner.check()
   for (const name of ['Easy', 'Medium', 'Hard'])
     await page.getByRole('checkbox', { name, exact: true }).uncheck()
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+  await saveRating(page)
   const groups = page.locator('.library section')
   await expect(groups.first().getByRole('heading')).toHaveText(
     'Basic Checkmates',
@@ -335,7 +306,7 @@ test('Fundamentals starts with Beginner drills and supports Beginner-only shuffl
   await expect(card).toContainText('Distant opposition')
   await expect(card.locator('.difficulty')).toHaveText('Beginner')
   await card.click()
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await expect(page.locator('nav .difficulty')).toHaveText('Beginner')
   await page.reload()
   await page.getByTitle('Random position').click()
@@ -343,17 +314,14 @@ test('Fundamentals starts with Beginner drills and supports Beginner-only shuffl
   await expect(page.locator('nav .difficulty')).toHaveText('Beginner')
 })
 
-test('shuffle honors saved difficulties without hiding library entries', async ({
-  page,
-}) => {
+test('shuffle filters leave the library intact', async ({ page }) => {
   await page.goto('/')
   const level = (name: string) =>
     page.getByRole('checkbox', { name, exact: true })
   for (const name of ['Easy', 'Medium', 'Hard'])
     await expect(level(name)).toBeChecked()
   await expect(level('Extreme')).not.toBeChecked()
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+  await saveRating(page)
   await page.getByTitle('Settings').click()
   await level('Extreme').check()
   for (const name of ['Easy', 'Medium', 'Hard']) await level(name).uncheck()
@@ -376,19 +344,17 @@ test('shuffle honors saved difficulties without hiding library entries', async (
   await expect(badge).toHaveText('Easy')
 })
 
-test('reset requires confirmation and clears only puzzle progress', async ({
-  page,
-}) => {
-  await page.goto('/')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+test('reset confirms and clears only progress', async ({ page }) => {
+  await openTrainer(page)
   await page.evaluate(() => localStorage.setItem('unrelated', 'keep'))
   for (const title of ['The opposition', 'Réti’s study', 'Two rooks'])
     await page.getByRole('checkbox', { name: title + ' completed' }).check()
   await page.reload()
   const checked = page.locator('.completed input:checked')
   await expect(checked).toHaveCount(3)
-  await page.getByRole('checkbox', { name: 'The opposition completed' }).uncheck()
+  await page
+    .getByRole('checkbox', { name: 'The opposition completed' })
+    .uncheck()
   await page.reload()
   await expect(checked).toHaveCount(2)
   await page.getByTitle('Settings').click()
@@ -419,13 +385,9 @@ test('categories may overlap or omit positions but cannot repeat or invent IDs',
   }
 })
 
-test('merged positions share completion and Next follows the opened category', async ({
-  page,
-}) => {
+test('shared progress and category-specific Next', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/#play/fund-the-double-chase')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
+  await openTrainer(page, '/#play/fund-the-double-chase')
   await page.evaluate(() =>
     localStorage.setItem(
       'endrush.completed',
@@ -438,11 +400,14 @@ test('merged positions share completion and Next follows the opened category', a
   })
   await expect(completed).toBeChecked()
   const advance = async () => {
-    await expect(page.getByRole('status')).toHaveText('Your move')
+    await expectStatus(page)
     await page.clock.fastForward(41000)
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-    await expect(page.getByRole('button', { name: 'Restart game' })).toBeVisible()
-    await page.getByRole('button', { name: 'Next position' }).click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Close' })
+      .click()
+    await expect(button(page, 'Restart game')).toBeVisible()
+    await button(page, 'Next position').click()
   }
   await advance()
   await expect(page).toHaveURL(/#play\/fund-a-pawn-standoff$/)
@@ -456,14 +421,10 @@ test('merged positions share completion and Next follows the opened category', a
   await expect(page).toHaveURL(/#play\/pawn-avalanche$/)
 })
 
-test('slider saves a per-drill time without disturbing the active attempt', async ({
-  page,
-}) => {
+test('slider changes persist for the next attempt', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/#play/the-opposition')
-  await page.getByRole('spinbutton').fill('1600')
-  await page.getByText('Save rating').click()
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await openTrainer(page, '/#play/the-opposition')
+  await expectStatus(page)
   await page.clock.pauseAt(
     new Date(await page.evaluate(() => Date.now() + 1000)),
   )
@@ -479,10 +440,10 @@ test('slider saves a per-drill time without disturbing the active attempt', asyn
   await page.getByText('Restart game').click()
   await expect(clock).toHaveText('01:13.0')
   await expect(opponent).toHaveText('00:30.0')
-  await expect(page.getByRole('status')).toHaveText('Opponent’s move')
+  await expectStatus(page, 'Opponent’s move')
   await slider.fill('1')
   await page.clock.runFor(2200)
-  await expect(page.getByRole('status')).toHaveText('Your move')
+  await expectStatus(page)
   await slider.fill('180')
   await page.clock.fastForward(74000)
   await page.getByText('Retry').click()

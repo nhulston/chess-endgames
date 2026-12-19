@@ -1,28 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { createSession } from '../src/engine/stockfishSession'
-
-function scriptedWorker() {
-  const commands: string[] = []
-  const worker = {
-    postMessage: (command: string) => commands.push(command),
-    terminate: () => commands.push('terminate'),
-  } as Worker
-  const send = (data: string) =>
-    worker.onmessage!(new MessageEvent('message', { data }))
-  return {
-    worker,
-    commands,
-    send,
-    ready() {
-      send('uciok')
-      send('readyok')
-    },
-  }
-}
+import { info, scriptedSession } from './support/stockfish'
 
 test('only the latest analysis runs, and late results from stopped searches are ignored', () => {
-  const { worker, commands, send, ready } = scriptedWorker()
-  const session = createSession(worker)
+  const { session, commands, send, ready } = scriptedSession()
   const moves: string[] = []
   const update = (_: unknown, move?: string) => {
     if (move) moves.push(move)
@@ -46,23 +26,20 @@ test('only the latest analysis runs, and late results from stopped searches are 
 })
 
 test('opponent, review and reply searches restore their own MultiPV settings', async () => {
-  const { worker, commands, send, ready } = scriptedWorker()
-  const session = createSession(worker)
+  const { session, commands, send, ready } = scriptedSession()
   ready()
   const root = session.findMove('root')
-  send('info depth 10 multipv 1 score cp -30 pv e7e5')
+  send(info('e7e5', -30, 10, 1))
   send('bestmove e7e5')
   expect((await root)?.score).toBe(30)
   const review = session.findMove('review', 'review')
-  send('info depth 15 multipv 1 score mate 3 pv d7d5')
+  send(info('d7d5', 'mate 3', 15, 1))
   send('bestmove d7d5')
   expect((await review)?.score).toBe(-Infinity)
   const moves = ['a2a4', 'b2b4', 'c2c4', 'd2d4', 'e2e4', 'f2f4']
   const replies = session.replies('child', moves)
-  moves.forEach((move, i) =>
-    send(`info depth 7 multipv ${i + 1} score cp ${i} pv ${move}`),
-  )
-  send('info depth 8 multipv 1 score cp 99 pv a2a4')
+  moves.forEach((move, i) => send(info(move, i, 7, i + 1)))
+  send(info('a2a4', 99, 8, 1))
   send('bestmove a2a4')
   expect((await replies).map((line) => line.depth)).toEqual(moves.map(() => 7))
   const next = session.findMove('next')
@@ -74,9 +51,10 @@ test('opponent, review and reply searches restore their own MultiPV settings', a
 })
 
 test('worker failure settles pending work and closes the session once', async () => {
-  const { worker, commands, ready } = scriptedWorker()
   let errors = 0
-  const session = createSession(worker, { error: () => errors++ })
+  const { session, worker, commands, ready } = scriptedSession({
+    error: () => errors++,
+  })
   ready()
   const replies = session.replies('child', ['a2a4', 'b2b4'])
   const next = session.findMove('next')
@@ -89,19 +67,18 @@ test('worker failure settles pending work and closes the session once', async ()
 })
 
 test('review publishes complete variations at a single depth and retains mate distances', () => {
-  const { worker, commands, send, ready } = scriptedWorker()
-  const session = createSession(worker)
+  const { session, commands, send, ready } = scriptedSession()
   ready()
   const batches: string[][] = []
   session.variations('position startpos', 2, (lines) =>
     batches.push(lines.map((l) => l.pv.join(' ') + ' ' + (l.mateIn ?? l.cp))),
   )
   expect(commands).toContain('setoption name MultiPV value 2')
-  send('info depth 3 multipv 1 score cp 12 pv d2d4')
-  send('info depth 2 multipv 2 score cp 5 pv e2e4')
+  send(info('d2d4', 12, 3, 1))
+  send(info('e2e4', 5, 2, 2))
   expect(batches).toEqual([])
-  send('info depth 4 multipv 1 score mate 3 pv d2d4 d7d5')
-  send('info depth 4 multipv 2 score cp 12 pv e2e4')
+  send(info('d2d4 d7d5', 'mate 3', 4, 1))
+  send(info('e2e4', 12, 4, 2))
   expect(batches).toEqual([['d2d4 d7d5 3', 'e2e4 12']])
   session.destroy()
 })

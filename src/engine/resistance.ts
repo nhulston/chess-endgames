@@ -145,16 +145,14 @@ function freeCaptureChance(
 export function rankDefenses(
   fen: string,
   remaining: number,
-  candidates: Candidate[],
-  predictions: Prediction[][],
-  scores: Line[][],
+  candidates: (Candidate & { forecast?: Prediction[]; scores?: Line[] })[],
   previous?: string,
 ) {
   const pressure = flagWeight(remaining)
   const losing = candidates[0].cp <= -winningScore
-  const lines = candidates.map((candidate, i) => {
-    const replies = predictions[i]
-    const { trap, reversal, safe } = replyRisk(candidate, replies, scores[i])
+  const lines = candidates.map((candidate) => {
+    const { forecast: replies = [], scores: analyzed = [] } = candidate
+    const { trap, reversal, safe } = replyRisk(candidate, replies, analyzed)
     const entropy = replies.reduce(
       (sum, r) =>
         r.probability > 0
@@ -163,7 +161,6 @@ export function rankDefenses(
       0,
     )
     const delay = conversionDelay(fen, candidate.pv)
-    const analyzed = scores[i]
     // A narrow defense matters less if the player is likely to find it.
     // Keep this separate from the measured chance of an actual mistake.
     const safeChance = replies.reduce(
