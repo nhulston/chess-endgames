@@ -320,7 +320,7 @@ test('a pawn can advance two squares onto the last move highlight with a visible
   page,
 }) => {
   const move = await board(page, ['e4f5'])
-  await loadFen(page, '8/8/8/8/4k3/8/4P3/7K w - - 0 1')
+  await loadFen(page, '8/p7/8/8/4k3/8/P3P3/7K w - - 0 1')
   await expect(page.getByRole('status')).toHaveText('Your move')
   await move('h1g1')
   await expect(page.getByText('Kf5', { exact: true })).toBeVisible()
@@ -908,6 +908,8 @@ test('a live solution follows the changing best move and stops on Escape or play
 test('passed positions persist and can be unchecked in the trainer or library', async ({
   page,
 }) => {
+  // Keep the scripted ladder mate independent of tablebase move selection.
+  await page.route(/syzygy.*wasm/, (route) => route.abort())
   const move = await board(page, ['e5d5', 'd5c4', 'c4d3', 'd3e2', 'e2f1'])
   async function ladderMate() {
     for (const lan of ['a1a6', 'b1b5', 'a6a4', 'b5b3', 'a4a2', 'b3b1']) {
@@ -1058,4 +1060,35 @@ test('in a draw the bot protects e3 even if Stockfish only suggests Kc2', async 
   await page.getByTitle('Flip board').click()
   await move('e5e4')
   await expect(page.locator('.row')).toHaveText(['6.Ke4', '7.Kd2'])
+})
+
+test('a knight check offers a pawn to tempt the king away from promotion', async ({
+  page,
+}) => {
+  const move = await board(page, ['f5e5'])
+  await loadFen(page, '8/6kP/8/5KN1/8/8/8/8 b - - 5 3', 'Hold draw')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await page.getByTitle('Flip board').click()
+  await move('g7h8')
+  await expect(page.locator('.row')).toHaveText(['3.Kh8', '4.Nf7+'])
+})
+
+test('the defending king sets a stalemate trap on h8', async ({ page }) => {
+  const move = await board(page, ['g8f8'])
+  await loadFen(page, '6k1/8/6KP/8/6N1/8/8/8 w - - 1 2', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('g4f6')
+  await expect(page.locator('.row')).toHaveText('2.Nf6+Kh8')
+  await page.keyboard.press('Control+d')
+  await expect(page.locator('.defenses .chosen')).toContainText('7/13')
+})
+
+test('the bot avoids promoting into an obvious queen capture', async ({
+  page,
+}) => {
+  const move = await board(page, ['e2e1q'])
+  await loadFen(page, '1K6/8/8/8/5Q2/8/4p1k1/8 w - - 7 5', 'Win')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('f4e3')
+  await expect(page.locator('.row')).toHaveText(/^5\.Qe3K/)
 })

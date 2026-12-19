@@ -1,3 +1,4 @@
+import { rankTraps } from '../src/engine/traps'
 import { test, expect } from '@playwright/test'
 import { Chess } from 'chess.js'
 import {
@@ -163,4 +164,50 @@ test('drawn candidates avoid free captures without Maia, unless all moves hang m
   expect(drawnCandidates(fen, [hang, retreat])).toEqual([hang, retreat])
   const lost = [hang, protect].map((c) => ({ ...c, cp: -600 }))
   expect(drawnCandidates(fen, lost)).toEqual(lost)
+})
+
+test('tablebase traps favor likely mistakes and reward a full reversal', () => {
+  const candidate = (move: string, gain: number) => ({
+    move,
+    san: move,
+    fen: '',
+    distance: 0,
+    replies: [
+      { lan: 'a2a3', gain: 0, giveaway: false },
+      { lan: 'b2b3', gain, giveaway: false },
+    ],
+  })
+  const replies = (risk: number) => [
+    prediction('a2a3', 1 - risk),
+    prediction('b2b3', risk),
+  ]
+  const choices = [candidate('e8d8', 1), candidate('e8f8', 2)]
+  const equal = rankTraps(choices, [replies(0.4), replies(0.4)])
+  expect(equal.map((l) => l.weight)).toEqual([0, 1])
+  const likely = rankTraps(choices, [replies(0.6), replies(0.1)])
+  expect(likely.map((l) => l.weight)).toEqual([1, 0])
+  expect(likely[0].trap).toBeCloseTo(0.6)
+})
+
+test('without Maia a real trap beats a shuffle or an immediate draw', () => {
+  const safe = { lan: 'h8h7', gain: 0, giveaway: true }
+  const check = {
+    move: 'g5f7',
+    san: 'Nf7+',
+    fen: '',
+    distance: 0,
+    replies: [safe, { lan: 'h8g7', gain: 1, giveaway: false }],
+  }
+  const lines = rankTraps([
+    check,
+    { ...check, move: 'f5e5', replies: [{ ...safe, giveaway: false }] },
+    { ...check, move: 'f5f6', replies: [] },
+  ])
+  expect(lines.map((l) => l.weight)).toEqual([1, 0, 0])
+  expect(lines[0]).toMatchObject({
+    safe: 1,
+    total: 2,
+    trap: 0.5,
+    giveaway: 0.5,
+  })
 })

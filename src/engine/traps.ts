@@ -1,0 +1,113 @@
+import { Chess } from 'chess.js'
+import type { Prediction } from './maia/model'
+
+type Probe = (fen: string) => number | undefined
+
+// All scores here are from the bot's perspective. Syzygy scores the side to move.
+export function findTraps(fen: string, probe: Probe) {
+  const result = probe(fen)
+  if (result === undefined || result > 0) return
+  const board = new Chess(fen)
+  const color = board.turn() === 'b' ? 'w' : 'b'
+  const [pawn] =
+    fen.split(' ')[0].replace(/[0-9/]/g, '').length === 3
+      ? board.findPiece({ type: 'p', color })
+      : []
+  const moves = board.moves({ verbose: true })
+  const candidates = []
+  for (const move of moves) {
+    const outcome = probe(move.after)
+    if (outcome === undefined) return
+    if (-outcome !== result) continue
+    if (
+      move.promotion &&
+      move.promotion !== 'q' &&
+      moves.some(
+        (m) =>
+          m.lan === move.from + move.to + 'q' && probe(m.after) === outcome,
+      )
+    )
+      continue
+
+    const next = new Chess(move.after)
+    const replies = []
+    if (!next.isInsufficientMaterial()) {
+      for (const reply of next.moves({ verbose: true })) {
+        if (reply.promotion && reply.promotion !== 'q') continue
+        const after = probe(reply.after)
+        if (after === undefined) return
+        const giveaway =
+          after === result &&
+          !move.captured &&
+          !!reply.captured &&
+          !new Chess(reply.after).isAttacked(reply.to, move.color)
+        replies.push({ lan: reply.lan, gain: after - result, giveaway })
+      }
+    }
+    // A lone defending king should stay close to the pawn's path when tied.
+    const distance =
+      pawn && move.piece === 'k'
+        ? Math.abs(move.to.charCodeAt(0) - pawn.charCodeAt(0)) +
+          Math.abs(
+            Number(move.to[1]) - Number(pawn[1]) - (color === 'w' ? 1 : -1),
+          )
+        : 0
+    candidates.push({
+      move: move.lan,
+      san: move.san,
+      fen: move.after,
+      replies,
+      distance,
+    })
+  }
+  return candidates.length ? candidates : undefined
+}
+
+type Candidate = NonNullable<ReturnType<typeof findTraps>>[number]
+
+export function rankTraps(
+  candidates: Candidate[],
+  forecasts?: Prediction[][],
+  stockfish?: string,
+) {
+  const lines = candidates.map(({ move, san, replies, distance }, i) => {
+    const total = replies.length
+    const safe = replies.filter((r) => !r.gain).length
+    const probabilities = new Map<string, number>()
+    for (const { lan, probability } of forecasts?.[i] ?? []) {
+      const route = lan.slice(0, 4)
+      probabilities.set(route, (probabilities.get(route) ?? 0) + probability)
+    }
+    let trap = 0,
+      reversal = 0,
+      giveaway = 0
+    for (const reply of replies) {
+      const p = probabilities.size
+        ? (probabilities.get(reply.lan.slice(0, 4)) ?? 0)
+        : 1 / total
+      if (reply.gain) trap += p
+      if (reply.gain === 2) reversal += p
+      if (reply.giveaway) giveaway += p
+    }
+    // Keep real traps ahead of shuffling. Discount a sacrifice when the
+    // refutation is obvious, especially without a human forecast.
+    const narrow = 1 / (1 + safe)
+    const exposure = probabilities.size ? giveaway : giveaway > 0 ? 0.9 : 0
+    let score = -giveaway - distance * 0.06
+    if (!total) score = -2
+    else if (total > safe)
+      score = 0.1 + (trap + 0.5 * reversal + narrow) * (1 - exposure)
+    return { move, san, total, safe, trap, giveaway, score }
+  })
+  const best = Math.max(...lines.map((l) => l.score))
+  // When there is no trap, let Stockfish break ties (e.g. take a loose queen).
+  if (best <= 0 && lines.some((l) => l.move === stockfish && l.score === best))
+    return lines.map((line) => ({
+      ...line,
+      weight: Number(line.move === stockfish),
+    }))
+  return lines.map((line) => {
+    const gap = best - line.score
+    return { ...line, weight: gap > 0.05 ? 0 : Math.exp(-gap * 40) }
+  })
+}

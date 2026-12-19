@@ -1,4 +1,5 @@
 import { Chess, type Move } from 'chess.js'
+import { rankTraps } from './traps'
 import { tablebaseDefenses } from './tablebase'
 import { replyDelay, type Timing } from './timing'
 import type { Prediction } from './maia/model'
@@ -44,6 +45,17 @@ export function startTurn(
   }
 }
 
+async function forecast(fens: string[], rating: number, budget: number) {
+  if (budget <= 0) return
+  let timer: number | undefined
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = window.setTimeout(() => resolve(undefined), budget)
+  })
+  const prediction = await Promise.race([predict(fens, rating), timeout])
+  clearTimeout(timer)
+  return prediction?.predictions
+}
+
 export async function defend(
   turn: ReturnType<typeof startTurn>,
   search: MoveSearch,
@@ -58,9 +70,32 @@ export async function defend(
       ? undefined
       : await tablebaseDefenses(fen)
   const options = search.candidates(best, { includeLost: true })
-  const candidates = defenses
-    ? options.filter((c) => defenses.includes(c.move))
-    : drawnCandidates(fen, options)
+  if (defenses && active()) {
+    const needsForecast =
+      defenses.length > 1 &&
+      defenses.some(
+        (d) =>
+          d.replies.length > 1 && d.replies.some((r) => r.gain || r.giveaway),
+      )
+    const forecasts = needsForecast
+      ? await forecast(
+          defenses.map((d) => d.fen),
+          rating,
+          deadline - performance.now(),
+        )
+      : undefined
+    const traps = rankTraps(defenses, forecasts, best)
+    const chosen = sample(traps)
+    return {
+      chosen,
+      traps,
+      pressure,
+      lines: [],
+      continuation: options.find((c) => c.move === chosen)?.pv.slice(1, 3),
+      forecast: forecasts?.[defenses.findIndex((d) => d.move === chosen)],
+    }
+  }
+  const candidates = drawnCandidates(fen, options)
   function decision(
     chosen: string,
     lines: Decision['lines'] = [],
@@ -76,32 +111,22 @@ export async function defend(
     }
   }
   function fallback(): Decision {
-    if (!defenses?.length)
-      return decision(
-        candidates.length < options.length
-          ? sample(candidates)
-          : search.choose(best),
-      )
-    const move = defenses.includes(best)
-      ? best
-      : defenses[Math.floor(Math.random() * defenses.length)]
-    return { ...decision(move), tablebase: true }
+    return decision(
+      candidates.length < options.length
+        ? sample(candidates)
+        : search.choose(best),
+    )
   }
   if (candidates.length < 2) return fallback()
   const fens = candidates.map((c) => new Chess(fen).move(c.move).after)
   const budget = deadline - performance.now() - 45 * candidates.length
   if (budget <= 0) return fallback()
-  let timer: number | undefined
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = window.setTimeout(() => resolve(undefined), budget)
-  })
-  const prediction = await Promise.race([predict(fens, rating), timeout])
-  clearTimeout(timer)
+  const prediction = await forecast(fens, rating, budget)
   const losing = candidates[0].cp <= -winningScore
   if (!active() || (!prediction && !losing)) return fallback()
 
   const replyLimit = losing ? 9 : multiPv
-  const forecasts = prediction?.predictions ?? candidates.map(() => [])
+  const forecasts = prediction ?? candidates.map(() => [])
   const scores: Line[][] = []
   for (const [i, candidate] of candidates.entries()) {
     const replies = prediction
@@ -118,5 +143,5 @@ export async function defend(
     scores.push(lines)
   }
   const lines = rankDefenses(fen, remaining, candidates, forecasts, scores)
-  return decision(sample(lines), lines, prediction?.predictions)
+  return decision(sample(lines), lines, prediction)
 }

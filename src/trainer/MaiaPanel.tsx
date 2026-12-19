@@ -13,6 +13,8 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
   const [fallback, setFallback] = useState(false)
   const fen = state.result || state.thinking ? null : state.fen
   const decision = state.decision
+  const lines = decision?.traps ?? decision?.lines ?? []
+  const totalWeight = lines.reduce((sum, line) => sum + line.weight, 0)
 
   useEffect(() => {
     let active = true
@@ -95,46 +97,64 @@ export function MaiaPanel({ state }: { state: Snapshot }) {
       )}
       {decision && !state.thinking && (
         <div className="defenses">
-          <p>
-            Last defense · {Math.round(decision.pressure * 100)}% flag weight
-          </p>
-          {decision.lines.length ? (
+          {decision.traps ? (
+            <p>Syzygy · {decision.forecast ? 'Maia' : 'Equal reply odds'}</p>
+          ) : (
+            <p>
+              Last defense · {Math.round(decision.pressure * 100)}% flag weight
+            </p>
+          )}
+          {lines.length ? (
             <table>
               <thead>
                 <tr>
                   <th>Move</th>
-                  <th>Eval</th>
-                  <th>Risk</th>
-                  <th>Flag</th>
+                  {decision.traps ? (
+                    <>
+                      <th title="Chance of a mistake">Trap</th>
+                      <th title="Correct replies / legal replies">Safe</th>
+                      <th title="Chance of giving away material">Give</th>
+                    </>
+                  ) : (
+                    <>
+                      <th>Eval</th>
+                      <th>Risk</th>
+                      <th>Flag</th>
+                    </>
+                  )}
                   <th>Pick</th>
                 </tr>
               </thead>
               <tbody>
-                {decision.lines.map((line) => (
+                {lines.map((line) => (
                   <tr
                     key={line.move}
                     className={line.move === decision.chosen ? 'chosen' : ''}
                   >
-                    <td>{line.move}</td>
-                    <td>{(line.cp / 100).toFixed(2)}</td>
-                    <td>{line.mistakes.toFixed(2)}</td>
-                    <td>{line.flag.toFixed(2)}</td>
-                    <td>
-                      {Math.round(
-                        (100 * line.weight) /
-                          decision.lines.reduce((s, l) => s + l.weight, 0),
-                      )}
-                      %
-                    </td>
+                    {'trap' in line ? (
+                      <>
+                        <td>{line.san}</td>
+                        <td>{Math.round(line.trap * 100)}%</td>
+                        <td>
+                          {line.safe}/{line.total}
+                        </td>
+                        <td>{Math.round(line.giveaway * 100)}%</td>
+                      </>
+                    ) : (
+                      <>
+                        <td>{line.move}</td>
+                        <td>{(line.cp / 100).toFixed(2)}</td>
+                        <td>{line.mistakes.toFixed(2)}</td>
+                        <td>{line.flag.toFixed(2)}</td>
+                      </>
+                    )}
+                    <td>{Math.round((100 * line.weight) / totalWeight)}%</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : (
-            <p>
-              {decision.chosen} ·{' '}
-              {decision.tablebase ? 'Tablebase' : 'Stockfish only'}
-            </p>
+            <p>{decision.chosen} · Stockfish only</p>
           )}
         </div>
       )}

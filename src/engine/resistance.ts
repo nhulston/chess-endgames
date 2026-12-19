@@ -1,3 +1,4 @@
+import type { rankTraps } from './traps'
 import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
 import { multiPv, pvLength, type Candidate, type Line } from './stockfish'
@@ -52,7 +53,7 @@ function conversionDelay(fen: string, pv: string[]) {
 }
 
 // Only compare moves that already hold the draw. Leave exchanges alone.
-export function preserveMaterial(moves: Move[]) {
+function preserveMaterial(moves: Move[]) {
   const safe = moves.filter((move) => {
     if (move.captured) return true
     const board = new Chess(move.after)
@@ -144,7 +145,7 @@ export function rankDefenses(
 
 export type Decision = {
   chosen: string
-  tablebase?: boolean
+  traps?: ReturnType<typeof rankTraps>
   continuation?: string[]
   forecast?: Prediction[]
   lines: ReturnType<typeof rankDefenses>
