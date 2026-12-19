@@ -1,3 +1,4 @@
+import { activity } from './activity'
 import type { rankTraps } from './traps'
 import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
@@ -87,6 +88,13 @@ function conversionDelay(fen: string, pv: string[]) {
   const board = new Chess(fen)
   for (const [i, move] of pv.entries()) {
     const played = board.move(move)
+    // Taking a loose piece gives the defender counterplay.
+    if (
+      i === 0 &&
+      played.captured &&
+      !board.isAttacked(played.to, board.turn())
+    )
+      continue
     if (board.isCheckmate() || played.promotion || played.captured)
       return i / pvLength
   }
@@ -140,10 +148,11 @@ export function rankDefenses(
   candidates: Candidate[],
   predictions: Prediction[][],
   scores: Line[][],
+  previous?: string,
 ) {
   const pressure = flagWeight(remaining)
   const losing = candidates[0].cp <= -winningScore
-  return candidates.map((candidate, i) => {
+  const lines = candidates.map((candidate, i) => {
     const replies = predictions[i]
     const { trap, reversal, safe } = replyRisk(candidate, replies, scores[i])
     const entropy = replies.reduce(
@@ -185,6 +194,29 @@ export function rankDefenses(
       weight,
     }
   })
+
+  // Only break close ties. A materially better trap keeps its existing lead.
+  if (lines.length < 2 || candidates[0].cp >= winThreshold) return lines
+  const best = lines.reduce((a, b) => (a.weight >= b.weight ? a : b))
+  const tied = lines.filter(
+    (line) =>
+      line.weight >= best.weight * 0.5 &&
+      Math.abs(line.trapChance - best.trapChance) <= 0.05,
+  )
+  if (tied.length > 1) {
+    const bonuses = tied.map((line) => {
+      const board = new Chess(fen)
+      const move = board.move(line.move)
+      const reply = candidates.find((c) => c.move === line.move)?.pv[1]
+      if (losing && reply?.length === 5) return -1
+      return activity(board, move, losing, previous)
+    })
+    const lowest = Math.min(...bonuses)
+    tied.forEach((line, i) => {
+      line.weight *= Math.exp(bonuses[i] - lowest)
+    })
+  }
+  return lines
 }
 
 export type Decision = {

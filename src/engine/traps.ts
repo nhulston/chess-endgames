@@ -1,18 +1,14 @@
+import { activity } from './activity'
 import { Chess } from 'chess.js'
 import type { Prediction } from './maia/model'
 
 type Probe = (fen: string) => number | undefined
 
 // All scores here are from the bot's perspective. Syzygy scores the side to move.
-export function findTraps(fen: string, probe: Probe) {
+export function findTraps(fen: string, probe: Probe, previous?: string) {
   const result = probe(fen)
   if (result === undefined || result > 0) return
   const board = new Chess(fen)
-  const color = board.turn() === 'b' ? 'w' : 'b'
-  const [pawn] =
-    fen.split(' ')[0].replace(/[0-9/]/g, '').length === 3
-      ? board.findPiece({ type: 'p', color })
-      : []
   const moves = board.moves({ verbose: true })
   const candidates = []
   for (const move of moves) {
@@ -44,20 +40,15 @@ export function findTraps(fen: string, probe: Probe) {
         replies.push({ lan: reply.lan, gain: after - result, giveaway })
       }
     }
-    // A lone defending king should stay close to the pawn's path when tied.
-    const distance =
-      pawn && move.piece === 'k'
-        ? Math.abs(move.to.charCodeAt(0) - pawn.charCodeAt(0)) +
-          Math.abs(
-            Number(move.to[1]) - Number(pawn[1]) - (color === 'w' ? 1 : -1),
-          )
-        : 0
     candidates.push({
       move: move.lan,
       san: move.san,
       fen: move.after,
       replies,
-      distance,
+      activity:
+        result < 0 && replies.some((r) => r.lan.endsWith('q') && !r.gain)
+          ? -1
+          : activity(next, move, result < 0, previous),
     })
   }
   return candidates.length ? candidates : undefined
@@ -70,7 +61,7 @@ export function rankTraps(
   forecasts?: Prediction[][],
   stockfish?: string,
 ) {
-  const lines = candidates.map(({ move, san, replies, distance }, i) => {
+  const lines = candidates.map(({ move, san, replies, activity }, i) => {
     const total = replies.length
     const safe = replies.filter((r) => !r.gain).length
     const probabilities = new Map<string, number>()
@@ -93,21 +84,26 @@ export function rankTraps(
     // refutation is obvious, especially without a human forecast.
     const narrow = 1 / (1 + safe)
     const exposure = probabilities.size ? giveaway : giveaway > 0 ? 0.9 : 0
-    let score = -giveaway - distance * 0.06
+    let score = -giveaway
     if (!total) score = -2
     else if (total > safe)
       score = 0.1 + (trap + 0.5 * reversal + narrow) * (1 - exposure)
-    return { move, san, total, safe, trap, giveaway, score }
+    return { move, san, total, safe, trap, giveaway, score, activity }
   })
   const best = Math.max(...lines.map((l) => l.score))
-  // When there is no trap, let Stockfish break ties (e.g. take a loose queen).
-  if (best <= 0 && lines.some((l) => l.move === stockfish && l.score === best))
+  if (best <= 0) {
+    const tied = lines.filter((line) => line.score === best)
+    const mostActive = Math.max(...tied.map((line) => line.activity))
+    const preferred = tied.filter((line) => line.activity === mostActive)
+    const engine = preferred.find((line) => line.move === stockfish)
     return lines.map((line) => ({
       ...line,
-      weight: Number(line.move === stockfish),
+      weight: Number(engine ? line === engine : preferred.includes(line)),
     }))
+  }
   return lines.map((line) => {
     const gap = best - line.score
-    return { ...line, weight: gap > 0.05 ? 0 : Math.exp(-gap * 40) }
+    const tieBreak = gap <= 0.02 ? 0.6 * line.activity : 0
+    return { ...line, weight: gap > 0.05 ? 0 : Math.exp(-gap * 40 + tieBreak) }
   })
 }

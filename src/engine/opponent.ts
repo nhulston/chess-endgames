@@ -41,6 +41,7 @@ export function startTurn(
     remaining,
     rating,
     forced: timing.forced,
+    previous: previous?.chosen,
     deadline: startedAt + 680,
     replyAt: (move: string) => startedAt + replyDelay(move, timing),
   }
@@ -69,7 +70,7 @@ export async function defend(
   const defenses =
     turn.forced || search.playerScore(best) === Infinity
       ? undefined
-      : await tablebaseDefenses(fen)
+      : await tablebaseDefenses(fen, turn.previous)
   const options = search.candidates(best, { includeLost: true })
   if (defenses && active()) {
     const needsForecast =
@@ -149,6 +150,13 @@ export async function defend(
         : []
     scores.push(lines)
   }
-  const lines = rankDefenses(fen, remaining, candidates, forecasts, scores)
+  const lines = rankDefenses(
+    fen,
+    remaining,
+    candidates,
+    forecasts,
+    scores,
+    turn.previous,
+  )
   return decision(sample(lines), lines, prediction)
 }

@@ -193,7 +193,7 @@ test('tablebase traps favor likely mistakes and reward a full reversal', () => {
     move,
     san: move,
     fen: '',
-    distance: 0,
+    activity: 0,
     replies: [
       { lan: 'a2a3', gain: 0, giveaway: false },
       { lan: 'b2b3', gain, giveaway: false },
@@ -217,7 +217,7 @@ test('without Maia a real trap beats a shuffle or an immediate draw', () => {
     move: 'g5f7',
     san: 'Nf7+',
     fen: '',
-    distance: 0,
+    activity: 0,
     replies: [safe, { lan: 'h8g7', gain: 1, giveaway: false }],
   }
   const lines = rankTraps([
@@ -252,4 +252,65 @@ test('in a five-piece rook ending a likely reversal outweighs an equally likely 
   expect(draw.trapChance).toBeCloseTo(0.4)
   expect(loss.trapChance).toBeCloseTo(0.4)
   expect(loss.weight).toBeGreaterThan(draw.weight)
+})
+
+function quietWeights(
+  fen: string,
+  moves: string[],
+  previous?: string,
+  cp = -500,
+) {
+  const candidates = moves.map((move) => ({ ...line(move, cp), weight: 1 }))
+  return rankDefenses(
+    fen,
+    30000,
+    candidates,
+    moves.map(() => []),
+    moves.map(() => []),
+    previous,
+  ).map((l) => l.weight)
+}
+
+test('a king closes on a pawn and a passed pawn advances in a quiet ending', () => {
+  const fen = '8/8/4k3/8/7p/1P6/1K6/6R1 b - - 0 1'
+  const [closer, retreat, push] = quietWeights(fen, ['e6d5', 'e6f7', 'h4h3'])
+  expect(closer).toBeGreaterThan(retreat)
+  expect(push).toBeGreaterThan(retreat)
+})
+
+test('safe checks and threats beat shuffling, with a penalty for going straight back', () => {
+  const fen = '7k/8/2p5/7p/3R4/8/2K5/8 w - - 0 1'
+  const [check, threat, quiet, back] = quietWeights(
+    fen,
+    ['d4d8', 'd4c4', 'd4e4', 'd4d3'],
+    'd3d4',
+    0,
+  )
+  expect(check).toBeGreaterThan(quiet)
+  expect(threat).toBeGreaterThan(quiet)
+  expect(quiet).toBeGreaterThan(back)
+})
+
+test('a losing rook avoids a trade but still takes a free rook', () => {
+  const moves = ['a1a7', 'a1b1']
+  const [trade, keep] = quietWeights('1k6/r7/8/3p4/8/8/6K1/R7 w - - 0 1', moves)
+  expect(trade).toBeLessThan(keep)
+  const [take, wait] = quietWeights('6k1/r7/8/3p4/8/8/6K1/R7 w - - 0 1', moves)
+  expect(take).toBeGreaterThan(wait)
+})
+
+test('a quiet move with a strong trap beats an empty check', () => {
+  const fen = '7k/8/2p5/7p/3R4/8/2K5/8 w - - 0 1'
+  const candidates = ['d4e4', 'd4d8'].map((move) => ({
+    ...line(move, 0),
+    weight: 1,
+  }))
+  const [trap, check] = rankDefenses(
+    fen,
+    30000,
+    candidates,
+    [[prediction('h8h7', 0.65), prediction('h8g8', 0.35)], []],
+    [[line('h8g8', 0), line('h8h7', -250)], []],
+  )
+  expect(trap.weight).toBeGreaterThan(10 * check.weight)
 })

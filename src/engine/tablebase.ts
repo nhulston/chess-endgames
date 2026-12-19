@@ -49,8 +49,9 @@ function probe(tables: Tables, fen: string) {
   if (result === -1 || result === 0 || result === 1) return result
 }
 
-export async function tablebaseDefenses(fen: string) {
+export async function tablebaseDefenses(fen: string, previous?: string) {
   if (!supported(fen)) return
   const tables = await load()
-  if (tables) return findTraps(fen, (position) => probe(tables, position))
+  if (tables)
+    return findTraps(fen, (position) => probe(tables, position), previous)
 }

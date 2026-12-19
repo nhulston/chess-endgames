@@ -526,7 +526,8 @@ test('12.Qf6+ stays winning even when Stockfish reports a draw', async ({
   await loadFen(page, '1K6/8/8/8/3Q4/8/4p3/5k2 w - - 21 12', 'Win')
   await expect(page.getByRole('status')).toHaveText('Your move')
   await move('d4f6')
-  await expect(page.locator('.row')).toHaveText('12.Qf6+Kg2')
+  // Both king retreats leave White a winning continuation.
+  await expect(page.locator('.row')).toHaveText(/^12\.Qf6\+Kg[12]$/)
   await expect(page.getByRole('status')).toHaveText('Your move')
 })
 
@@ -1091,4 +1092,14 @@ test('the bot avoids promoting into an obvious queen capture', async ({
   await expect(page.getByRole('status')).toHaveText('Your move')
   await move('f4e3')
   await expect(page.locator('.row')).toHaveText(/^5\.Qe3K/)
+})
+
+test('with no trap available the lone king approaches the pawn in a rook ending', async ({
+  page,
+}) => {
+  const move = await board(page, ['a1a2'])
+  await loadFen(page, '8/8/8/7R/5K2/4P3/8/k7 w - - 0 1')
+  await expect(page.getByRole('status')).toHaveText('Your move')
+  await move('h5h6')
+  await expect(page.locator('.row')).toHaveText('1.Rh6Kb2')
 })
