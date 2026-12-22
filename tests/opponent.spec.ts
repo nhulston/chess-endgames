@@ -3,7 +3,7 @@ import { planDefense, planReplies, decide } from '../src/engine/decision'
 import { predictions, scores } from './support/analysis'
 import { search } from './support/stockfish'
 import { replay } from './support/replay'
-import { opponent, turn } from './support/opponent'
+import { opponent, outcome, turn } from './support/opponent'
 
 const pawnRace = '8/8/8/6k1/8/8/1K1P4/8 b - - 0 1'
 const raceMoves =
@@ -57,6 +57,32 @@ opponent('set a stalemate trap on h8', {
       await expect(page.locator('.defenses .chosen')).toContainText('7/13')
     },
   },
+})
+
+const bishopPawn = '8/K7/8/8/3Q4/8/5p2/6k1 w - - 0 1'
+
+opponent('keep the queen instead of offering an immediate draw on f2', {
+  fen: bishopPawn,
+  moves: 'Ka8 Kg2',
+  avoid: ['Qxf2+'],
+  browser: { stockfish: 'Qxf2+', score: 'cp 0', goal: 'Hold draw' },
+})
+
+test('an obvious Kxf2 recapture earns no trap weight with Maia', () => {
+  const state = turn(replay('Ka8 Kg2', bishopPawn))
+  const plan = planDefense(state, search({ d4f2: 0 }), 'd4f2', outcome)
+  const { traps } = decide(plan, 0.5, {
+    d4f2: { forecast: predictions({ g2f2: 0.988, g2h3: 0.012 }) },
+  })
+  expect(traps?.find((t) => t.move === 'd4f2')).toMatchObject({
+    giveaway: 0.988,
+    weight: 0,
+  })
+})
+
+opponent('sacrifice the bishop when it is the only way to draw', {
+  fen: 'K7/8/8/2B5/8/8/5pk1/8 w - - 0 1',
+  play: ['Bxf2'],
 })
 
 opponent('avoid promoting into an obvious queen capture', {

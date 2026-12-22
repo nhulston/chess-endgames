@@ -5,6 +5,17 @@ import type { Prediction } from './maia/model'
 
 export type Probe = (fen: string) => number | undefined
 
+const value = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
+
+export function losesExchange(move: Move, reply: Move) {
+  return (
+    !!move.captured &&
+    !!reply.captured &&
+    reply.to === move.to &&
+    value[reply.captured] > value[move.captured]
+  )
+}
+
 export function freeCapture(move: Move) {
   if (!move.captured) return false
   const after = new Chess(move.after)
@@ -72,17 +83,27 @@ export function findTraps(
 
     const next = new Chess(move.after)
     const replies = []
-    if (!next.isInsufficientMaterial()) {
+    let immediateDraw = next.isInsufficientMaterial()
+    if (!immediateDraw) {
       for (const reply of next.moves({ verbose: true })) {
         if (reply.promotion && reply.promotion !== 'q') continue
         const after = probe(reply.after)
         if (after === undefined) return
+        // A recapture leaving only kings is an immediate draw, even if it
+        // happens to be the player's only safe reply.
+        if (
+          move.captured &&
+          reply.captured &&
+          new Chess(reply.after).isInsufficientMaterial()
+        )
+          immediateDraw = true
         const giveaway =
           after === result &&
-          !move.captured &&
-          (reply.captured
-            ? freeCapture(reply)
-            : forcesGiveaway(reply, probe, result))
+          (move.captured
+            ? losesExchange(move, reply)
+            : reply.captured
+              ? freeCapture(reply)
+              : forcesGiveaway(reply, probe, result))
         replies.push({ lan: reply.lan, gain: after - result, giveaway })
       }
     }
@@ -90,6 +111,7 @@ export function findTraps(
       move: move.lan,
       san: move.san,
       fen: move.after,
+      immediateDraw,
       replies,
       activity:
         result < 0 && replies.some((r) => r.lan.endsWith('q') && !r.gain)
@@ -134,7 +156,7 @@ export function rankTraps(
     const narrow = 1 / (1 + safe)
     const exposure = probabilities.size ? giveaway : giveaway > 0 ? 0.9 : 0
     let score = -giveaway
-    if (!total) score = -2
+    if (candidates[i].immediateDraw || !total) score = -2
     else if (total > safe)
       score = 0.1 + (trap + 0.5 * reversal + narrow) * (1 - exposure)
     return { move, san, total, safe, trap, giveaway, score, activity }

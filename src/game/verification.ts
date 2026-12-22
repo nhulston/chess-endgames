@@ -1,4 +1,4 @@
-import type { Chess } from 'chess.js'
+import type { Chess, Color } from 'chess.js'
 import type { Preferences } from '../settings/preferences'
 import { winningScore } from '../engine/resistance'
 
@@ -55,8 +55,7 @@ export function positionResult(
   if (chess.isStalemate()) return verdict(goal, 'draw', 'stalemate')
   if (chess.isThreefoldRepetition()) return verdict(goal, 'draw', 'repetition')
   if (chess.isDrawByFiftyMoves()) return verdict(goal, 'draw', 'fiftyMoves')
-  if (chess.isInsufficientMaterial())
-    return verdict(goal, 'draw', 'insufficientMaterial')
+  if (materialDraw(chess)) return verdict(goal, 'draw', 'insufficientMaterial')
   if (goal !== 'draw') return
   const tookLastPiece =
     chess.turn() !== player &&
@@ -124,20 +123,23 @@ export function verifyOutcome(
     }
 }
 
-export function timeoutVerdict(
-  goal: Goal,
-  chess: Chess,
-  playerFlagged: boolean,
-) {
-  const pieces = chess
+function nonKings(chess: Chess) {
+  return chess
     .board()
     .flat()
     .filter((piece) => piece !== null)
     .filter((piece) => piece.type !== 'k')
-  const material = pieces.filter((piece) => piece.color !== chess.turn())
+}
+
+function insufficient(
+  chess: Chess,
+  pieces: ReturnType<typeof nonKings>,
+  color: Color,
+) {
+  const material = pieces.filter((piece) => piece.color === color)
   const knights = material.filter((piece) => piece.type === 'n').length
   const bishops = material.filter((piece) => piece.type === 'b')
-  const insufficient =
+  return (
     material.length === 0 ||
     (knights === material.length &&
       (knights === 1 || (knights === 2 && pieces.length === 2))) ||
@@ -147,7 +149,26 @@ export function timeoutVerdict(
           chess.squareColor(piece.square) ===
           chess.squareColor(bishops[0].square),
       ))
-  if (insufficient) return verdict(goal, 'draw', 'timeout')
+  )
+}
+
+function materialDraw(chess: Chess) {
+  const pieces = nonKings(chess)
+  return (
+    insufficient(chess, pieces, 'w') &&
+    insufficient(chess, pieces, 'b') &&
+    !chess.moves().some((move) => move.endsWith('#'))
+  )
+}
+
+export function timeoutVerdict(
+  goal: Goal,
+  chess: Chess,
+  playerFlagged: boolean,
+) {
+  const opponent = chess.turn() === 'w' ? 'b' : 'w'
+  if (insufficient(chess, nonKings(chess), opponent))
+    return verdict(goal, 'draw', 'timeout')
   return verdict(goal, playerFlagged ? 'loss' : 'win', 'timeout')
 }
 

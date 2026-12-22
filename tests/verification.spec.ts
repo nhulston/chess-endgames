@@ -96,6 +96,33 @@ test('a draw challenge passes when the player captures the last opposing piece',
   expect(positionResult(new Chess(chess.fen()), 'draw', 'b')).toBeUndefined()
 })
 
+test('opposite bishops pass the drill as soon as the last pawn falls', () => {
+  const chess = replay(
+    'e5 Kf3 Be7 Bd3 e4+ Bxe4 Ba3',
+    '8/8/3bp3/5pk1/8/4K3/2B5/8 b - - 0 1',
+  )
+  expect(positionResult(chess, 'draw', 'w')).toBeUndefined()
+  chess.move('Bxf5')
+  expect(positionResult(chess, 'draw', 'w')).toEqual({
+    outcome: 'draw',
+    reason: 'insufficientMaterial',
+    challenge: 'passed',
+  })
+})
+
+test('minor pieces draw unless the side to move can mate immediately', () => {
+  for (const material of ['KN6', 'KB6']) {
+    const chess = new Chess('6nk/8/8/8/8/8/8/' + material + ' w - - 0 1')
+    expect(positionResult(chess, 'win', 'w')?.reason).toBe(
+      'insufficientMaterial',
+    )
+  }
+  const chess = new Chess('k7/b1K5/B7/8/8/8/8/8 w - - 0 1')
+  expect(positionResult(chess, 'win', 'w')).toBeUndefined()
+  chess.move('Bb7#')
+  expect(positionResult(chess, 'win', 'w')?.reason).toBe('checkmate')
+})
+
 test('timeout draws explain why the flag did not decide the game', () => {
   const chess = new Chess('7k/8/8/8/8/8/R7/K7 w - - 0 1')
   expect(resultStatus(timeoutVerdict('free', chess, true))).toBe(

@@ -8,7 +8,7 @@ import { board, startFen, expectStatus } from './board'
 import { replay } from './replay'
 
 let tables: Tables
-function outcome(fen: string) {
+export function outcome(fen: string) {
   tables ??= new WebAssembly.Instance(
     new WebAssembly.Module(
       readFileSync(new URL('../../src/engine/syzygy.wasm', import.meta.url)),

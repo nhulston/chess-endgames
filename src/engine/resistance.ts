@@ -1,5 +1,10 @@
 import { activity } from './activity'
-import { forcesGiveaway, freeCapture, type rankTraps } from './traps'
+import {
+  forcesGiveaway,
+  freeCapture,
+  losesExchange,
+  type rankTraps,
+} from './traps'
 import { Chess, type Move } from 'chess.js'
 import type { Prediction } from './maia/model'
 import { multiPv, pvLength, type Candidate, type Line } from './stockfish'
@@ -101,12 +106,13 @@ function conversionDelay(fen: string, pv: string[]) {
   return 1
 }
 
-// Only compare moves that already hold the draw. Leave exchanges alone.
+// Only compare moves that already hold the draw.
 function preserveMaterial(moves: Move[]) {
   const safe = moves.filter((move) => {
-    if (move.captured) return true
     const board = new Chess(move.after)
     const replies = board.moves({ verbose: true })
+    if (move.captured)
+      return !replies.some((reply) => losesExchange(move, reply))
     if (replies.length === 1 && !replies[0].captured)
       return !forcesGiveaway(replies[0])
     return !replies.some(freeCapture)
@@ -129,13 +135,17 @@ function freeCaptureChance(
   wins: Set<string>,
 ) {
   const board = new Chess(fen)
-  if (board.move(candidate.move).captured) return 0
+  const move = board.move(candidate.move)
 
   let chance = 0
   for (const { lan, probability } of replies) {
     if (!wins.has(lan) && lan !== candidate.pv[1]) continue
     const reply = board.move(lan)
-    if (reply.captured && !board.isAttacked(reply.to, board.turn()))
+    if (
+      move.captured
+        ? losesExchange(move, reply)
+        : reply.captured && !board.isAttacked(reply.to, board.turn())
+    )
       chance += probability
     board.undo()
   }

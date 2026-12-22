@@ -161,11 +161,20 @@ test('drawn candidates avoid free captures without Maia, unless all moves hang m
   expect(drawnCandidates(fen, lost)).toEqual(lost)
 })
 
+test('the Stockfish fallback avoids sacrificing the queen for a pawn', () => {
+  const fen = 'K7/8/8/8/3Q4/8/5pk1/8 w - - 0 2'
+  const sacrifice = line('d4f2')
+  const check = line('d4e4')
+  expect(drawnCandidates(fen, [sacrifice, check])).toEqual([check])
+  expect(drawnCandidates(fen, [sacrifice])).toEqual([sacrifice])
+})
+
 test('tablebase traps favor likely mistakes and reward a full reversal', () => {
   const candidate = (move: string, gain: number) => ({
     move,
     san: move,
     fen: '',
+    immediateDraw: false,
     activity: 0,
     replies: [
       { lan: 'a2a3', gain: 0, giveaway: false },
@@ -187,6 +196,7 @@ test('without Maia a real trap beats a shuffle or an immediate draw', () => {
     move: 'g5f7',
     san: 'Nf7+',
     fen: '',
+    immediateDraw: false,
     activity: 0,
     replies: [safe, { lan: 'h8g7', gain: 1, giveaway: false }],
   }

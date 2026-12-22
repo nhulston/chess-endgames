@@ -206,7 +206,10 @@ export function createGame(
     const showBar = result
       ? (preferences?.showAfterDrill ?? true)
       : (preferences?.showAnalysis ?? false)
-    const terminal = !!result && live && chess.isGameOver()
+    const terminal =
+      !!result &&
+      live &&
+      (result.reason === 'insufficientMaterial' || chess.isGameOver())
     const count =
       linesOpen && !terminal ? Math.min(multiPv, displayed.moves().length) : 0
     analysis.sync(
